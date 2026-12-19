@@ -1,0 +1,15 @@
+# Secrets — never commit these. Secrets live in Cloudflare only.
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local tooling / build output
+.wrangler/
+node_modules/
+dist/
+.DS_Store
