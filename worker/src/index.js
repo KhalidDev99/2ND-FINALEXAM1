@@ -1,15 +1,3 @@
-// وسيط الذكاء الاصطناعي لموقع «الاختبار النهائي»
-// المفاتيح تعيش في أسرار Cloudflare Worker فقط، ولا تصل إلى المتصفح أبداً.
-//
-// مزودون متعددون: كل مزود له محوّل خاص يعرف صيغة طلبه وردّه وتنسيقه.
-// المزود يشتغل تلقائياً متى وُجد سرّه، دون تغيير كود الموقع:
-//   GEMINI_API_KEY    -> Gemini
-//   ANTHROPIC_API_KEY -> Claude
-//   OPENAI_API_KEY    -> ChatGPT
-//   GROQ_API_KEY      -> Groq
-// ترتيب المحاولة يضبطه متغير PROVIDER_ORDER مثل "gemini,groq,claude,openai".
-// أسماء النماذج قابلة للضبط بمتغيرات مثل GEMINI_MODEL_LITE وCLAUDE_MODEL_HARD.
-
 const MAX_QUESTION_CHARS = 2000;
 const MAX_CONTEXT_CHARS = 6000;
 
@@ -22,6 +10,7 @@ const SITE_MAP = `هيكلة موقع «الاختبار النهائي» لثا
 - داخل إنجليزي: «Grammar» لوحده، و«Real Talk و Quick Check» مع بعض في قسم واحد.
 - كفايات لغوية: مباشرة بدون تقسيمات.
 - قسم «اختبارات» في آخر الرئيسية يفتح صفحة فيها اختبار فيزياء، اختبار كيمياء، اختبار أحياء، اختبار إنجليزي، اختبار رياضيات، اختبار كفايات لغوية، وكل اختبار له صفحته الخاصة.
+- جدول الاختبارات النهائية: الأحد 2027-01-03 رياضيات وكفايات لغوية، الاثنين 2027-01-04 أحياء وفيزياء، الثلاثاء 2027-01-05 إنجليزي، الأربعاء 2027-01-06 كيمياء، الخميس 2027-01-07 إجازة.
 - إذا سأل الطالب وين يلقى شيئاً في الموقع، دلّه على الطريق خطوة بخطوة بهذه الهيكلة.`;
 
 function corsHeaders(env) {
@@ -194,15 +183,33 @@ const PROVIDERS = {
     ask: openAiStyle({
       url: "https://api.groq.com/openai/v1/chat/completions",
       key: (env) => env.GROQ_API_KEY,
-      liteModel: (env) => env.GROQ_MODEL_LITE || "llama-3.1-8b-instant",
-      hardModel: (env) => env.GROQ_MODEL_HARD || "llama-3.3-70b-versatile",
+      liteModel: (env) => env.GROQ_MODEL_LITE || "openai/gpt-oss-20b",
+      hardModel: (env) => env.GROQ_MODEL_HARD || "openai/gpt-oss-120b",
+    }),
+  },
+  openrouter: {
+    secret: "OPENROUTER_API_KEY",
+    ask: openAiStyle({
+      url: "https://openrouter.ai/api/v1/chat/completions",
+      key: (env) => env.OPENROUTER_API_KEY,
+      liteModel: (env) => env.OPENROUTER_MODEL_LITE || "google/gemma-4-31b-it:free",
+      hardModel: (env) => env.OPENROUTER_MODEL_HARD || "google/gemma-4-31b-it:free",
+    }),
+  },
+  sambanova: {
+    secret: "SAMBANOVA_API_KEY",
+    ask: openAiStyle({
+      url: "https://api.sambanova.ai/v1/chat/completions",
+      key: (env) => env.SAMBANOVA_API_KEY,
+      liteModel: (env) => env.SAMBANOVA_MODEL_LITE || "gemma-4-31B-it",
+      hardModel: (env) => env.SAMBANOVA_MODEL_HARD || "gpt-oss-120b",
     }),
   },
   workersai: { available: (env) => Boolean(env.AI), ask: askWorkersAI },
 };
 
 function configuredProviders(env) {
-  const order = String(env.PROVIDER_ORDER || "workersai,groq,claude,openai,gemini")
+  const order = String(env.PROVIDER_ORDER || "workersai,groq,openrouter,sambanova,claude,openai,gemini")
     .split(",").map((s) => s.trim()).filter(Boolean);
   const names = [...new Set([...order, ...Object.keys(PROVIDERS)])];
   return names.filter((name) => {
@@ -227,7 +234,7 @@ export default {
     }
     const providers = configuredProviders(env);
     if (!providers.length) {
-      return json(env, { error: "خدمة المساعد الذكي غير متاحة حالياً. حاول لاحقاً" }, 503);
+      return json(env, { error: "خدمة المساعد الذكي غير متاحة حالياً. حاول لاحقاً", status: lastStatus }, 503);
     }
 
     let body;
@@ -237,6 +244,8 @@ export default {
       return json(env, { error: "طلب غير صالح" }, 400);
     }
 
+    const forced = String(body.provider || "").trim().toLowerCase();
+    const activeProviders = forced && providers.includes(forced) ? [forced] : providers;
     const question = String(body.question || "").trim();
     let context = String(body.context || "").trim().slice(0, MAX_CONTEXT_CHARS);
     const subject = String(body.subject || "").trim().slice(0, 60);
@@ -254,7 +263,7 @@ export default {
     }
 
     const level = classify(question, subject);
-    const maxTokens = level === "hard" ? 650 : level === "simple" ? 220 : 350;
+    const maxTokens = level === "hard" ? 1100 : level === "simple" ? 450 : 750;
     const prompt = [
       "أنت مساعد تعليمي لطالب في الصف الثاني الثانوي في السعودية، وتتكلم عن منهج ثاني ثانوي السعودي فقط.",
       "اعتمد على معلومات المنهج والكتاب، وميّز بدقة بين القوانين المتشابهة ولا تخلط بينها؛ مثال: قانون الزخم هو p = mv، أما F = ma فهو قانون نيوتن الثاني وليس الزخم.",
@@ -264,7 +273,14 @@ export default {
       context
         ? "يوجد ملخص مرفق من الموقع: القوانين والمعلومات الأساسية خذها من الملخص وحده ولا تخالفها ولا تضف قانوناً من خارجه. أما الشرح والتوضيح والأمثلة فيجوز أن تكون بمعلومات عامة من خارج الموقع ما دامت لا تخالف الملخص. إذا لم تجد القانون أو المعلومة في الملخص فقل بوضوح إنها غير موجودة في ملخص هذا الدرس."
         : "لا يوجد ملخص مرفق بعد لهذا السؤال، فأجب من منهج ثاني ثانوي السعودي بحذر، والشرح والتوضيح بمعلومات عامة عادي، وإذا لم تكن متأكداً من صيغة الكتاب فقل ذلك بدل التخمين.",
+      !subject && !context
+        ? "الطالب يسأل من المكان العام في الموقع ولم يفتح مادة أو درساً بعد: أسئلة هيكلة الموقع والجدول وأماكن الأقسام أجب عنها مباشرة. أما سؤال المادة أو الدرس أو القانون فلا تجب عنه من عندك، بل دلّه بسلاسة وباختصار: افتح المادة ثم الدرس ثم الصورة التي فيها سؤالك واسألني هناك، واذكر اسم المادة والدرس المناسبين لسؤاله إن عرفتهما من هيكلة الموقع، مثل سؤال الزخم يروح لفيزياء ثم درس الزخم."
+        : subject && !context
+          ? "الطالب داخل مادة ولم يفتح درساً أو صورة بعد: إذا كان سؤاله عن درس أو قانون محدد فدلّه باختصار يفتح الدرس ثم الصورة المناسبة ويسأل هناك، واذكر اسم الدرس إن عرفته، ولا تجب عن القانون من عندك قبل فتح الدرس."
+          : "",
+      "إذا سأل الطالب عن درس أو موضوع غير موجود في هيكلة الموقع أو لا يوجد له ملخص مرفق، فقل باختصار شديد: لا يوجد درس بهذا الاسم في الموقع بعد، ودلّه على أقرب قسم موجود إن وجد. ممنوع شرح الموضوع أو إعطاء قانونه أو تعريفه في هذه الحالة، حتى لا يُستهلك الاستخدام المجاني في شرح كامل خارج الدروس.",
       "أجب بالعربية بوضوح وباختصار مناسب، واشرح خطوات الحل عند الحاجة.",
+      "أكمل إجابتك للنهاية دائماً ولا تقطعها في المنتصف؛ إذا كان الموضوع طويلاً اختصر الشرح بدل قطع الجملة الأخيرة.",
       "نسّق الإجابة بـ Markdown بسيط: عناوين قصيرة عند الحاجة، نقاط للقوائم، و**للأهم**، والمعادلات بصيغة LaTeX بين $...$ أو $$...$$، لأن الموقع يعرضها منسقة.",
       "لا تخترع قوانين أو معلومات؛ إذا لم تكن متأكداً فقل ذلك.",
       SITE_MAP,
@@ -276,7 +292,7 @@ export default {
 
     // انتقال احتياطي بين المزودين: إذا نفدت حصة واحد أو تعطل، جرّب التالي
     let lastStatus = 503;
-    for (const name of providers) {
+    for (const name of activeProviders) {
       try {
         const { text, model } = await PROVIDERS[name].ask(env, level, prompt, maxTokens);
         return json(env, { answer: normalizeAnswer(text), level, provider: name, model });
@@ -288,6 +304,7 @@ export default {
     if (lastStatus === 429) {
       return json(env, { error: "وصلنا لحد الاستخدام المجاني اليوم. حاول لاحقاً" }, 429);
     }
-    return json(env, { error: "خدمة المساعد الذكي غير متاحة حالياً. حاول لاحقاً" }, 503);
+    return json(env, { error: "خدمة المساعد الذكي غير متاحة حالياً. حاول لاحقاً", status: lastStatus }, 503);
   },
 };
+
