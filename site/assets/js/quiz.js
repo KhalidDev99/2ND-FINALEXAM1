@@ -14,12 +14,19 @@
 // «عدّد» وإجابتها النموذجية مرقمة 1- 2- 3- سطراً سطراً، وكذلك في الكفايات.
 
 // بنك أسئلة الفيزياء: ٢٥ صورة (١٧ درساً و٨ معادلات) في ستة فصول، كل فصل
-// بدرسه ومعادلاته معاً فنطاق المعادلات درسها، ٦٠٦ أسئلة بنفس صيغة بنك
-// الكفايات والأحياء، أجوبتها كما هي من البنك دون أي تعديل.
+// بدرسه ومعادلاته معاً فنطاق المعادلات درسها، ٥٥٦ سؤالاً على ٢٠٢ معلومة
+// بنفس صيغة بنك الكفايات والأحياء، أجوبتها كما هي من البنك دون أي تعديل.
+// التحويل بحسب أصل السؤال: الخيارات الأصلية (٥٠) تجي اختيارات وصح وخطأ
+// بس ولا تتحول كتابة أبداً، و«ضع المصطلح» (٣٢) تجي كتابة وصح وخطأ
+// واختيارات، والكتابة الأصلية والمعادلات (١٢٠) تجي كتابة واختيارات وصح
+// وخطأ. فالصح والخطأ ٢٠٢ والاختيارات ٢٠٢ والكتابة ١٥٢ بعددها الأصلي
+// فقط. والوحدات (آخر صورة) خانة
+// لحالها: لا تدخل الشامل ولا تتجمع مع فصل ثاني، تجي وحدها فقط.
 // بنك أسئلة الرياضيات: ٥ صفحات «محلول» فقط دون دمج «غير محلول»، ٣١
 // سؤالاً كل واحد بصيغته الأصلية فقط دون تحويل (١٩ اختيارات و٦ صح وخطأ
-// و٦ كتابة)، فهو أصلاً نسخ لصق وأنواعه صح وخطأ واختيارات وكتابة فقط،
-// دون «جميع أنواع الأسئلة» ودون «جميع الأسئلة حتى المتشابهة»، وخياراته
+// و٦ كتابة)، فهو أصلاً نسخ لصق وأنواعه صح وخطأ واختيارات وكتابة
+// و«جميع أنواع الأسئلة» معاً بصيغها الأصلية دون تحويل، ودون «جميع
+// الأسئلة حتى المتشابهة» لأن لا متشابه فيه، وخياراته
 // وترتيب أسئلته كما هي دون خلط، ونطاقه شامل أو صفحة أو أكثر أو سؤال بعينه.
 // «اختبار نسخ لصق» في الفيزياء والكفايات اللغوية فقط، لا في الأحياء:
 // صيغة الورقة الأصلية لكل معلومة دون تحويل، وفي الكفايات الأصلية صح
@@ -158,6 +165,21 @@
     groupChips.appendChild(el);
     groupCountEls.push(el.querySelector('small'));
   });
+  // مجموعة لحالها (الوحدات في الفيزياء): اختيارها يلغي بقية الفصول،
+  // واختيار أي فصل ثاني يلغيها، فلا تتجمع مع الكل ولا مع غيرها أبداً.
+  if(cfg.exclusiveGroup){
+    var exclusiveIndex=groupNames.indexOf(cfg.exclusiveGroup);
+    groupChips.querySelectorAll('input').forEach(function(input){
+      input.addEventListener('change',function(){
+        if(!input.checked)return;
+        groupChips.querySelectorAll('input').forEach(function(other){
+          if(other===input)return;
+          if(Number(input.value)===exclusiveIndex||
+             Number(other.value)===exclusiveIndex)other.checked=false;
+        });
+      });
+    });
+  }
   var pictureSelect=$(p+'PictureSelect'),pictureOptions=[];
   if(pictureSelect)groupNames.forEach(function(name){
     var files=BANK.filter(function(f){return f.k===name;});
@@ -257,7 +279,11 @@
   }
   function selectedFiles(){
     var scope=radioValue(p+'Scope');
-    if(scope==='all')return BANK.map(function(f,i){return i;});
+    // الشامل لا يدخل المجموعة المنفردة (الوحدات)، ولها نطاقها وحده.
+    if(scope==='all')return BANK.map(function(f,i){return i;})
+      .filter(function(i){return BANK[i].k!==cfg.exclusiveGroup;});
+    if(scope==='units')return BANK.map(function(f,i){return i;})
+      .filter(function(i){return BANK[i].k===cfg.exclusiveGroup;});
     if(scope==='question'&&questionSelect)return [selectedQuestion().fi];
     if(scope==='picture'&&pictureSelect)return [Number(pictureSelect.value)];
     var picked=[];
@@ -415,12 +441,18 @@
   // وثلاث مجموعات فأكثر ٤٠ موزعة بينها، وصورة واحدة كل أسئلتها.
   function copyPlan(){
     var scope=radioValue(p+'Scope');
-    var groupsWord=cfg.copyGroupsWord||'دروس';
+    if(scope==='units'){
+      var units=copyPool(selectedFiles());
+      return{total:units.length,
+        html:'اختبار نسخ لصق على الوحدات فقط: <b>'+toAr(units.length)+'</b> سؤالاً.',
+        build:function(){return copyItems(units.slice());}};
+    }
     if(scope==='all'){
       return{total:40,
         html:cfg.copyComprehensiveHtml,
         build:function(){
-          var pool=copyPool(BANK.map(function(f,i){return i;}));
+          // الشامل دون الوحدات، فهي لحالها فقط.
+          var pool=copyPool(selectedFiles());
           if(!cfg.copyComprehensiveKinds){
             return copyItems(orderCopy(sampleCopy(pool,40)));
           }
@@ -436,7 +468,7 @@
     if(scope==='picture'&&pictureSelect){
       var fi=Number(pictureSelect.value),entries=copyOriginals(fi);
       return{total:entries.length,
-        html:'اختبار نسخ لصق على صورة <b>'+esc(BANK[fi].p)+'</b>: كل أسئلتها الأصلية <b>'+toAr(entries.length)+'</b> سؤالاً بصيغها كما هي دون تعديل.',
+        html:'اختبار نسخ لصق على صورة <b>'+esc(BANK[fi].p)+'</b>: <b>'+toAr(entries.length)+'</b> سؤالاً.',
         build:function(){return copyItems(entries.slice());}};
     }
     var chapters=selectedChapters();
@@ -454,12 +486,12 @@
       var both=copyPool(
         chapterFiles(chapters[0]).concat(chapterFiles(chapters[1])));
       return{total:both.length,
-        html:'اختبار نسخ لصق على الورقتين كلهن: <b>'+esc(chapters[0])+'</b> و<b>'+esc(chapters[1])+'</b>، كل أسئلتهما الأصلية <b>'+toAr(both.length)+'</b> سؤالاً بصيغها كما هي دون تعديل.',
+        html:'اختبار نسخ لصق على الورقتين كلهن: <b>'+toAr(both.length)+'</b> سؤالاً.',
         build:function(){return copyItems(both.slice());}};
     }
     // مجموعتان نص بالنص، أو ثلاث فأكثر موزعة: ٤٠ سؤالاً بحصص متساوية،
-    // ومجموعة صغيرة مثل الوحدات أو الكفاية الرابعة يُكمل نقصها من بقية
-    // المجموعات المختارة.
+    // ومجموعة صغيرة مثل الكفاية الرابعة يُكمل نقصها من بقية المجموعات
+    // المختارة. الوحدات لا تدخل هنا أصلاً، فهي لحالها فقط.
     var pools=chapters.map(function(name){
       return copyPool(chapterFiles(name));
     });
@@ -475,8 +507,8 @@
     }
     return{total:total,
       html:chapters.length===2
-        ?'اختبار نسخ لصق نص بالنص: <b>'+toAr(total)+'</b> سؤالاً، <b>'+toAr(eff[0])+'</b> من <b>'+esc(chapters[0])+'</b> و<b>'+toAr(eff[1])+'</b> من <b>'+esc(chapters[1])+'</b> بصيغها الأصلية دون تعديل، وكل مرة تركيبة جديدة.'
-        :'اختبار نسخ لصق على <b>'+toAr(chapters.length)+'</b> '+groupsWord+': <b>'+toAr(total)+'</b> سؤالاً موزعة بينها ('+chapters.map(function(name,i){return esc(name)+' '+toAr(eff[i]);}).join('، ')+') بصيغها الأصلية دون تعديل، وكل مرة تركيبة جديدة.',
+        ?'اختبار نسخ لصق نص بالنص: <b>'+toAr(eff[0])+'</b> + <b>'+toAr(eff[1])+'</b> = <b>'+toAr(total)+'</b> سؤالاً.'
+        :'اختبار نسخ لصق: <b>'+toAr(total)+'</b> سؤالاً.',
       build:function(){
         var picked=[];
         pools.forEach(function(pool,i){
@@ -983,10 +1015,9 @@
   registerQuiz({
     prefix:'quiz',bankKey:'kifayat',bankSrc:'assets/banks/kifayat.js',viewId:'view-test-qudrat',
     copyPaste:true,copyOriginals:'write-or-tf',
-    copyGroupsWord:'كفايات',
-    copyEmptyHtml:'اختر كفاية واحدة على الأقل من النطاق فوق عشان يجيك اختبار نسخ لصق على كفاياتك.',
-    copySingleHtml:'اختبار نسخ لصق على <b>{name}</b>: كل أسئلتها الأصلية <b>{n}</b> سؤالاً بصيغها كما هي دون تعديل.',
-    copyComprehensiveHtml:'اختبار نسخ لصق شامل على كل الكفايات اللغوية: <b>٤٠</b> سؤالاً بنفس أسئلة الورقة وصيغها الأصلية دون تعديل — الصح والخطأ صح وخطأ والكتابة كتابة، وكل مرة تركيبة جديدة.',
+    copyEmptyHtml:'اختر كفاية واحدة على الأقل.',
+    copySingleHtml:'اختبار نسخ لصق على <b>{name}</b>: <b>{n}</b> سؤالاً.',
+    copyComprehensiveHtml:'اختبار نسخ لصق شامل: <b>٤٠</b> سؤالاً.',
     classify:classifyKifayatMistake,
     sourceText:function(item){return item.group+' · '+item.picture;},
     reviewSource:function(item,info){
@@ -1031,11 +1062,11 @@
   });
   registerQuiz({
     prefix:'physQuiz',bankKey:'physics',bankSrc:'assets/banks/physics.js',viewId:'view-test-physics',copyPaste:true,
-    copyGroupsWord:'دروس',
-    copyEmptyHtml:'اختر فصلاً واحداً على الأقل من النطاق فوق عشان يجيك اختبار نسخ لصق على دروسك.',
-    copySingleHtml:'اختبار نسخ لصق على درس <b>{name}</b>: كل أسئلة الدرس <b>{n}</b> سؤالاً بصيغها الأصلية كما هي دون تعديل.',
+    exclusiveGroup:'الوحدات',
+    copyEmptyHtml:'اختر فصلاً واحداً على الأقل.',
+    copySingleHtml:'اختبار نسخ لصق على درس <b>{name}</b>: <b>{n}</b> سؤالاً.',
     copyComprehensiveKinds:{term:10,mcq:26,eq:4},
-    copyComprehensiveHtml:'اختبار نسخ لصق شامل على كل الفيزياء: <b>٤٠</b> سؤالاً بنفس أسئلة الورقة وصيغها الأصلية دون تعديل — <b>٤</b> معادلات و<b>١٠</b> ضع المصطلح و<b>٢٦</b> خيارات، وكل مرة تركيبة جديدة.',
+    copyComprehensiveHtml:'اختبار نسخ لصق شامل: <b>٤٠</b> سؤالاً.',
     classify:function(item){return{point:item.picture,sub:''};},
     sourceText:function(item){return item.group+' · '+item.picture;},
     reviewSource:function(item,info){

@@ -1043,9 +1043,9 @@
     units.forEach(function(unit){
       totalChars+=unit.type==='text'?unit.chars.length:10;
     });
-    // نحو ٢٤ حرفاً في الثانية: أبطأ بوضوح من الظهور الفجائي،
+    // نحو ٤٥ حرفاً في الثانية: انسيابية واضحة دون بطء،
     // وتتسارع الإجابات الطويلة قليلاً حتى لا تطول الكتابة على الطالب.
-    var rate=Math.max(24,Math.min(64,totalChars/26));
+    var rate=Math.max(45,Math.min(120,totalChars/14));
 
     var caret=document.createElement('span');
     caret.className='ai-caret';

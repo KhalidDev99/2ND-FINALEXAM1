@@ -1,12 +1,13 @@
-حزمة نشر موقع الاختبار النهائي — نسخة مقسمة
+حزمة نشر موقع الاختبار النهائي — نسخة مقسمة محدثة 24 ديسمبر 2026
 
 المحتويات: index.html في الجذر، ومجلد assets فيه الصور وملفات PDF وبنوك الأسئلة وملفات JavaScript وCSS، كل ملف على حدة.
+آخر تحديثات: فيزياء 556 سؤالاً (صح وخطأ 202، اختيارات 202، كتابة 152)، وفصل الإنجليزي إلى Grammar وReal Talk وQuick Check، وتصحيح إجابات الأحياء من الصور الجديدة (12 نشاطاً)، وتسريع كتابة رد المساعد إلى نحو 45 حرفاً بالثانية.
 المساعد يعمل عبر رابط Worker الموجود في assets/js/main.js، ولا توجد مفاتيح داخل الحزمة.
 
 عدد الملفات (دون هذا الملف): 214
-الحجم الكلي (دون هذا الملف): 29698806 بايت (28.32 ميغابايت)
+الحجم الكلي (دون هذا الملف): 29700537 بايت (28.32 ميغابايت)
 أكبر ملف: assets/kifayat/kifayat-solved.pdf بحجم 1353447 بايت (1.29 ميغابايت)
-حجم index.html: 302134 بايت
+حجم index.html: 303656 بايت
 
 قائمة الملفات مع بصمة SHA-256:
 d80754be3477732dca73ea172029459b507a7e5f60360d4a3d9d74322963641b  162960  assets/ahyaa/ahyaa-1.png
@@ -67,15 +68,15 @@ cb6fc9c277459fadeb7131bcc4495a4741effed9a3fb62d1fef287fa65a2932b  52458  assets/
 874401c3dca0dede9cd74cc8b553574213e800fe0f2c1be24b25033744411a0b  79970  assets/ahyaa/display/ahyaa-8.webp
 dc4a7afb6ba62a2f624a1c705f6c496bb06ca33b1deff5ba050d5d9e375238fa  39240  assets/ahyaa/display/ahyaa-9-sm.webp
 5f793e7d58753119a1da1dad9f8d6bbc332a8b28fa31658f8649a20e813484aa  58578  assets/ahyaa/display/ahyaa-9.webp
-b15ecd74ef249094d73201a91b8693c8658099d3206ad5d5c4398a7392dc4eb4  130582  assets/banks/ahyaa.js
+971dc6145ecabff00bdbd97ee5a214f46e87e0757687f142493e84e0f5d56ce8  132831  assets/banks/ahyaa.js
 93f421117df18daedcf2419b7bf4d1d89562e87ae00150124ed0081788417963  138479  assets/banks/kifayat.js
 b0f14596f87fa6b00fbe03384c656b19a5b879f869d55ac4ddaf5ef5d572bf77  8032  assets/banks/math.js
-b278235a9db4d8ab558c6ca2bf30a72382f52a70ae1df3261543218b920b0f40  156977  assets/banks/physics.js
+28c9e2254ca9327d383d47bb6aaf135038fd6f9aaf0f341c37372939acec2345  154221  assets/banks/physics.js
 16cca70471ad0717ba0c3ea20fb6ce7763e5b075dade08cd08ab5eea1ee7dfc5  34446  assets/css/site.css
 a311a60535f51206ba538a3a7c11cc56db64deeb678f073806062a0607d7173a  423  assets/favicon.svg
-6cd588d920da83c9bdbb40a8aaf9b539a53b04023b73d2744e438d13e58595ed  64003  assets/js/ai.js
+4714f2a6ff8890fe83b2a3f0646d61af9275714167362afa4007c57b13227264  63993  assets/js/ai.js
 8ea2672b78b7444de8e65436db7b081d7f74d3d42f6c74280c1c5576eebffd8e  10119  assets/js/main.js
-811ed798ed5eef5f7c3c7d5c138f9616493609057008a0a933376f079db55893  58048  assets/js/quiz.js
+5d712e95a2abe24624e4947393c5828bf9e6c757274b622df2bae1e02ce43b3f  58774  assets/js/quiz.js
 a1f936c212d9823a4cbcc2053ab62199dd943bf80e0423c6b9021a22e9bc7bfe  15622  assets/kifayat/display/kifayat-4-sm.webp
 fc01dd79a9b63e6beccb5cbe55be5cf4120035238c6ad5a3c94ca32c293ce2f4  31896  assets/kifayat/display/kifayat-4.webp
 64cffd1917a91bda09d95da10736256f66f4ecf84ec912483dc0c278e3de8961  9514  assets/kifayat/display/kifayat-5-1-sm.webp
@@ -222,4 +223,4 @@ d9c0d801031e805ff988b250b3f6fd5a675d316a59293e4bdae3672dc6a0dd86  211926  assets
 a98ea8d9458ed69e2d8c2cf530bbce01ac7903b7d125c9d011aa448ecc162310  264255  assets/physics/physics-work-1.png
 398c485d49d4e3602a22ec8215b1384d7ed33c78e914f397196aff20c0a3da5f  220937  assets/physics/physics-work-2.png
 782386a333c00620f57ccf8f9df0f72c89c0473736eac98aed1841d5aeeeafb0  190457  assets/physics/physics-work-3.png
-73ec3bf463bacdeee5c2e75a8a96d7683ab05df1dc78ff75bd3bad2638e4db3a  302134  index.html
+7c3413a40db12be039c0c3f6459b004b3fd77b8835df70c6f6afbf6042157f1f  303656  index.html
