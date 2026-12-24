@@ -1,0 +1,1092 @@
+// محرك الاختبارات.
+// ملف مستقل يُحمّل كسولاً عند دخول صفحة اختبار فقط، بالتوازي مع
+// بنك أسئلة مادته، حتى لا تتحمل الرئيسية وبقية المواد وزنه.
+// ---------- محرك الاختبارات: الكفايات اللغوية والأحياء ----------
+// بنك الكفايات: ١٢ صورة، كل سؤال [رقم المعلومة، النوع، السؤال، الخيارات،
+// الإجابة، الشرح] والنوع: 0 صح وخطأ، 1 اختيارات، 2 كتابة. الإجابة مؤشر
+// الخيار الصحيح في الصح وخطأ والاختيارات، ونص الإجابة النموذجية في الكتابة.
+// رقم المعلومة يجمع صيغ المعلومة الواحدة الثلاث داخل صورتها: خيار النوع
+// الواحد و«جميع أنواع الأسئلة» يأخذان صيغة واحدة من كل معلومة دون تكرار
+// المتشابه، و«جميع الأسئلة حتى المتشابهة» يأخذها كلها بكل صيغها.
+
+// بنك أسئلة الأحياء: ١٩ نشاطاً فصلياً، ٢٩١ سؤالاً بنفس صيغة بنك الكفايات.
+// أسئلة الكتابة ذات الإجابات المتعددة (خصائص، وظائف، صفات، أقسام…) صياغتها
+// «عدّد» وإجابتها النموذجية مرقمة 1- 2- 3- سطراً سطراً، وكذلك في الكفايات.
+
+// بنك أسئلة الفيزياء: ٢٥ صورة (١٧ درساً و٨ معادلات) في ستة فصول، كل فصل
+// بدرسه ومعادلاته معاً فنطاق المعادلات درسها، ٦٠٦ أسئلة بنفس صيغة بنك
+// الكفايات والأحياء، أجوبتها كما هي من البنك دون أي تعديل.
+// بنك أسئلة الرياضيات: ٥ صفحات «محلول» فقط دون دمج «غير محلول»، ٣١
+// سؤالاً كل واحد بصيغته الأصلية فقط دون تحويل (١٩ اختيارات و٦ صح وخطأ
+// و٦ كتابة)، فهو أصلاً نسخ لصق وأنواعه صح وخطأ واختيارات وكتابة فقط،
+// دون «جميع أنواع الأسئلة» ودون «جميع الأسئلة حتى المتشابهة»، وخياراته
+// وترتيب أسئلته كما هي دون خلط، ونطاقه شامل أو صفحة أو أكثر أو سؤال بعينه.
+// «اختبار نسخ لصق» في الفيزياء والكفايات اللغوية فقط، لا في الأحياء:
+// صيغة الورقة الأصلية لكل معلومة دون تحويل، وفي الكفايات الأصلية صح
+// وخطأ أو كتابة فقط (١١٠ أسئلة)، فلا اختيارات محوّلة فيها أبداً.
+// البنوك نفسها ملفات مستقلة بأسمائها الكاملة في إعدادات كل اختبار أسفل
+// الملف، ولا تُحمّل ولا تُفك إلا عند دخول اختبار مادتها، حتى تفتح
+// الرئيسية وبقية المواد خفيفة دون أي بنك أسئلة.
+
+(function(){
+  var TYPE_NAMES=['صح وخطأ','اختيارات','كتابة / فراغات'];
+  var LETTERS=['أ','ب','ج','د','هـ','و'];
+  function $(id){return document.getElementById(id);}
+  function toAr(n){return String(n).replace(/[0-9]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  // عرض الكسور في السؤال والخيارات والإجابة النموذجية والشرح ومراجعة
+  // الأخطاء بالشكلين معاً: الكسر المرسوم حق الكتاب (بسط فوق مقام)
+  // وبجانبه الشكل الخطي الذي يقدر الطالب يكتبه في خانة الكتابة
+  // (W ÷ t)، لأن الكسر المرسوم لا يُكتب فيها. العرض فقط، فلا يتغير
+  // أي سؤال أو جواب في البنك. القسمة في البنوك بـ ÷، والشرطة للوحدات
+  // (m/s²) فتبقى كما هي، والكسر الرقمي بالشرطة (3/4) يُعرض بالشكلين.
+  var VULGAR_FRACTIONS={'½':[1,2],'¼':[1,4],'¾':[3,4],'⅓':[1,3],'⅔':[2,3],'⅛':[1,8]};
+  function quizHtml(s){
+    var SUP='[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]*';
+    var OPERAND='(?:√)?(?:\\([^()]+(?:\\([^()]*\\)[^()]*)*\\)'+SUP+
+      '|[0-9٠-٩]+(?:\\.[0-9٠-٩]+)?'+SUP+
+      '|(?:[A-Za-zα-ωΑ-ΩΔ]+[0-9٠-٩₀-₉]*)+'+SUP+')';
+    // البسط قد يكون حاصل ضرب (15×15 ÷ (0.35)²) وهو نفس المعنى، أما
+    // المقام فعامل واحد فقط حتى لا يتغير معنى a ÷ b×c، والمجموع في
+    // المقام يأتي بين قوسين كما في m1v1 ÷ (m1 + m2).
+    var NUMERATOR=OPERAND+'(?:\\s*[×·]\\s*'+OPERAND+')*';
+    var re=new RegExp(
+      '('+NUMERATOR+')\\s*÷\\s*('+OPERAND+')'+
+      '|\\(\\s*('+NUMERATOR+')\\s*÷\\s*('+OPERAND+')\\s*\\)('+SUP+')'+
+      '|([½¼¾⅓⅔⅛])'+
+      '|([0-9٠-٩]+(?:\\.[0-9٠-٩]+)?)\\s*\\/\\s*([0-9٠-٩]+(?:\\.[0-9٠-٩]+)?)','g');
+    function drawn(top,bot,linear,exp){
+      return '<span class="qfrac-wrap" dir="ltr"><span class="qfrac">'+
+        '<span class="qfrac-top">'+top+'</span>'+
+        '<span class="qfrac-bot">'+bot+'</span></span>'+(exp||'')+
+        ' <span class="qfrac-linear">('+linear+')</span></span>';
+    }
+    return esc(s).replace(re,function(m,n1,d1,n2,d2,exp,vul,a,b){
+      if(n1!==undefined)return drawn(n1,d1,n1+' ÷ '+d1,'');
+      if(n2!==undefined)return drawn(n2,d2,n2+' ÷ '+d2,exp)+(exp||'');
+      if(vul){
+        var f=VULGAR_FRACTIONS[vul];
+        return drawn(f[0],f[1],f[0]+' ÷ '+f[1],'');
+      }
+      return drawn(a,b,a+'/'+b,'');
+    });
+  }
+  function shuffle(a){
+    for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+    return a;
+  }
+
+  // تسجيل الاختبارات دون تحميل بنوكها: البنك يُجلب عند أول دخول لصفحته
+  var quizRegistry={};
+  function registerQuiz(cfg){
+    quizRegistry[cfg.viewId]={cfg:cfg,state:'idle'};
+  }
+  function ensureQuiz(viewId){
+    var entry=quizRegistry[viewId];
+    if(!entry||entry.state==='loading'||entry.state==='ready')return;
+    var cfg=entry.cfg;
+    if(window.__EXAM_BANKS&&window.__EXAM_BANKS[cfg.bankKey]){
+      entry.state='ready';
+      cfg.bank=window.__EXAM_BANKS[cfg.bankKey];
+      initQuiz(cfg);
+      return;
+    }
+    entry.state='loading';
+    var avail=$(cfg.prefix+'Avail');
+    if(avail)avail.textContent='جاري تجهيز الأسئلة…';
+    var load=window.__loadScript||function(src){
+      return new Promise(function(resolve,reject){
+        var script=document.createElement('script');
+        script.src=src;script.async=true;
+        script.onload=resolve;script.onerror=reject;
+        document.head.appendChild(script);
+      });
+    };
+    load(cfg.bankSrc).then(function(){
+      entry.state='ready';
+      cfg.bank=window.__EXAM_BANKS[cfg.bankKey];
+      initQuiz(cfg);
+    }).catch(function(){
+      entry.state='idle';
+      if(avail)avail.textContent=
+        'ما قدرنا نحمّل الأسئلة، تأكد من النت وارجع ادخل الاختبار مرة ثانية.';
+    });
+  }
+
+  // محرك واحد لكل اختبار: البنك والبادئة ونصوص التحليل تأتي من الإعدادات.
+  function initQuiz(cfg){
+  var p=cfg.prefix,BANK=cfg.bank;
+  var typeNames=cfg.typeNames||TYPE_NAMES;
+  // أسماء مجموعات النطاق بترتيب الموقع (الكفايات الخمس / النشاطات التسعة عشر).
+  var groupNames=[];
+  BANK.forEach(function(f){
+    if(groupNames.indexOf(f.k)===-1)groupNames.push(f.k);
+  });
+  // أعداد الأسئلة بجانب كل مجموعة وصورة تتبع نوع الأسئلة المختار، لا
+  // مجموع كل الأنواع: النوع الواحد عدد معلوماته بصيغته، و«جميع أنواع
+  // الأسئلة» و«نسخ لصق» عدد المعلومات بصيغة واحدة لكل معلومة دون
+  // المتشابه، و«جميع الأسئلة حتى المتشابهة» كل الأسئلة بكل صيغها.
+  // تُحسب مرة واحدة عند تحميل البنك، وتتحدث العروض في refreshSetup.
+  var fileCounts=BANK.map(function(f){
+    var infos={},byType=[{},{},{}];
+    f.q.forEach(function(q){
+      infos[q[0]]=1;
+      if(byType[q[1]])byType[q[1]][q[0]]=1;
+    });
+    return{
+      all:f.q.length,
+      infos:Object.keys(infos).length,
+      byType:byType.map(function(m){return Object.keys(m).length;})
+    };
+  });
+  function countForType(fi,type){
+    var c=fileCounts[fi];
+    if(type==='all')return c.all;
+    if(type==='types'||type==='copy')return c.infos;
+    return c.byType[Number(type)]||0;
+  }
+  var groupChips=$(p+'GroupChips'),groupCountEls=[];
+  groupNames.forEach(function(name,i){
+    var label=name;
+    BANK.forEach(function(f){
+      if(f.k===name&&f.label)label=f.label;
+    });
+    var el=document.createElement('label');
+    el.className='quiz-chip';
+    el.innerHTML='<input type="checkbox" value="'+i+'"'+(i===0?' checked':'')+
+      '><span>'+esc(label)+' <small></small></span>';
+    groupChips.appendChild(el);
+    groupCountEls.push(el.querySelector('small'));
+  });
+  var pictureSelect=$(p+'PictureSelect'),pictureOptions=[];
+  if(pictureSelect)groupNames.forEach(function(name){
+    var files=BANK.filter(function(f){return f.k===name;});
+    // مجموعة صورتها الوحيدة باسمها نفسه (صفحات الرياضيات) تُعرض خياراً
+    // مباشراً دون عنوان مجموعة مكرر فوقه.
+    var group=null;
+    if(!(files.length===1&&files[0].p===name)){
+      group=document.createElement('optgroup');
+      group.label=name;
+    }
+    BANK.forEach(function(f,fi){
+      if(f.k!==name)return;
+      var opt=document.createElement('option');
+      opt.value=fi;
+      opt.textContent=f.p;
+      (group||pictureSelect).appendChild(opt);
+      pictureOptions[fi]=opt;
+    });
+    if(group)pictureSelect.appendChild(group);
+  });
+  // نطاق «سؤال بعينه» (الرياضيات): قائمة بكل سؤال بصفحته ورقمه ونوعه
+  // الأصلي، تُبنى من البنك عند تحميله فقط.
+  var questionSelect=$(p+'QuestionSelect');
+  if(questionSelect)groupNames.forEach(function(name){
+    var group=document.createElement('optgroup');
+    group.label=name;
+    BANK.forEach(function(f,fi){
+      if(f.k!==name)return;
+      f.q.forEach(function(q){
+        var opt=document.createElement('option');
+        opt.value=fi+':'+q[0];
+        opt.textContent='سؤال '+toAr(q[0])+' · '+typeNames[q[1]];
+        group.appendChild(opt);
+      });
+    });
+    questionSelect.appendChild(group);
+  });
+  function selectedQuestion(){
+    if(!questionSelect||radioValue(p+'Scope')!=='question')return null;
+    var parts=String(questionSelect.value).split(':');
+    return{fi:Number(parts[0]),info:Number(parts[1])};
+  }
+  function refreshScopeCounts(){
+    var type=radioValue(p+'Type');
+    groupNames.forEach(function(name,i){
+      var n=0;
+      BANK.forEach(function(f,fi){
+        if(f.k===name)n+=countForType(fi,type);
+      });
+      groupCountEls[i].textContent=toAr(n)+' سؤالاً';
+    });
+    pictureOptions.forEach(function(opt,fi){
+      if(opt)opt.textContent=
+        BANK[fi].p+' ('+toAr(countForType(fi,type))+' سؤالاً)';
+    });
+  }
+
+  // سلسلة أعداد الأسئلة في كل اختبار: من ٥ إلى ٢٠٠ ثم الكل، وما يفوق
+  // المتاح في النطاق والنوع المختارين يُخفى في refreshSetup، ومعها عدد
+  // مخصص يكتبه الطالب بنفسه. المحرك واحد، فتصل السلسلة كل مادة جديدة.
+  var COUNT_SERIES=[5,10,15,20,25,30,40,50,75,100,150,200];
+  var countChips=$(p+'CountChips');
+  COUNT_SERIES.concat([0]).forEach(function(n){
+    var el=document.createElement('label');
+    el.className='quiz-chip';
+    el.setAttribute('data-count',n);
+    el.innerHTML='<input type="radio" name="'+p+'Count" value="'+n+'"'+
+      (n===10?' checked':'')+'><span>'+(n===0?'الكل':toAr(n))+'</span>';
+    countChips.appendChild(el);
+  });
+  var customCountInput=$(p+'CountCustom');
+  // الكتابة في حقل العدد المخصص تختاره تلقائياً، وعند الخروج منه يُقصّ
+  // العدد على المتاح حتى لا يطلب الطالب أكثر مما في النطاق والنوع.
+  customCountInput.addEventListener('input',function(){
+    var radio=document.querySelector(
+      'input[name="'+p+'Count"][value="custom"]');
+    if(radio)radio.checked=true;
+    refreshSetup();
+  });
+  customCountInput.addEventListener('change',function(){
+    var avail=availCount(),n=parseInt(customCountInput.value,10);
+    if(!n||n<1)customCountInput.value='';
+    else if(avail>0&&n>avail)customCountInput.value=avail;
+  });
+  // العدد المطلوب فعلياً: 0 يعني الكل، والمخصص يُقصّ على المتاح.
+  function wantedCount(avail){
+    var raw=radioValue(p+'Count');
+    if(raw!=='custom')return Number(raw);
+    var n=parseInt(customCountInput.value,10);
+    if(!n||n<1)return -1;
+    return Math.min(n,avail);
+  }
+
+  function radioValue(name){
+    var el=document.querySelector('input[name="'+name+'"]:checked');
+    return el?el.value:'';
+  }
+  function selectedFiles(){
+    var scope=radioValue(p+'Scope');
+    if(scope==='all')return BANK.map(function(f,i){return i;});
+    if(scope==='question'&&questionSelect)return [selectedQuestion().fi];
+    if(scope==='picture'&&pictureSelect)return [Number(pictureSelect.value)];
+    var picked=[];
+    groupChips.querySelectorAll('input:checked').forEach(function(input){
+      picked.push(groupNames[Number(input.value)]);
+    });
+    var files=[];
+    BANK.forEach(function(f,i){if(picked.indexOf(f.k)!==-1)files.push(i);});
+    return files;
+  }
+  // تجميع صيغ المعلومة الواحدة لخيارات النوع الواحد و«جميع أنواع
+  // الأسئلة»: كل معلومة مجموعة واحدة فلا تتكرر في الاختبار. النوع الواحد
+  // يقتصر على صيغته، و«جميع أنواع الأسئلة» يجمع الصيغ كلها ليختار منها
+  // صيغة واحدة لكل معلومة.
+  function infoGroups(){
+    var type=radioValue(p+'Type');
+    var groups=[];
+    // سؤال بعينه يجي بصيغته الأصلية فقط مهما كان نوع الأسئلة المختار،
+    // فلا يُحوَّل اختياراته إلى صح وخطأ ولا كتابته إلى خيارات.
+    var single=selectedQuestion();
+    if(single){
+      var file=BANK[single.fi];
+      file.q.forEach(function(q){
+        if(q[0]===single.info)groups.push({file:file,variants:[q]});
+      });
+      return groups;
+    }
+    selectedFiles().forEach(function(fi){
+      var file=BANK[fi],byInfo={};
+      file.q.forEach(function(q){
+        if(type!=='all'&&type!=='types'&&q[1]!==Number(type))return;
+        if(!byInfo[q[0]])byInfo[q[0]]=[];
+        byInfo[q[0]].push(q);
+      });
+      Object.keys(byInfo).forEach(function(info){
+        groups.push({file:file,variants:byInfo[info]});
+      });
+    });
+    return groups;
+  }
+  // «اختبار نسخ لصق» (الفيزياء والكفايات اللغوية): نفس أسئلة الورقة
+  // بصيغها الأصلية دون أي تعديل على السؤال أو الخيارات أو الجواب ودون
+  // خلط ترتيب الخيارات. الصيغة الأصلية لكل معلومة واحدة فقط: في الفيزياء
+  // الخيارات المرقمة كما هي و«ضع المصطلح» والمعادلات كتابة كما هي ولا
+  // صح وخطأ محوّلة أبداً، وفي الكفايات الصح والخطأ الأصلي كما هو وبقية
+  // الأسئلة كتابة كما هي ولا اختيارات محوّلة أبداً.
+  var COPY_KIND_NAMES={tf:'صح وخطأ',term:'ضع المصطلح',write:'كتابة / فراغات',mcq:'خيارات',eq:'معادلات'};
+  var COPY_KIND_ORDER=['tf','term','write','mcq','eq'];
+  function isCopy(){return !!cfg.copyPaste&&radioValue(p+'Type')==='copy';}
+  var copyCache={};
+  function copyOriginals(fi){
+    if(copyCache[fi])return copyCache[fi];
+    var file=BANK[fi],byInfo={};
+    file.q.forEach(function(q){
+      if(!byInfo[q[0]])byInfo[q[0]]={};
+      byInfo[q[0]][q[1]]=q;
+    });
+    var entries=Object.keys(byInfo).map(Number)
+      .sort(function(a,b){return a-b;})
+      .map(function(info){
+        var variants=byInfo[info],q=null,kind='';
+        if(cfg.copyOriginals==='write-or-tf'){
+          // الكفايات: المعلومة التي لها صيغة كتابة أصلها كتابة (أكمل
+          // وأعرب وعدّد ونحوها) وصحها وخطؤها واختياراتها محوّلة، والتي
+          // لا صيغة لها إلا الصح والخطأ أصلها صح وخطأ كما في الورقة.
+          if(variants[2]){q=variants[2];kind='write';}
+          else{q=variants[0];kind='tf';}
+        }else if(variants[1]&&/^\d+\s*-/.test(variants[1][2])){
+          q=variants[1];kind='mcq'; // خيارات الورقة المرقمة كما هي
+        }else{
+          q=variants[2]; // المصطلحات والمعادلات كتابة كما هي
+          kind=file.p.indexOf('معادلات')===0?'eq'
+            :q[2].indexOf('ضع المصطلح')===0?'term':'write';
+        }
+        return{file:file,q:q,kind:kind};
+      });
+    copyCache[fi]=entries;
+    return entries;
+  }
+  function copyPool(fileIndexes){
+    var entries=[];
+    fileIndexes.forEach(function(fi){
+      entries=entries.concat(copyOriginals(fi));
+    });
+    return entries;
+  }
+  function chapterFiles(name){
+    var files=[];
+    BANK.forEach(function(f,i){if(f.k===name)files.push(i);});
+    return files;
+  }
+  function selectedChapters(){
+    var picked=[];
+    groupChips.querySelectorAll('input:checked').forEach(function(input){
+      picked.push(groupNames[Number(input.value)]);
+    });
+    return groupNames.filter(function(name){
+      return picked.indexOf(name)!==-1;
+    });
+  }
+  // سحب عشوائي دون تكرار معلومة مع توزيع متناسب على أقسام الورقة
+  // (مصطلحات وخيارات ومعادلات) حتى يمثل الاختبار الدرس كله.
+  function sampleCopy(entries,n){
+    if(n>=entries.length)return entries.slice();
+    var byKind={};
+    COPY_KIND_ORDER.forEach(function(kind){byKind[kind]=[];});
+    entries.forEach(function(e){byKind[e.kind].push(e);});
+    COPY_KIND_ORDER.forEach(function(kind){shuffle(byKind[kind]);});
+    var alloc={},assigned=0;
+    COPY_KIND_ORDER.forEach(function(kind){
+      alloc[kind]=Math.min(byKind[kind].length,
+        Math.floor(n*byKind[kind].length/entries.length));
+      assigned+=alloc[kind];
+    });
+    COPY_KIND_ORDER.map(function(kind){
+      return{kind:kind,
+        frac:n*byKind[kind].length/entries.length-alloc[kind]};
+    }).sort(function(a,b){return b.frac-a.frac;}).forEach(function(r){
+      if(assigned<n&&alloc[r.kind]<byKind[r.kind].length){
+        alloc[r.kind]++;assigned++;
+      }
+    });
+    var picked=[],rest=[];
+    COPY_KIND_ORDER.forEach(function(kind){
+      picked=picked.concat(byKind[kind].slice(0,alloc[kind]));
+      rest=rest.concat(byKind[kind].slice(alloc[kind]));
+    });
+    if(picked.length<n){
+      picked=picked.concat(shuffle(rest).slice(0,n-picked.length));
+    }
+    return picked;
+  }
+  // ترتيب ورقة الاختبار: الصح والخطأ ثم المصطلحات ثم الكتابة ثم
+  // الخيارات ثم المعادلات،
+  // وداخل كل قسم خلط حتى تتغير التركيبة كل مرة.
+  function orderCopy(entries){
+    var ordered=[];
+    COPY_KIND_ORDER.forEach(function(kind){
+      ordered=ordered.concat(shuffle(entries.filter(function(e){
+        return e.kind===kind;
+      })));
+    });
+    return ordered;
+  }
+  function copyItems(entries){
+    return entries.map(function(e){
+      return makeItem(e.file,e.q,COPY_KIND_NAMES[e.kind]);
+    });
+  }
+  // خطة اختبار نسخ لصق حسب النطاق، والمحرك واحد للفيزياء والكفايات
+  // ونصوصه وحصص الشامل من إعدادات كل مادة: شاملاً ٤٠ سؤالاً (في
+  // الفيزياء ٤ معادلات و١٠ ضع المصطلح و٢٦ خيارات أصلية، وفي الكفايات
+  // صح وخطأ وكتابة بتناسب أقسامهما في الورقة)، ومجموعة واحدة (درس أو
+  // كفاية) كل أسئلتها، ومجموعتان نص بالنص (٢٠ و٢٠) أو الورقتين كلهن،
+  // وثلاث مجموعات فأكثر ٤٠ موزعة بينها، وصورة واحدة كل أسئلتها.
+  function copyPlan(){
+    var scope=radioValue(p+'Scope');
+    var groupsWord=cfg.copyGroupsWord||'دروس';
+    if(scope==='all'){
+      return{total:40,
+        html:cfg.copyComprehensiveHtml,
+        build:function(){
+          var pool=copyPool(BANK.map(function(f,i){return i;}));
+          if(!cfg.copyComprehensiveKinds){
+            return copyItems(orderCopy(sampleCopy(pool,40)));
+          }
+          var picked=[];
+          Object.keys(cfg.copyComprehensiveKinds).forEach(function(kind){
+            picked=picked.concat(shuffle(pool.filter(function(e){
+              return e.kind===kind;
+            })).slice(0,cfg.copyComprehensiveKinds[kind]));
+          });
+          return copyItems(orderCopy(picked));
+        }};
+    }
+    if(scope==='picture'&&pictureSelect){
+      var fi=Number(pictureSelect.value),entries=copyOriginals(fi);
+      return{total:entries.length,
+        html:'اختبار نسخ لصق على صورة <b>'+esc(BANK[fi].p)+'</b>: كل أسئلتها الأصلية <b>'+toAr(entries.length)+'</b> سؤالاً بصيغها كما هي دون تعديل.',
+        build:function(){return copyItems(entries.slice());}};
+    }
+    var chapters=selectedChapters();
+    if(!chapters.length)return{total:0,
+      html:cfg.copyEmptyHtml,
+      build:function(){return[];}};
+    if(chapters.length===1){
+      var one=copyPool(chapterFiles(chapters[0]));
+      return{total:one.length,
+        html:cfg.copySingleHtml.replace('{name}',esc(chapters[0]))
+          .replace('{n}',toAr(one.length)),
+        build:function(){return copyItems(one.slice());}};
+    }
+    if(chapters.length===2&&radioValue(p+'CopyMode')==='all'){
+      var both=copyPool(
+        chapterFiles(chapters[0]).concat(chapterFiles(chapters[1])));
+      return{total:both.length,
+        html:'اختبار نسخ لصق على الورقتين كلهن: <b>'+esc(chapters[0])+'</b> و<b>'+esc(chapters[1])+'</b>، كل أسئلتهما الأصلية <b>'+toAr(both.length)+'</b> سؤالاً بصيغها كما هي دون تعديل.',
+        build:function(){return copyItems(both.slice());}};
+    }
+    // مجموعتان نص بالنص، أو ثلاث فأكثر موزعة: ٤٠ سؤالاً بحصص متساوية،
+    // ومجموعة صغيرة مثل الوحدات أو الكفاية الرابعة يُكمل نقصها من بقية
+    // المجموعات المختارة.
+    var pools=chapters.map(function(name){
+      return copyPool(chapterFiles(name));
+    });
+    var eff=chapters.map(function(name,i){
+      var quota=Math.floor(40/chapters.length)+
+        (i<40%chapters.length?1:0);
+      return Math.min(quota,pools[i].length);
+    });
+    var total=eff.reduce(function(sum,n){return sum+n;},0);
+    for(var i=0;i<chapters.length&&total<40;i++){
+      var extra=Math.min(40-total,pools[i].length-eff[i]);
+      eff[i]+=extra;total+=extra;
+    }
+    return{total:total,
+      html:chapters.length===2
+        ?'اختبار نسخ لصق نص بالنص: <b>'+toAr(total)+'</b> سؤالاً، <b>'+toAr(eff[0])+'</b> من <b>'+esc(chapters[0])+'</b> و<b>'+toAr(eff[1])+'</b> من <b>'+esc(chapters[1])+'</b> بصيغها الأصلية دون تعديل، وكل مرة تركيبة جديدة.'
+        :'اختبار نسخ لصق على <b>'+toAr(chapters.length)+'</b> '+groupsWord+': <b>'+toAr(total)+'</b> سؤالاً موزعة بينها ('+chapters.map(function(name,i){return esc(name)+' '+toAr(eff[i]);}).join('، ')+') بصيغها الأصلية دون تعديل، وكل مرة تركيبة جديدة.',
+      build:function(){
+        var picked=[];
+        pools.forEach(function(pool,i){
+          picked=picked.concat(sampleCopy(pool,eff[i]));
+        });
+        return copyItems(orderCopy(picked));
+      }};
+  }
+  function buildCopyQuiz(){return copyPlan().build();}
+
+  // «جميع الأسئلة حتى المتشابهة»: كل صيغة سؤال مستقل، فالمتاح هو مجموع
+  // الأسئلة كلها بصيغها المتشابهة وغير المتشابهة، لا عدد المعلومات. بقية
+  // الخيارات متاحها عدد المعلومات، صيغة واحدة لكل معلومة.
+  function availCount(){
+    if(selectedQuestion())return 1;
+    if(isCopy())return copyPlan().total;
+    if(radioValue(p+'Type')!=='all')return infoGroups().length;
+    var n=0;
+    selectedFiles().forEach(function(fi){n+=BANK[fi].q.length;});
+    return n;
+  }
+  function refreshSetup(){
+    var scope=radioValue(p+'Scope');
+    // أعداد المجموعات والصور بحسب النوع المختار، حتى في نسخ لصق
+    refreshScopeCounts();
+    $(p+'GroupPanel').hidden=scope!=='group';
+    if($(p+'PicturePanel'))$(p+'PicturePanel').hidden=scope!=='picture';
+    if($(p+'QuestionPanel'))$(p+'QuestionPanel').hidden=scope!=='question';
+    // اختبار نسخ لصق عدده ثابت بخطته، فتُخفى خانة العدد، وخيار النص
+    // بالنص أو الورقتين يظهر فقط عند اختيار درسين بالضبط.
+    var copyPanel=$(p+'CopyPanel');
+    if(isCopy()){
+      if($(p+'CountGroup'))$(p+'CountGroup').hidden=true;
+      if(copyPanel){
+        copyPanel.hidden=!(scope==='group'&&selectedChapters().length===2);
+      }
+      var plan=copyPlan();
+      $(p+'Avail').innerHTML=plan.html;
+      $(p+'Start').disabled=plan.total===0;
+      return;
+    }
+    if($(p+'CountGroup'))$(p+'CountGroup').hidden=false;
+    if(copyPanel)copyPanel.hidden=true;
+    // سؤال بعينه عدده واحد ثابت بصيغته الأصلية، فتُخفى خانة العدد.
+    if(scope==='question'){
+      if($(p+'CountGroup'))$(p+'CountGroup').hidden=true;
+      $(p+'Avail').innerHTML=
+        'سؤال واحد بصيغته الأصلية كما هو، دون تحويل نوعه.';
+      $(p+'Start').disabled=false;
+      return;
+    }
+    var avail=availCount();
+    // إخفاء أعداد السلسلة التي تفوق المتاح، وإن كان المختار منها انتقل
+    // الاختيار إلى «الكل» وهو أقرب عدد متاح لما طلبه الطالب.
+    countChips.querySelectorAll('[data-count]').forEach(function(chip){
+      var n=Number(chip.getAttribute('data-count'));
+      chip.hidden=n>0&&n>avail;
+    });
+    var checkedCount=document.querySelector(
+      'input[name="'+p+'Count"]:checked');
+    if(checkedCount&&checkedCount.value!=='custom'&&
+       Number(checkedCount.value)>avail){
+      var allRadio=countChips.querySelector('input[value="0"]');
+      if(allRadio)allRadio.checked=true;
+    }
+    customCountInput.max=avail>0?avail:1;
+    var wanted=wantedCount(avail);
+    var willAsk=wanted<0?0:(wanted===0?avail:Math.min(wanted,avail));
+    $(p+'Avail').innerHTML=avail===0
+      ?'لا أسئلة بهذا الاختيار، جرّب نطاقاً أو نوعاً آخر.'
+      :wanted<0
+        ?'المتاح بهذا الاختيار <b>'+toAr(avail)+'</b> سؤالاً، اكتب العدد المخصص الذي تريده.'
+        :'المتاح بهذا الاختيار <b>'+toAr(avail)+'</b> سؤالاً، وسيُسأل عن <b>'+toAr(willAsk)+'</b> منها.';
+    $(p+'Start').disabled=avail===0||wanted<0;
+  }
+  document.querySelectorAll('#'+p+'Setup input,#'+p+'Setup select').forEach(function(el){
+    el.addEventListener('change',refreshSetup);
+  });
+  refreshSetup();
+
+  var quiz=null;
+  function makeItem(file,q,copyKind){
+    var item={
+      group:file.k,picture:file.p,story:file.s||'',info:q[0],
+      type:q[1],question:q[2],options:q[3]?q[3].slice():null,
+      answer:q[4],explain:q[5]
+    };
+    // نسخ لصق والرياضيات: السؤال والخيارات والجواب كما هي دون خلط الخيارات
+    if(copyKind)item.copyKind=copyKind;
+    else if(item.type===1&&!cfg.keepOptionOrder){ // خلط خيارات الاختيارات حتى لا يثبت موضع الصحيح
+      var correct=item.options[item.answer];
+      shuffle(item.options);
+      item.answer=item.options.indexOf(correct);
+    }
+    return item;
+  }
+  function buildQuiz(){
+    if(isCopy())return buildCopyQuiz();
+    var wanted=wantedCount(availCount());
+    if(wanted<0)wanted=0;
+    if(radioValue(p+'Type')==='all'){
+      // جميع الأسئلة حتى المتشابهة: كل الصيغ مع تغيير سياق السؤال، أي جميع
+      // الأسئلة المتشابهة وغير المتشابهة، فقد تتكرر المعلومة الواحدة
+      // بصيغة مختلفة. تُوزَّع الصيغ الثلاث بالتناوب عند الاختيار حتى
+      // تظهر كلها حتى في الاختبار القصير، ثم تُخلط مرتبة العرض.
+      var byType=[[],[],[]];
+      selectedFiles().forEach(function(fi){
+        BANK[fi].q.forEach(function(q){
+          byType[q[1]].push({file:BANK[fi],q:q});
+        });
+      });
+      byType=byType.map(function(list){return shuffle(list.slice());});
+      var total=byType[0].length+byType[1].length+byType[2].length;
+      var limit=wanted>0?Math.min(wanted,total):total;
+      var cycle=shuffle([0,1,2]),taken=[0,0,0],entries=[];
+      while(entries.length<limit){
+        var progressed=false;
+        for(var ci=0;ci<3&&entries.length<limit;ci++){
+          var t=cycle[ci];
+          if(taken[t]<byType[t].length){
+            entries.push(byType[t][taken[t]++]);
+            progressed=true;
+          }
+        }
+        if(!progressed)break;
+      }
+      // ضمان ظهور سؤال متشابه واحد على الأقل في الاختبار القصير: إن لم
+      // تتكرر معلومة بصيغتين، تُستبدل صيغة أخرى لمعلومة مختارة بسؤال
+      // من النوع نفسه حتى يبقى توزيع الصيغ الثلاث متوازناً.
+      function sameInfo(a,b){return a.file===b.file&&a.q[0]===b.q[0];}
+      var hasSimilar=false;
+      entries.forEach(function(e,i){
+        entries.forEach(function(o,j){if(j>i&&sameInfo(e,o))hasSimilar=true;});
+      });
+      if(!hasSimilar&&entries.length>=6){
+        var swapped=false;
+        entries.forEach(function(source){
+          if(swapped)return;
+          [0,1,2].forEach(function(t){
+            if(swapped||t===source.q[1])return;
+            var candidate=null;
+            byType[t].forEach(function(e){if(sameInfo(e,source))candidate=e;});
+            if(!candidate)return;
+            entries.forEach(function(e,i){
+              if(!swapped&&e.q[1]===t&&!sameInfo(e,source)){
+                entries[i]=candidate;swapped=true;
+              }
+            });
+          });
+        });
+      }
+      return shuffle(entries.map(function(e){return makeItem(e.file,e.q);}));
+    }
+    // بقية الخيارات: صيغة واحدة من كل معلومة دون تكرار المتشابه. النوع
+    // الواحد صيغته ثابتة، و«جميع أنواع الأسئلة» تُوزَّع فيه الصيغ الثلاث
+    // بالتناوب على المعلومات متعددة الصيغ حتى تظهر الأنواع كلها حتى في
+    // الاختبار القصير، ثم تُخلط مرتبة العرض.
+    var type=radioValue(p+'Type');
+    var allGroups=infoGroups();
+    var take=wanted>0?Math.min(wanted,allGroups.length):allGroups.length;
+    var selected;
+    if(cfg.originalOrder){
+      // الرياضيات بترتيب صفحاتها وأسئلتها الأصلي كما هي؛ وإن طلب عدداً
+      // أقل من المتاح تُنتقى أسئلة عشوائية ثم تُعرض بترتيبها الأصلي.
+      if(take>=allGroups.length)selected=allGroups.slice();
+      else{
+        var picked={};
+        shuffle(allGroups.map(function(g,i){return i;})).slice(0,take)
+          .forEach(function(i){picked[i]=1;});
+        selected=allGroups.filter(function(g,i){return picked[i];});
+      }
+    }else{
+      selected=shuffle(allGroups.slice()).slice(0,take);
+    }
+    if(type!=='types'){
+      return selected.map(function(g){
+        var q=g.variants[Math.floor(Math.random()*g.variants.length)];
+        return makeItem(g.file,q);
+      });
+    }
+    var typeCycle=shuffle([0,1,2]),flexIndex=0,items=[];
+    selected.forEach(function(g){
+      var types=[];
+      g.variants.forEach(function(q){if(types.indexOf(q[1])===-1)types.push(q[1]);});
+      var q=null;
+      if(types.length>1){
+        var target=typeCycle[flexIndex++%3];
+        g.variants.forEach(function(v){if(v[1]===target)q=v;});
+      }
+      if(!q)q=g.variants[Math.floor(Math.random()*g.variants.length)];
+      items.push(makeItem(g.file,q));
+    });
+    return cfg.originalOrder?items:shuffle(items);
+  }
+  function showPanel(id){
+    [p+'Setup',p+'Play',p+'Result'].forEach(function(p){$(p).hidden=p!==id;});
+    var head=document.querySelector('#'+cfg.viewId+' .view-head');
+    if(head)window.scrollTo(0,Math.max(0,head.offsetTop-16));
+  }
+  function startQuiz(){
+    quiz={items:buildQuiz(),index:0,correct:0,wrong:0,mistakes:[]};
+    if(!quiz.items.length)return;
+    showPanel(p+'Play');
+    renderQuestion();
+  }
+  $(p+'Start').addEventListener('click',startQuiz);
+  $(p+'Again').addEventListener('click',startQuiz);
+  $(p+'New').addEventListener('click',function(){refreshSetup();showPanel(p+'Setup');});
+  $(p+'Exit').addEventListener('click',function(){refreshSetup();showPanel(p+'Setup');});
+
+  function renderScore(){
+    $(p+'Score').innerHTML='صح <b class="ok">'+toAr(quiz.correct)+
+      '</b> · خطأ <b class="no">'+toAr(quiz.wrong)+'</b>';
+  }
+  function renderQuestion(){
+    var item=quiz.items[quiz.index];
+    $(p+'ProgressText').textContent='السؤال '+toAr(quiz.index+1)+' من '+toAr(quiz.items.length);
+    $(p+'BarFill').style.width=(quiz.index/quiz.items.length*100)+'%';
+    renderScore();
+    $(p+'TypeBadge').textContent=item.copyKind||typeNames[item.type];
+    $(p+'Source').textContent=cfg.sourceText(item);
+    $(p+'Story').hidden=!item.story;
+    if(item.story)$(p+'StoryText').innerHTML=quizHtml(item.story);
+    $(p+'Question').innerHTML=quizHtml(item.question);
+    $(p+'Feedback').hidden=true;
+    $(p+'SelfGrade').hidden=true;
+    $(p+'NextBox').hidden=true;
+    $(p+'Model').hidden=true;
+    var optionsBox=$(p+'Options');
+    optionsBox.innerHTML='';
+    $(p+'WriteBox').hidden=item.type!==2;
+    if(item.type===2){
+      $(p+'WriteInput').value='';
+      $(p+'Reveal').disabled=false;
+      return;
+    }
+    item.options.forEach(function(text,i){
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.className='quiz-option';
+      btn.innerHTML='<span class="quiz-letter" aria-hidden="true">'+LETTERS[i]+'</span><span>'+quizHtml(text)+'</span>';
+      btn.addEventListener('click',function(){answerChoice(i,btn);});
+      optionsBox.appendChild(btn);
+    });
+  }
+  function showFeedback(ok,modelText){
+    var item=quiz.items[quiz.index];
+    var verdict=$(p+'Verdict');
+    verdict.textContent=ok===null?'قارن إجابتك بالإجابة النموذجية ثم قيّم نفسك:'
+      :(ok?'إجابة صحيحة ✓ أحسنت':'إجابة خاطئة ✕');
+    verdict.className='quiz-verdict'+(ok===null?'':(ok?' ok':' no'));
+    var model=$(p+'Model');
+    model.hidden=!modelText;
+    if(modelText)model.innerHTML='<strong>الإجابة الصحيحة:</strong> '+quizHtml(modelText);
+    $(p+'Explain').innerHTML='<strong>الشرح:</strong> '+quizHtml(item.explain);
+    $(p+'Feedback').hidden=false;
+    $(p+'SelfGrade').hidden=ok!==null;
+    $(p+'NextBox').hidden=ok===null;
+    $(p+'Next').textContent=quiz.index+1>=quiz.items.length?'عرض النتيجة':'السؤال التالي';
+  }
+  function record(ok){
+    var item=quiz.items[quiz.index];
+    if(ok)quiz.correct++;else{quiz.wrong++;quiz.mistakes.push(item);}
+    renderScore();
+    $(p+'BarFill').style.width=((quiz.index+1)/quiz.items.length*100)+'%';
+  }
+  function answerChoice(i,btn){
+    var item=quiz.items[quiz.index];
+    var ok=i===item.answer;
+    var buttons=$(p+'Options').querySelectorAll('.quiz-option');
+    buttons.forEach(function(b,j){
+      b.disabled=true;
+      if(j===item.answer)b.classList.add('is-correct');
+      else if(j===i)b.classList.add('is-wrong');
+    });
+    record(ok);
+    showFeedback(ok,ok?'':item.options[item.answer]);
+  }
+  $(p+'Reveal').addEventListener('click',function(){
+    var item=quiz.items[quiz.index];
+    $(p+'Reveal').disabled=true;
+    showFeedback(null,item.answer);
+  });
+  function selfGrade(ok){
+    record(ok);
+    showFeedback(ok,'');
+    $(p+'Verdict').textContent=ok?'سُجّلت إجابتك صحيحة ✓':'سُجّلت إجابتك خاطئة، راجعها في النهاية';
+  }
+  $(p+'GradeOk').addEventListener('click',function(){selfGrade(true);});
+  $(p+'GradeNo').addEventListener('click',function(){selfGrade(false);});
+  $(p+'Next').addEventListener('click',function(){
+    quiz.index++;
+    if(quiz.index>=quiz.items.length)showResult();
+    else renderQuestion();
+  });
+
+  // تحليل الأخطاء: كل سؤال معروف مصدره، فتُجمّع الأخطاء بالنقطة ومكانها
+  // مرتبة من الأكثر، وزر «افتح الصورة للمراجعة» يفتح صورة الملخص نفسها.
+  var pictureInfo=cfg.buildPictureInfo();
+  function mistakeCountText(n){
+    if(n===1)return'خطأ واحد';
+    if(n===2)return'خطأان';
+    if(n<=10)return toAr(n)+' أخطاء';
+    return toAr(n)+' خطأً';
+  }
+  function renderWeakPoints(){
+    var intro=$(p+'WeakIntro'),list=$(p+'WeakList');
+    list.innerHTML='';
+    if(!quiz.mistakes.length){
+      intro.textContent='';
+      var perfect=document.createElement('div');
+      perfect.className='quiz-weak-perfect';
+      perfect.innerHTML=cfg.perfectHtml;
+      list.appendChild(perfect);
+      return;
+    }
+    intro.textContent=cfg.weakIntro;
+    var groups=[],byKey={};
+    quiz.mistakes.forEach(function(item,i){
+      var c=cfg.classify(item);
+      var key=c.point+'|'+item.group+'|'+item.picture;
+      if(!byKey[key]){
+        byKey[key]={point:c.point,group:item.group,picture:item.picture,
+          count:0,subs:[],types:{},first:i};
+        groups.push(byKey[key]);
+      }
+      var g=byKey[key];
+      g.count++;
+      if(c.sub&&g.subs.indexOf(c.sub)===-1)g.subs.push(c.sub);
+      g.types[item.type]=(g.types[item.type]||0)+1;
+    });
+    groups.sort(function(a,b){return b.count-a.count||a.first-b.first;});
+    groups.forEach(function(g){
+      var info=pictureInfo[g.group+'|'+g.picture];
+      var div=document.createElement('div');
+      div.className='quiz-weak-item';
+      var typeParts=Object.keys(g.types).map(function(t){
+        return typeNames[t]+(g.count>1?' ×'+toAr(g.types[t]):'');
+      });
+      var detail=[];
+      if(g.subs.length)detail.push('تفصيلها: '+g.subs.join('، '));
+      if(Object.keys(g.types).length>1)detail.push('أنواعها: '+typeParts.join('، '));
+      div.innerHTML=
+        '<div class="quiz-weak-head">'+
+          '<span class="quiz-weak-point">'+cfg.weakHead(g,esc)+'</span>'+
+          '<span class="quiz-weak-count">'+mistakeCountText(g.count)+'</span>'+
+        '</div>'+
+        '<p class="quiz-weak-place">'+cfg.weakPlace(g,info,esc)+'</p>'+
+        (detail.length?'<p class="quiz-weak-detail">'+esc(detail.join(' · '))+'</p>':'');
+      if(info&&info.figure){
+        var open=document.createElement('button');
+        open.type='button';
+        open.className='quiz-weak-open';
+        open.setAttribute('aria-label',cfg.openLabel(g));
+        open.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>افتح الصورة للمراجعة';
+        open.addEventListener('click',function(){
+          var zoom=info.figure.querySelector('[data-zoom-image]');
+          if(zoom)zoom.click(); // يفتح الصورة نفسها في عارض التكبير
+        });
+        div.appendChild(open);
+      }
+      list.appendChild(div);
+    });
+  }
+  function showResult(){
+    showPanel(p+'Result');
+    var total=quiz.items.length;
+    var pct=total?Math.round(quiz.correct/total*100):0;
+    $(p+'Pct').textContent=toAr(pct)+'٪';
+    $(p+'ResultTitle').textContent=
+      pct>=90?'ممتاز، إتقان واضح':pct>=75?'جيد جداً، قربت من الإتقان':
+      pct>=50?'جيد، وراجع أخطاءك تحت':'لا بأس، راجع الملخصات ثم أعد المحاولة';
+    $(p+'ResultText').innerHTML='أصبت في <b class="ok">'+toAr(quiz.correct)+
+      '</b> وأخطأت في <b class="no">'+toAr(quiz.wrong)+'</b> من '+toAr(total)+' سؤالاً.';
+    renderWeakPoints();
+    var review=$(p+'Review'),list=$(p+'ReviewList');
+    list.innerHTML='';
+    review.hidden=quiz.mistakes.length===0;
+    quiz.mistakes.forEach(function(item){
+      var correct=item.type===2?item.answer:item.options[item.answer];
+      var info=pictureInfo[item.group+'|'+item.picture];
+      var div=document.createElement('div');
+      div.className='quiz-review-item';
+      div.innerHTML='<span class="quiz-source">'+esc(cfg.reviewSource(item,info))+
+        ' · '+typeNames[item.type]+'</span>'+
+        '<p>'+quizHtml(item.question)+'</p>'+
+        '<p class="quiz-model"><strong>الإجابة الصحيحة:</strong> '+quizHtml(correct)+'</p>'+
+        '<p class="quiz-explain"><strong>الشرح:</strong> '+quizHtml(item.explain)+'</p>';
+      list.appendChild(div);
+    });
+  }
+  }
+
+  // تحليل أخطاء الكفايات: نقطة الضعف تُستنتج من موضوع الصورة ونص السؤال،
+  // مثل: «أخطأت في الإعراب، موجودة في الكفاية النحوية · الصورة ٢».
+  function classifyKifayatMistake(item){
+    // صيغة الصح وخطأ تذكر الإجابة بعد «هي:»، فلا تدخل في استنتاج النقطة
+    var q=item.question.split('» هي:')[0],pic=item.picture;
+    function has(re){return re.test(q);}
+    if(item.group==='الكفاية النحوية'){
+      var sub='';
+      if(has(/منادى|نداء/))sub='المنادى';
+      else if(has(/تابع|توابع|توكيد|بدل/))sub='التوابع';
+      else if(has(/استثناء|مستثنى|حاشا|عدا|خلا|إلا|غيرَ/))sub='الاستثناء';
+      else if(has(/أعداد|العدد|معدود|تمييز|عقود|مئة|مليون|أحدَ عشر/))sub='العدد وتمييزه';
+      else if(has(/تعجب|أكرم/))sub='التعجب';
+      if(has(/أعرب|إعراب \(/))return{point:'الإعراب',sub:sub};
+      return{point:sub||'النحو',sub:''};
+    }
+    if(item.group==='الكفاية الإملائية'){
+      if(pic.indexOf('تنبيه مهم')===0){
+        var tsub=has(/تفسيرية|فعل القول|قلت/)?'أنْ التفسيرية'
+          :has(/مخففة|الظن/)?'أنْ المخففة من الثقيلة':'كي مع لا';
+        return{point:'اتصال كي وأن بـ لا',sub:tsub};
+      }
+      if(pic.indexOf('ما الذي حدث')===0){
+        var word=q.match(/كلمة \(([^)]+)\)/);
+        var wsub=word?'كلمة «'+word[1]+'»':'';
+        if(/حدث حذف/.test(item.explain))return{point:'الحذف في الكتابة',sub:wsub};
+        if(/حدث وصل/.test(item.explain))return{point:'الوصل في الكتابة',sub:wsub};
+        if(/حدثت زيادة/.test(item.explain))return{point:'الزيادة في الكتابة',sub:wsub};
+        if(/قلب وإدغام/.test(item.explain))return{point:'القلب والإدغام',sub:wsub};
+        return{point:'الحذف والزيادة والوصل',sub:wsub};
+      }
+      if(has(/بن مريم|\(ابن\)/))return{point:'همزة «ابن»',sub:''};
+      if(has(/الألف الفارقة/))return{point:'الألف الفارقة',sub:''};
+      if(has(/ألف/))return{point:'الألف اللينة',sub:''};
+      if(has(/المنقوص/))return{point:'الحذف في الكتابة',sub:'ياء المنقوص'};
+      if(has(/ألرجل/))return{point:'تصحيح الخطأ الإملائي',sub:'همزة الاستفهام مع «ال»'};
+      if(has(/رأس مالية/))return{point:'الوصل في الكتابة',sub:'وصل الكلمات'};
+      if(has(/ماءًا/))return{point:'تصحيح الخطأ الإملائي',sub:'الهمزة مع التنوين'};
+      if(has(/تُوصل|لكي/))return{point:'الوصل في الكتابة',sub:'لكي مع لا'};
+      return{point:'الإملاء',sub:''};
+    }
+    if(item.group==='الكفاية القرائية'){
+      if(pic.indexOf('اقرأ القصة')===0){
+        var ssub=has(/رأيك/)?'المستوى النقدي في القصة'
+          :has(/لو كنت/)?'المستوى الإبداعي في القصة'
+          :has(/تصف/)?'المستوى التحليلي في القصة (وصف الشخصيات)'
+          :'المستوى الحرفي في القصة (أحداثها)';
+        return{point:'مستويات القراءة',sub:ssub};
+      }
+      var level=q.match(/(الحرفي|التحليلي|النقدي|الإبداعي)/);
+      if(level)return{point:'مستويات القراءة',sub:'المستوى '+level[1]};
+      if(has(/رأيك|تنتقد/))return{point:'مستويات القراءة',sub:'المستوى النقدي'};
+      var fsub=has(/الكاتب/)?'ثقافة الكاتب'
+        :has(/تنظيم النص/)?'تنظيم النص'
+        :has(/ظروف/)?'ظروف القارئ'
+        :has(/مثقف/)?'ثقافة القارئ'
+        :has(/لغته/)?'لغة النص':'';
+      return{point:'عوامل فهم النص المقروء',sub:fsub};
+    }
+    if(item.group==='الكفاية الرابعة'){
+      var msub=has(/الاستقراء/)?'منهج الاستقراء'
+        :has(/الاستنتاج/)?'منهج الاستنتاج'
+        :has(/القياس/)?'منهج القياس':'القضية المطلوب الاستدلال عليها';
+      return{point:'مناهج البرهنة والاستدلال',sub:msub};
+    }
+    if(item.group==='الكفاية الخامسة'){
+      if(pic==='وسائل الإقناع'){
+        var esub=has(/الأدلة|البراهين/)?'الإثبات بالأدلة'
+          :has(/مشاعر/)?'التأثير في مشاعر المتلقي'
+          :has(/المنطق|العقل/)?'المنطق والعقل'
+          :has(/شخصية المتحدث/)?'شخصية المتحدث'
+          :has(/عناصر \(المتلقي\)/)?'عناصر المتلقي'
+          :has(/عناصر \(المتحدث\)/)?'عناصر المتحدث'
+          :has(/الشكل/)?'تمييز الوسائل الواردة في الشكل':'';
+        return{point:'وسائل الإقناع',sub:esub};
+      }
+      if(pic.indexOf('الأنماط الإدراكية')===0){
+        var asub=has(/البصري/)?'النمط البصري'
+          :has(/السمعي/)?'النمط السمعي'
+          :has(/الشعوري/)?'النمط الشعوري'
+          :has(/يوظف/)?'توظيف الأنماط في التأثير':'عدد الأنماط وأنواعها';
+        return{point:'الأنماط الإدراكية',sub:asub};
+      }
+      if(pic==='نماذج التأثير الأربعة'){
+        var model=q.match(/نموذج \(([^)]+)\)/)||q.match(/يُسمى (التفاوض|الهجوم)/);
+        return{point:'نماذج التأثير الأربعة',sub:model?'نموذج '+model[1]:''};
+      }
+      if(pic.indexOf('استراتيجيات كشف الكذب')===0){
+        var ksub=has(/فحص الحديث/)?'فحص الحديث نفسه'
+          :has(/حركة اليد/)?'حركة اليد'
+          :has(/الوجه/)?'الوجه'
+          :has(/الصوت/)?'الصوت'
+          :has(/الرسائل/)?'الرسائل'
+          :has(/كلمات المتحدث/)?'كلمات المتحدث'
+          :has(/المقارنة/)?'المقارنة':'';
+        return{point:'استراتيجيات كشف الكذب والخداع',sub:ksub};
+      }
+    }
+    return{point:pic,sub:''};
+  }
+
+  function pictureInfoFrom(selector,keyOf){
+    var map={};
+    document.querySelectorAll(selector).forEach(function(fig){
+      var num=fig.querySelector('.lesson-num');
+      map[keyOf(fig)]={num:num?num.textContent.trim():'',figure:fig};
+    });
+    return map;
+  }
+
+  registerQuiz({
+    prefix:'quiz',bankKey:'kifayat',bankSrc:'assets/banks/kifayat.js',viewId:'view-test-qudrat',
+    copyPaste:true,copyOriginals:'write-or-tf',
+    copyGroupsWord:'كفايات',
+    copyEmptyHtml:'اختر كفاية واحدة على الأقل من النطاق فوق عشان يجيك اختبار نسخ لصق على كفاياتك.',
+    copySingleHtml:'اختبار نسخ لصق على <b>{name}</b>: كل أسئلتها الأصلية <b>{n}</b> سؤالاً بصيغها كما هي دون تعديل.',
+    copyComprehensiveHtml:'اختبار نسخ لصق شامل على كل الكفايات اللغوية: <b>٤٠</b> سؤالاً بنفس أسئلة الورقة وصيغها الأصلية دون تعديل — الصح والخطأ صح وخطأ والكتابة كتابة، وكل مرة تركيبة جديدة.',
+    classify:classifyKifayatMistake,
+    sourceText:function(item){return item.group+' · '+item.picture;},
+    reviewSource:function(item,info){
+      return item.group+(info&&info.num?' · '+info.num:'')+' · '+item.picture;
+    },
+    weakIntro:'رتّبتها لك من الأكثر أخطاء، وكل نقطة مكتوب مكانها في الملخصات عشان تراجعها من صورتها قبل الاختبار الجاي.',
+    perfectHtml:'<b>ما شاء الله، ما عندك ولا خطأ في هذا الاختبار ✓</b>'+
+      '<br>كمّل بنفس المستوى، وجرّب اختباراً شاملاً على كل الكفايات عشان تثبّت المعلومة.',
+    weakHead:function(g,esc){return 'أخطأت في <b>'+esc(g.point)+'</b>';},
+    weakPlace:function(g,info,esc){
+      return 'موجودة في <b>'+esc(g.group)+'</b>'+
+        (info&&info.num?' · <b>'+esc(info.num)+'</b>':'')+': '+esc(g.picture);
+    },
+    openLabel:function(g){return 'افتح صورة '+g.picture+' من '+g.group+' للمراجعة';},
+    buildPictureInfo:function(){
+      return pictureInfoFrom('.lesson-image[data-lesson-id^="kifayat-"]',function(fig){
+        return fig.getAttribute('data-lesson-subject')+'|'+fig.getAttribute('data-lesson-title');
+      });
+    }
+  });
+
+  registerQuiz({
+    prefix:'bioQuiz',bankKey:'ahyaa',bankSrc:'assets/banks/ahyaa.js',viewId:'view-test-biology',
+    classify:function(item){return{point:item.picture,sub:''};},
+    sourceText:function(item){return item.group+': '+item.picture;},
+    reviewSource:function(item){return item.group+': '+item.picture;},
+    weakIntro:'رتّبتها لك من الأكثر أخطاء، وكل نشاط غلطت فيه مكتوب بموضوعه عشان تراجعه من صورته قبل الاختبار الجاي.',
+    perfectHtml:'<b>ما شاء الله، ما عندك ولا خطأ في هذا الاختبار ✓</b>'+
+      '<br>كمّل بنفس المستوى، وجرّب اختباراً شاملاً على كل النشاطات الفصلية عشان تثبّت المعلومة.',
+    weakHead:function(g,esc){return 'أخطأت في <b>'+esc(g.group)+'</b>';},
+    weakPlace:function(g,info,esc){
+      return 'موضوعه <b>'+esc(g.picture)+'</b>، موجودة في صورة النشاط';
+    },
+    openLabel:function(g){return 'افتح صورة '+g.group+': '+g.picture+' للمراجعة';},
+    buildPictureInfo:function(){
+      return pictureInfoFrom('.lesson-image[data-lesson-id^="ahyaa-"]',function(fig){
+        var title=fig.getAttribute('data-lesson-title'); // «نشاط فصلي 1: شوكيات الجلد»
+        var i=title.indexOf(': ');
+        return title.slice(0,i)+'|'+title.slice(i+2);
+      });
+    }
+  });
+  registerQuiz({
+    prefix:'physQuiz',bankKey:'physics',bankSrc:'assets/banks/physics.js',viewId:'view-test-physics',copyPaste:true,
+    copyGroupsWord:'دروس',
+    copyEmptyHtml:'اختر فصلاً واحداً على الأقل من النطاق فوق عشان يجيك اختبار نسخ لصق على دروسك.',
+    copySingleHtml:'اختبار نسخ لصق على درس <b>{name}</b>: كل أسئلة الدرس <b>{n}</b> سؤالاً بصيغها الأصلية كما هي دون تعديل.',
+    copyComprehensiveKinds:{term:10,mcq:26,eq:4},
+    copyComprehensiveHtml:'اختبار نسخ لصق شامل على كل الفيزياء: <b>٤٠</b> سؤالاً بنفس أسئلة الورقة وصيغها الأصلية دون تعديل — <b>٤</b> معادلات و<b>١٠</b> ضع المصطلح و<b>٢٦</b> خيارات، وكل مرة تركيبة جديدة.',
+    classify:function(item){return{point:item.picture,sub:''};},
+    sourceText:function(item){return item.group+' · '+item.picture;},
+    reviewSource:function(item,info){
+      return item.group+(info&&info.num?' · '+info.num:'')+' · '+item.picture;
+    },
+    weakIntro:'رتّبتها لك من الأكثر أخطاء، وكل صورة غلطت فيها مكتوب فصلها ومكانها عشان تراجعها من صورتها قبل الاختبار الجاي.',
+    perfectHtml:'<b>ما شاء الله، ما عندك ولا خطأ في هذا الاختبار ✓</b>'+
+      '<br>كمّل بنفس المستوى، وجرّب اختباراً شاملاً على كل الفصول عشان تثبّت المعلومة.',
+    weakHead:function(g,esc){return 'أخطأت في <b>'+esc(g.point)+'</b>';},
+    weakPlace:function(g,info,esc){
+      var eq=info&&info.figure&&
+        info.figure.getAttribute('data-lesson-subject').indexOf('معادلات')!==-1;
+      return 'موجودة في فصل <b>'+esc(g.group)+'</b>'+(eq?' · قسم المعادلات':'')+
+        (info&&info.num?' · <b>'+esc(info.num)+'</b>':'')+': '+esc(g.picture);
+    },
+    openLabel:function(g){return 'افتح صورة '+g.picture+' من فصل '+g.group+' للمراجعة';},
+    buildPictureInfo:function(){
+      return pictureInfoFrom('.lesson-image[data-lesson-id^="physics-"]',function(fig){
+        var subject=fig.getAttribute('data-lesson-subject')
+          .replace('فيزياء · ','').replace(' · معادلات','');
+        return subject+'|'+fig.getAttribute('data-lesson-title');
+      });
+    }
+  });
+
+  registerQuiz({
+    prefix:'mathQuiz',bankKey:'math',bankSrc:'assets/banks/math.js',viewId:'view-test-math',
+    keepOptionOrder:true,originalOrder:true,
+    typeNames:['صح وخطأ','اختيارات','كتابة'],
+    classify:function(item){return{point:item.group,sub:''};},
+    sourceText:function(item){return item.group+' · سؤال '+toAr(item.info);},
+    reviewSource:function(item){return item.group+' · سؤال '+toAr(item.info);},
+    weakIntro:'رتّبتها لك من الأكثر أخطاء، وكل صفحة غلطت فيها مكتوب مكانها عشان تراجعها من صورتها المحلولة قبل الاختبار الجاي.',
+    perfectHtml:'<b>ما شاء الله، ما عندك ولا خطأ في هذا الاختبار ✓</b>'+
+      '<br>كمّل بنفس المستوى، وجرّب اختباراً شاملاً على الصفحات الخمس كلها عشان تثبّت المعلومة.',
+    weakHead:function(g,esc){return 'أخطأت في <b>'+esc(g.point)+'</b>';},
+    weakPlace:function(g,info,esc){
+      return 'موجودة في <b>'+esc(g.group)+'</b> من قسم المحلول';
+    },
+    openLabel:function(g){return 'افتح صورة '+g.group+' المحلولة للمراجعة';},
+    buildPictureInfo:function(){
+      return pictureInfoFrom('.lesson-image[data-lesson-id^="math-solved-"]',function(fig){
+        var title=fig.getAttribute('data-lesson-title'); // «صفحة 1»
+        return title+'|'+title;
+      });
+    }
+  });
+
+  // تحميل بنك الاختبار عند دخول صفحته فقط، لا عند لمس زر الدخول إليها،
+  // ومع رابط مباشر لصفحة اختبار يُحمّل بنكها عند الفتح
+  viewShownHooks.push(ensureQuiz);
+  var activeView=document.querySelector('.view.active');
+  if(activeView)ensureQuiz(activeView.id);
+})();

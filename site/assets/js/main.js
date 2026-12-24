@@ -1,0 +1,228 @@
+// رابط Cloudflare Worker الوسيط لمساعد الذكاء الاصطناعي.
+// سيُملأ هذا الثابت برابط الـ Worker بعد نشره، وبدونه يعرض المساعد رسالة «قيد التجهيز» دون أي طلب شبكة.
+// لا يوضع أي مفتاح API أو سر في الموقع إطلاقاً؛ المفتاح يعيش في الـ Worker فقط.
+const AI_WORKER_URL = "https://final-exam-ai.oojigamer763.workers.dev";
+
+// جدول الاختبارات هو القسم الوحيد المنبثق داخل الصفحة الرئيسية:
+// الضغط يمدّه لأسفل ويدفع بقية الأقسام، والضغط مرة ثانية يطويه.
+document.querySelectorAll('.acc-head').forEach(function(head){
+  head.addEventListener('click',function(){
+    var item=head.closest('.acc');
+    var panel=item.querySelector('.acc-panel');
+    var open=item.classList.toggle('open');
+    head.setAttribute('aria-expanded',open?'true':'false');
+    panel.setAttribute('aria-hidden',open?'false':'true');
+    panel.inert=!open;
+  });
+});
+
+// التنقّل بين الصفحات داخل الموقع نفسه:
+// الرئيسية، صفحة لكل مادة وأقسامها الفرعية، صفحة الاختبارات، وصفحة لاختبار كل مادة.
+var pendingScroll=null; // موضع داخل الصفحة الهدف، مثل معادلات درس بعينه
+
+// تحميل الصور كسولاً حتى تفتح الرئيسية فوراً دون أي طلب صورة:
+// الصورة بلا src أصلاً (data-src فقط)، فلا تُطلب إلا بعد فتح صفحتها
+// وقرب ظهورها على الشاشة، ونسخة الجوال الأصغر تأتي من srcset.
+// خطافات تُستدعى عند عرض صفحة (مثل تحميل اختبارها وبنكه).
+var viewShownHooks=[];
+function loadLessonImage(img,priority){
+  var src=img.getAttribute('data-src');
+  if(!src)return;
+  img.removeAttribute('data-src');
+  if(priority&&'fetchPriority' in img)img.fetchPriority=priority;
+  var srcset=img.getAttribute('data-srcset');
+  if(srcset){img.srcset=srcset;img.removeAttribute('data-srcset');}
+  img.src=src;
+}
+var lessonImageObserver=('IntersectionObserver' in window)
+  ?new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          lessonImageObserver.unobserve(entry.target);
+          loadLessonImage(entry.target);
+        }
+      });
+    },{rootMargin:'350px 0px'})
+  :null;
+function loadViewImages(view){
+  if(!view)return;
+  var imgs=view.querySelectorAll('img[data-src]');
+  if(imgs.length)loadLessonImage(imgs[0],'high');
+  if(lessonImageObserver){
+    lessonImageObserver.disconnect();
+    imgs.forEach(function(img){lessonImageObserver.observe(img);});
+  }else{
+    imgs.forEach(loadLessonImage);
+  }
+}
+function warmView(name){
+  var view=document.getElementById('view-'+name);
+  if(view){
+    var first=view.querySelector('img[data-src]');
+    if(first)loadLessonImage(first);
+  }
+}
+function showView(name,moveFocus){
+  var target=document.getElementById('view-'+name)||document.getElementById('view-home');
+  document.querySelectorAll('.view').forEach(function(view){
+    view.classList.toggle('active',view===target);
+  });
+  if(target.dataset.title)document.title=target.dataset.title;
+  window.scrollTo(0,0);
+  if(pendingScroll){
+    var dest=document.getElementById(pendingScroll);
+    pendingScroll=null;
+    if(dest)window.scrollTo(0,Math.max(0,dest.getBoundingClientRect().top+window.scrollY-16));
+  }
+  if(moveFocus){
+    var heading=target.querySelector('h1');
+    if(heading)heading.focus({preventScroll:true});
+  }
+  loadViewImages(target);
+  viewShownHooks.forEach(function(hook){hook(target.id);});
+}
+document.querySelectorAll('[data-go]').forEach(function(btn){
+  // أول صورة في الصفحة الهدف تُجهّز من تمرير الفأرة فوق الزر فقط،
+  // حتى لا يستهلك لمس التمرير على الجوال أي بيانات قبل الدخول فعلاً
+  btn.addEventListener('pointerenter',function(e){
+    if(e.pointerType==='mouse')warmView(btn.getAttribute('data-go'));
+  });
+  btn.addEventListener('click',function(){
+    var name=btn.getAttribute('data-go');
+    pendingScroll=btn.getAttribute('data-scroll-to')||null;
+    if(location.hash==='#'+name){
+      showView(name,true);
+    }else{
+      location.hash=name; // يفعّل hashchange فيعرض الصفحة ويحفظ خطوة للرجوع
+    }
+  });
+});
+window.addEventListener('hashchange',function(){
+  showView(location.hash.replace('#','')||'home',true);
+});
+showView(location.hash.replace('#','')||'home',false);
+
+function toggleTheme(){
+  var light=document.documentElement.classList.toggle('light');
+  try{localStorage.setItem('finalExamTheme',light?'light':'dark')}catch(e){}
+  document.getElementById('themeBtn').textContent=light?'☾ الوضع الداكن':'☀ الوضع الفاتح';
+}
+try{
+  if(localStorage.getItem('finalExamTheme')==='light'){
+    document.documentElement.classList.add('light');
+    document.getElementById('themeBtn').textContent='☾ الوضع الداكن';
+  }
+}catch(e){}
+
+// ---------- تحميل كسول للمساعد ومحرك الاختبارات وبنوكها ----------
+// الرئيسية والمواد تحتاج كود التنقل والصور فقط؛ المساعد ومحرك الاختبارات
+// ملفات مستقلة بأسمائها الكاملة هنا، تُطلب عند الحاجة فقط فتفتح الصفحة
+// الأولى بأقل وزن ممكن حتى على نت ضعيف، وكل جزء يصل شوي شوي عند طلبه.
+var scriptPromises={};
+function loadScript(src){
+  if(!scriptPromises[src]){
+    scriptPromises[src]=new Promise(function(resolve,reject){
+      var script=document.createElement('script');
+      script.src=src;
+      script.async=true;
+      script.onload=function(){resolve();};
+      script.onerror=function(){
+        delete scriptPromises[src];
+        script.remove();
+        reject(new Error(src));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return scriptPromises[src];
+}
+window.__loadScript=loadScript;
+
+// بنك كل اختبار باسمه الحرفي الكامل، ويُحمّل مع محرك الاختبارات
+// بالتوازي عند دخول صفحة الاختبار فقط، لا قبلها ولا عند لمس زرها.
+var TEST_BANKS={
+  'view-test-qudrat':'assets/banks/kifayat.js',
+  'view-test-biology':'assets/banks/ahyaa.js',
+  'view-test-physics':'assets/banks/physics.js',
+  'view-test-math':'assets/banks/math.js'
+};
+var TEST_AVAIL={
+  'view-test-qudrat':'quizAvail',
+  'view-test-biology':'bioQuizAvail',
+  'view-test-physics':'physQuizAvail',
+  'view-test-math':'mathQuizAvail'
+};
+function loadQuizFor(viewId){
+  var bank=TEST_BANKS[viewId];
+  if(!bank)return;
+  loadScript(bank).catch(function(){});
+  loadScript('assets/js/quiz.js').catch(function(){
+    var avail=document.getElementById(TEST_AVAIL[viewId]);
+    if(avail)avail.textContent=
+      'ما قدرنا نحمّل الاختبار، تأكد من النت وارجع ادخل الصفحة مرة ثانية.';
+  });
+}
+// زر الرجوع ومسار التنقل في صفحة كل اختبار يتبعان من أين دخل الطالب:
+// من صفحة المادة أو من قسم اختبارات الخارجي. هذا الكود في الصفحة نفسها
+// لا في محرك الاختبارات الكسول، حتى يصح من أول دخول قبل تحميل المحرك.
+document.querySelectorAll('[data-quiz-origin]').forEach(function(el){
+  el.addEventListener('click',function(){
+    var p=el.getAttribute('data-quiz-for');
+    var backBtn=document.getElementById(p+'BackBtn');
+    var crumbMid=document.getElementById(p+'CrumbMid');
+    if(!backBtn||!crumbMid)return;
+    backBtn.setAttribute('data-go',el.getAttribute('data-quiz-origin'));
+    backBtn.lastChild.textContent=el.getAttribute('data-quiz-back-label');
+    crumbMid.setAttribute('data-go',el.getAttribute('data-quiz-origin'));
+    crumbMid.textContent=el.getAttribute('data-quiz-origin-label');
+  });
+});
+viewShownHooks.push(loadQuizFor);
+var initialView=document.querySelector('.view.active');
+if(initialView)loadQuizFor(initialView.id);
+
+// المساعد: يُجهّز بهدوء وقت خمول الصفحة على اتصال جيد حتى تكون أول
+// ضغطة فورية، وعلى وضع توفير البيانات أو نت بطيء ينتظر أول ضغطة فعلية
+// على زر المساعد أو زر سؤال صورة أو تكبيرها، ثم تُعاد الضغطة نفسها.
+var aiLoaded=false;
+function ensureAI(){
+  return loadScript('assets/js/ai.js').then(function(){aiLoaded=true;});
+}
+document.addEventListener('click',function(e){
+  if(aiLoaded||!e.target.closest)return;
+  var target=e.target.closest('#aiFab,[data-ask-lesson],[data-zoom-image]');
+  if(!target)return;
+  e.preventDefault();
+  e.stopPropagation();
+  target.setAttribute('aria-busy','true');
+  ensureAI().then(function(){
+    target.removeAttribute('aria-busy');
+    target.click();
+  }).catch(function(){
+    target.removeAttribute('aria-busy');
+    var fab=document.getElementById('aiFab');
+    if(fab&&!fab.dataset.busyLabel){
+      fab.dataset.busyLabel='1';
+      var label=fab.lastChild;
+      var original=label.textContent;
+      label.textContent='تأكد من النت وحاول مرة ثانية';
+      setTimeout(function(){
+        label.textContent=original;
+        delete fab.dataset.busyLabel;
+      },2600);
+    }
+  });
+},true);
+function prefetchAIWhenIdle(){
+  var conn=navigator.connection;
+  if(conn&&(conn.saveData||/(^|-)2g$/.test(conn.effectiveType||'')))return;
+  if(document.hidden)return;
+  ensureAI().catch(function(){});
+}
+if('requestIdleCallback' in window){
+  requestIdleCallback(prefetchAIWhenIdle,{timeout:3500});
+}else{
+  setTimeout(prefetchAIWhenIdle,1800);
+}
+
+document.getElementById('themeBtn').addEventListener('click',toggleTheme);
