@@ -34,6 +34,14 @@
 // البنوك نفسها ملفات مستقلة بأسمائها الكاملة في إعدادات كل اختبار أسفل
 // الملف، ولا تُحمّل ولا تُفك إلا عند دخول اختبار مادتها، حتى تفتح
 // الرئيسية وبقية المواد خفيفة دون أي بنك أسئلة.
+//
+// تصحيح الأسئلة الكتابية فقط بالذكاء الاصطناعي: تُرسل إجابة الطالب مع
+// السؤال والإجابة النموذجية وشرحها ومصدرها وكود درسها إلى الـ Worker
+// الوسيط نفسه (نقطة /api/grade، بلا أي مفتاح في الموقع)، فيحكم متساهلاً:
+// خطأ بسيط حرف أو كلمة ناقصة والمعنى واضح يمشي صح، والمختلفة جوهرياً
+// ينبّه عليها. وإذا الذكاء غير متوفر أو تأخر أو رجع رد غير مفهوم، تظهر
+// الإجابة النموذجية والتقييم الذاتي كما كانا تماماً دون تعليق الاختبار،
+// ويقدر الطالب يعدّل تقييم الذكاء بنفسه إن لم يقتنع به.
 
 (function(){
   var TYPE_NAMES=['صح وخطأ','اختيارات','كتابة / فراغات'];
@@ -590,6 +598,18 @@
   refreshSetup();
 
   var quiz=null;
+  // حالة تصحيح السؤال الحالي: gradeSeq يبطل أي رد ذكاء متأخر بعد الانتقال
+  // أو الخروج، وrecordedOk يجعل تعديل التقييم يصحّح العدادات لا يكررها
+  var gradeSeq=0,recordedOk=null,autoNextTimer=null;
+  function clearAutoNext(){if(autoNextTimer){clearTimeout(autoNextTimer);autoNextTimer=null;}}
+  var aiNote=document.createElement('p');
+  aiNote.className='quiz-ai-note';
+  aiNote.hidden=true;
+  $(p+'Verdict').after(aiNote);
+  var selfGradeLabel=document.createElement('span');
+  selfGradeLabel.className='quiz-selfgrade-label';
+  selfGradeLabel.hidden=true;
+  $(p+'SelfGrade').insertBefore(selfGradeLabel,$(p+'SelfGrade').firstChild);
   function makeItem(file,q,copyKind){
     var item={
       group:file.k,picture:file.p,story:file.s||'',info:q[0],
@@ -716,14 +736,19 @@
   }
   $(p+'Start').addEventListener('click',startQuiz);
   $(p+'Again').addEventListener('click',startQuiz);
-  $(p+'New').addEventListener('click',function(){refreshSetup();showPanel(p+'Setup');});
-  $(p+'Exit').addEventListener('click',function(){refreshSetup();showPanel(p+'Setup');});
+  $(p+'New').addEventListener('click',function(){gradeSeq++;clearAutoNext();refreshSetup();showPanel(p+'Setup');});
+  $(p+'Exit').addEventListener('click',function(){gradeSeq++;clearAutoNext();refreshSetup();showPanel(p+'Setup');});
 
   function renderScore(){
     $(p+'Score').innerHTML='صح <b class="ok">'+toAr(quiz.correct)+
       '</b> · خطأ <b class="no">'+toAr(quiz.wrong)+'</b>';
   }
   function renderQuestion(){
+    gradeSeq++;
+    clearAutoNext();
+    recordedOk=null;
+    aiNote.hidden=true;
+    selfGradeLabel.hidden=true;
     var item=quiz.items[quiz.index];
     $(p+'ProgressText').textContent='السؤال '+toAr(quiz.index+1)+' من '+toAr(quiz.items.length);
     $(p+'BarFill').style.width=(quiz.index/quiz.items.length*100)+'%';
@@ -742,7 +767,11 @@
     $(p+'WriteBox').hidden=item.type!==2;
     if(item.type===2){
       $(p+'WriteInput').value='';
+      $(p+'WriteInput').disabled=false;
       $(p+'Reveal').disabled=false;
+      prepareGrade(item);
+      var nextItem=quiz.items[quiz.index+1];
+      if(nextItem&&nextItem.type===2)prepareGrade(nextItem);
       return;
     }
     item.options.forEach(function(text,i){
@@ -764,6 +793,7 @@
     model.hidden=!modelText;
     if(modelText)model.innerHTML='<strong>الإجابة الصحيحة:</strong> '+quizHtml(modelText);
     $(p+'Explain').innerHTML='<strong>الشرح:</strong> '+quizHtml(item.explain);
+    $(p+'Explain').hidden=false;
     $(p+'Feedback').hidden=false;
     $(p+'SelfGrade').hidden=ok!==null;
     $(p+'NextBox').hidden=ok===null;
@@ -771,7 +801,16 @@
   }
   function record(ok){
     var item=quiz.items[quiz.index];
-    if(ok)quiz.correct++;else{quiz.wrong++;quiz.mistakes.push(item);}
+    if(recordedOk!==ok){
+      if(recordedOk===true)quiz.correct--;
+      if(recordedOk===false){
+        quiz.wrong--;
+        var mi=quiz.mistakes.indexOf(item);
+        if(mi!==-1)quiz.mistakes.splice(mi,1);
+      }
+      if(ok)quiz.correct++;else{quiz.wrong++;quiz.mistakes.push(item);}
+      recordedOk=ok;
+    }
     renderScore();
     $(p+'BarFill').style.width=((quiz.index+1)/quiz.items.length*100)+'%';
   }
@@ -787,10 +826,147 @@
     record(ok);
     showFeedback(ok,ok?'':item.options[item.answer]);
   }
+  // تصحيح كتابي بالذكاء، بقواعد عرض صارمة:
+  // - الجواب يُجهّز عند الذكاء مسبقاً أول ما يظهر سؤال الكتابة، فطلب
+  //   التصحيح نفسه يحمل إجابة الطالب ويرد بثوانٍ.
+  // - إذا حكم الذكاء بالصحة: حكمه وكلامه فقط، بلا إجابة نموذجية وبلا
+  //   سؤال أصبت/أخطأت، ثم يمشي للي بعده (زراً أو تلقائياً بعد ثوانٍ).
+  // - إذا الإجابة مختلفة: الإجابة النموذجية وكلام الذكاء، وبلا تقييم ذاتي.
+  // - إذا تأخر أكثر من ٥ ثوانٍ يُلغى الطلب فعلياً (AbortController)
+  //   وتظهر الإجابة النموذجية والتقييم الذاتي، ولا يظهر حكم متأخر بعدها.
+  function gradePayload(item){
+    var info=pictureInfo[item.group+'|'+item.picture];
+    var payload={
+      question:((item.story?item.story+'\n':'')+item.question).slice(0,2000),
+      model_answer:String(item.answer).slice(0,2000),
+      explain:String(item.explain||'').slice(0,1000),
+      subject:cfg.subjectName||'',
+      source:cfg.sourceText(item)
+    };
+    if(info&&info.figure){
+      var lessonId=info.figure.getAttribute('data-lesson-id');
+      if(lessonId)payload.lesson_id=lessonId;
+    }
+    return payload;
+  }
+  function prepareGrade(item){
+    if(item._prepSent||typeof AI_WORKER_URL==='undefined'||!AI_WORKER_URL)return;
+    item._prepSent=true;
+    fetch(AI_WORKER_URL.replace(/\/+$/,'')+'/api/grade/prepare',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(gradePayload(item))
+    }).then(function(res){return res.json().catch(function(){return null;});})
+    .then(function(data){if(data&&data.prep_id)item._prepId=data.prep_id;})
+    .catch(function(){});
+  }
+  function goNext(){
+    clearAutoNext();
+    quiz.index++;
+    if(quiz.index>=quiz.items.length)showResult();
+    else renderQuestion();
+  }
+  function gradeWithAI(item,student){
+    var seq=gradeSeq;
+    var settled=false;
+    var verdict=$(p+'Verdict');
+    verdict.textContent='الذكاء الاصطناعي يصحّح إجابتك…';
+    verdict.className='quiz-verdict loading';
+    $(p+'Feedback').hidden=false;
+    $(p+'Model').hidden=true;
+    $(p+'Explain').hidden=true;
+    $(p+'SelfGrade').hidden=true;
+    $(p+'NextBox').hidden=true;
+    aiNote.hidden=true;
+    selfGradeLabel.hidden=true;
+    var payload=gradePayload(item);
+    payload.student_answer=student.slice(0,2000);
+    if(item._prepId)payload.prep_id=item._prepId;
+    var controller=('AbortController' in window)?new AbortController():null;
+    function fallback(){
+      if(settled||seq!==gradeSeq)return;
+      settled=true;
+      gradeSeq++; // أي حكم ذكاء يصل بعدها ملغي ولا يظهر
+      verdict.textContent='قارن إجابتك بالإجابة النموذجية ثم قيّم نفسك:';
+      verdict.className='quiz-verdict';
+      var model=$(p+'Model');
+      model.innerHTML='<strong>الإجابة الصحيحة:</strong> '+quizHtml(item.answer);
+      model.hidden=false;
+      $(p+'Explain').innerHTML='<strong>الشرح:</strong> '+quizHtml(item.explain);
+      $(p+'Explain').hidden=false;
+      aiNote.hidden=true;
+      selfGradeLabel.hidden=true;
+      $(p+'SelfGrade').hidden=false;
+      $(p+'NextBox').hidden=true;
+    }
+    var timer=setTimeout(function(){
+      if(controller)controller.abort();
+      fallback();
+    },5000);
+    fetch(AI_WORKER_URL.replace(/\/+$/,'')+'/api/grade',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload),
+      signal:controller?controller.signal:undefined
+    }).then(function(res){
+      return res.json().catch(function(){return null;}).then(function(data){
+        return{ok:res.ok,data:data};
+      });
+    }).then(function(result){
+      clearTimeout(timer);
+      if(settled||seq!==gradeSeq)return;
+      var data=result.data||{};
+      if(!result.ok||(data.verdict!=='correct'&&data.verdict!=='wrong')){
+        fallback();
+        return;
+      }
+      settled=true;
+      var ok=data.verdict==='correct';
+      record(ok);
+      verdict.textContent=ok?'إجابة صحيحة ✓ أحسنت':'إجابة مختلفة عن النموذجية ✕ انتبه';
+      verdict.className='quiz-verdict '+(ok?'ok':'no');
+      if(typeof data.note==='string'&&data.note.trim()){
+        aiNote.innerHTML='<strong>رأي الذكاء الاصطناعي:</strong> '+esc(data.note.trim());
+        aiNote.className='quiz-ai-note '+(ok?'ok':'no');
+        aiNote.hidden=false;
+      }
+      $(p+'SelfGrade').hidden=true;
+      selfGradeLabel.hidden=true;
+      if(ok){
+        $(p+'Model').hidden=true;
+        $(p+'Explain').hidden=true;
+      }else{
+        var model=$(p+'Model');
+        model.innerHTML='<strong>الإجابة الصحيحة:</strong> '+quizHtml(item.answer);
+        model.hidden=false;
+        $(p+'Explain').innerHTML='<strong>الشرح:</strong> '+quizHtml(item.explain);
+        $(p+'Explain').hidden=false;
+      }
+      $(p+'NextBox').hidden=false;
+      $(p+'Next').textContent=quiz.index+1>=quiz.items.length?'عرض النتيجة':'السؤال التالي';
+      if(ok){
+        var atIndex=quiz.index;
+        clearAutoNext();
+        autoNextTimer=setTimeout(function(){
+          if(quiz&&quiz.index===atIndex)goNext();
+        },4000);
+      }
+    }).catch(function(){
+      clearTimeout(timer);
+      fallback();
+    });
+  }
   $(p+'Reveal').addEventListener('click',function(){
     var item=quiz.items[quiz.index];
     $(p+'Reveal').disabled=true;
-    showFeedback(null,item.answer);
+    $(p+'WriteInput').disabled=true;
+    var student=$(p+'WriteInput').value.trim();
+    // بلا إجابة مكتوبة أو بلا خدمة ذكاء: النموذجية والتقييم الذاتي كما كانا
+    if(!student||typeof AI_WORKER_URL==='undefined'||!AI_WORKER_URL){
+      showFeedback(null,item.answer);
+      return;
+    }
+    gradeWithAI(item,student);
   });
   function selfGrade(ok){
     record(ok);
@@ -799,11 +975,7 @@
   }
   $(p+'GradeOk').addEventListener('click',function(){selfGrade(true);});
   $(p+'GradeNo').addEventListener('click',function(){selfGrade(false);});
-  $(p+'Next').addEventListener('click',function(){
-    quiz.index++;
-    if(quiz.index>=quiz.items.length)showResult();
-    else renderQuestion();
-  });
+  $(p+'Next').addEventListener('click',goNext);
 
   // تحليل الأخطاء: كل سؤال معروف مصدره، فتُجمّع الأخطاء بالنقطة ومكانها
   // مرتبة من الأكثر، وزر «افتح الصورة للمراجعة» يفتح صورة الملخص نفسها.
@@ -1013,7 +1185,7 @@
   }
 
   registerQuiz({
-    prefix:'quiz',bankKey:'kifayat',bankSrc:'assets/banks/kifayat.js',viewId:'view-test-qudrat',
+    prefix:'quiz',subjectName:'الكفايات اللغوية',bankKey:'kifayat',bankSrc:'assets/banks/kifayat.js',viewId:'view-test-qudrat',
     copyPaste:true,copyOriginals:'write-or-tf',
     copyEmptyHtml:'اختر كفاية واحدة على الأقل.',
     copySingleHtml:'اختبار نسخ لصق على <b>{name}</b>: <b>{n}</b> سؤالاً.',
@@ -1040,7 +1212,7 @@
   });
 
   registerQuiz({
-    prefix:'bioQuiz',bankKey:'ahyaa',bankSrc:'assets/banks/ahyaa.js',viewId:'view-test-biology',
+    prefix:'bioQuiz',subjectName:'أحياء',bankKey:'ahyaa',bankSrc:'assets/banks/ahyaa.js',viewId:'view-test-biology',
     classify:function(item){return{point:item.picture,sub:''};},
     sourceText:function(item){return item.group+': '+item.picture;},
     reviewSource:function(item){return item.group+': '+item.picture;},
@@ -1061,7 +1233,7 @@
     }
   });
   registerQuiz({
-    prefix:'physQuiz',bankKey:'physics',bankSrc:'assets/banks/physics.js',viewId:'view-test-physics',copyPaste:true,
+    prefix:'physQuiz',subjectName:'فيزياء',bankKey:'physics',bankSrc:'assets/banks/physics.js',viewId:'view-test-physics',copyPaste:true,
     exclusiveGroup:'الوحدات',
     copyEmptyHtml:'اختر فصلاً واحداً على الأقل.',
     copySingleHtml:'اختبار نسخ لصق على درس <b>{name}</b>: <b>{n}</b> سؤالاً.',
@@ -1093,7 +1265,7 @@
   });
 
   registerQuiz({
-    prefix:'mathQuiz',bankKey:'math',bankSrc:'assets/banks/math.js',viewId:'view-test-math',
+    prefix:'mathQuiz',subjectName:'رياضيات',bankKey:'math',bankSrc:'assets/banks/math.js',viewId:'view-test-math',
     keepOptionOrder:true,originalOrder:true,
     typeNames:['صح وخطأ','اختيارات','كتابة'],
     classify:function(item){return{point:item.group,sub:''};},
