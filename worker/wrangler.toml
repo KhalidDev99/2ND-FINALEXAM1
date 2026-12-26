@@ -2,6 +2,9 @@ name = "final-exam-ai"
 main = "src/index.js"
 compatibility_date = "2026-12-19"
 
+# المفاتيح لا تُكتب هنا أبداً. تُضاف كأسرار:
+# npx wrangler secret put GEMINI_API_KEY1
+# npx wrangler secret put GEMINI_API_KEY
 [vars]
 ALLOWED_ORIGIN = "*"
 

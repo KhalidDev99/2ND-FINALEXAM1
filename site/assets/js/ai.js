@@ -1245,6 +1245,14 @@
     input.value='';
     updateCount();
   }
+  // فتح/إغلاق انسيابي: اللوحة تنزلق وتظهر تدريجياً من جهة الزر
+  // (transform/opacity فقط)، والتركيز على الإدخال ينتظر استقرار
+  // الحركة حتى لا تقفز لوحة مفاتيح آيفون في منتصفها فتعلّق.
+  var panelTimer=null;
+  var reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  panel.addEventListener('transitionend',function(e){
+    if(e.propertyName==='transform')panel.classList.remove('ai-animating');
+  });
   function openPanel(){
     if(AI_WORKER_URL&&!panel.dataset.preconnected){
       panel.dataset.preconnected='1';
@@ -1256,20 +1264,38 @@
     updateVisibleLesson(true);
     if(activeLessonFigures().length)lessonLocked=true;
     refreshSubject();
+    if(panelTimer){clearTimeout(panelTimer);panelTimer=null;}
     panel.hidden=false;
-    fab.hidden=true;
+    fab.classList.add('ai-fab-hide');
     fab.setAttribute('aria-expanded','true');
     scrollToEnd();
-    input.focus();
+    panel.classList.add('ai-animating');
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){panel.classList.add('ai-open');});
+    });
+    panelTimer=setTimeout(function(){
+      panelTimer=null;
+      if(panel.classList.contains('ai-open')){
+        fab.hidden=true;
+        input.focus({preventScroll:true});
+      }
+    },reducedMotion?0:360);
   }
   function closePanel(){
     stopActiveTyping(true); // إغلاق اللوحة يُكمل الإجابة فوراً
     lessonLocked=false;
-    panel.hidden=true;
+    if(panelTimer){clearTimeout(panelTimer);panelTimer=null;}
+    panel.classList.add('ai-animating');
+    panel.classList.remove('ai-open');
     fab.hidden=false;
     fab.setAttribute('aria-expanded','false');
+    requestAnimationFrame(function(){fab.classList.remove('ai-fab-hide');});
+    panelTimer=setTimeout(function(){
+      panelTimer=null;
+      if(!panel.classList.contains('ai-open'))panel.hidden=true;
+    },reducedMotion?0:280);
     updateVisibleLesson(true);
-    fab.focus();
+    fab.focus({preventScroll:true});
   }
   function updateCount(){
     countEl.textContent=String(input.value.length);

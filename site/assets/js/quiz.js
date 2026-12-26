@@ -10,6 +10,10 @@
 // المتشابه، و«جميع الأسئلة حتى المتشابهة» يأخذها كلها بكل صيغها.
 
 // بنك أسئلة الأحياء: ١٩ نشاطاً فصلياً، ٢٩١ سؤالاً بنفس صيغة بنك الكفايات.
+// ويُضاف آخر كل اختبار أحياء سؤال صورة تركيب الزهرة التفاعلي فوق العدد
+// المختار (٥ تصير ٦): الصورة غير المحلولة مرقمة ١ إلى ٩ على أماكن
+// الإجابة، يوصل الطالب كل رقم باسمه ثم يُصحَّح له، والمحلولة في النشاط
+// الفصلي ٢٠ آخر نشاطات الأحياء وتظهر له بعد التصحيح للمقارنة.
 // أسئلة الكتابة ذات الإجابات المتعددة (خصائص، وظائف، صفات، أقسام…) صياغتها
 // «عدّد» وإجابتها النموذجية مرقمة 1- 2- 3- سطراً سطراً، وكذلك في الكفايات.
 
@@ -588,8 +592,12 @@
     $(p+'Avail').innerHTML=avail===0
       ?'لا أسئلة بهذا الاختيار، جرّب نطاقاً أو نوعاً آخر.'
       :wanted<0
-        ?'المتاح بهذا الاختيار <b>'+toAr(avail)+'</b> سؤالاً، اكتب العدد المخصص الذي تريده.'
-        :'المتاح بهذا الاختيار <b>'+toAr(avail)+'</b> سؤالاً، وسيُسأل عن <b>'+toAr(willAsk)+'</b> منها.';
+        ?'المتاح بهذا الاختيار <b>'+toAr(avail)+'</b> سؤالاً، اكتب العدد المخصص الذي تريده.'+
+          (cfg.extraLastDiagram?' ويُضاف فوق العدد '+cfg.extraLastLabel+' أخيراً.':'')
+        :'المتاح بهذا الاختيار <b>'+toAr(avail)+'</b> سؤالاً، وسيُسأل عن <b>'+toAr(willAsk)+'</b> منها'+
+          (cfg.extraLastDiagram
+            ?'، ويُضاف آخرها '+cfg.extraLastLabel+' فيصير مجموع الاختبار <b>'+toAr(willAsk+1)+'</b> أسئلة.'
+            :'.');
     $(p+'Start').disabled=avail===0||wanted<0;
   }
   document.querySelectorAll('#'+p+'Setup input,#'+p+'Setup select').forEach(function(el){
@@ -723,13 +731,238 @@
     });
     return cfg.originalOrder?items:shuffle(items);
   }
+
+  // سؤال الصورة الإضافي الأخير (الأحياء: تركيب الزهرة): يُلحق بآخر كل
+  // اختبار فوق العدد المختار مهما كان النطاق والنوع والعدد، فمن اختار ٥
+  // يجيه ٦ والسادس الصورة غير المحلولة مرقمة على أماكن الإجابة، يوصل
+  // كل رقم باسمه بالضغط (رقم ثم اسم أو اسم ثم رقم) ثم يُصحَّح له رقماً
+  // رقماً وتظهر المحلولة للمقارنة. درجته سؤال واحد: صح إن وصّل التسعة
+  // كلها، وخطأ إن أخطأ في واحد منها مع بيان كم أصاب.
+  var diagramBox=document.createElement('div');
+  diagramBox.className='quiz-diagram';
+  diagramBox.hidden=true;
+  $(p+'Question').after(diagramBox);
+  // ترتيب الأرقام على أماكن الصورة وترتيب بطاقات الأسماء عشوائيان في
+  // كل اختبار جديد، ولا يتكرر أيٌّ منهما كما كان في الاختبار الذي قبله
+  // ولا يرجع لترتيب الأماكن الأصلي، فلا يُحفظ الرقم بمكانه.
+  var lastDiagramNumbers=null,lastDiagramNames=null;
+  function sameOrder(a,b){
+    return !!a&&!!b&&a.length===b.length&&a.every(function(v,i){return v===b[i];});
+  }
+  function shuffledDifferent(values,forbidden){
+    var out;
+    do{out=shuffle(values.slice());}
+    while(forbidden.some(function(f){return sameOrder(out,f);}));
+    return out;
+  }
+  function makeDiagramItem(){
+    var d=cfg.extraLastDiagram;
+    var numbers=shuffledDifferent(
+      d.pins.map(function(pin,i){return i+1;}),
+      [d.pins.map(function(pin,i){return i+1;}),lastDiagramNumbers]);
+    var names=shuffledDifferent(
+      d.pins.map(function(pin){return pin.name;}),
+      [d.pins.map(function(pin){return pin.name;}),lastDiagramNames]);
+    lastDiagramNumbers=numbers;
+    lastDiagramNames=names;
+    return{
+      diagram:true,group:d.group,picture:d.picture,story:'',info:20,
+      type:3,typeName:'توصيل الصورة',question:d.question,options:null,
+      pinNumbers:numbers,nameOrder:names,
+      answer:d.pins.map(function(pin,i){
+        return{number:numbers[i],name:pin.name};
+      }).sort(function(a,b){return a.number-b.number;}).map(function(pair){
+        return toAr(pair.number)+'- '+pair.name;
+      }).join('\n'),
+      explain:d.explain
+    };
+  }
+  function buildQuizWithExtra(){
+    var items=buildQuiz();
+    if(cfg.extraLastDiagram&&items.length)items.push(makeDiagramItem());
+    return items;
+  }
+  function renderDiagram(item){
+    var d=cfg.extraLastDiagram,pins=d.pins;
+    var numbers=item.pinNumbers||pins.map(function(pin,i){return i+1;});
+    var assigned=pins.map(function(){return null;});
+    var selectedPin=-1,selectedName=null,checked=false;
+    diagramBox.innerHTML='';
+    var stage=document.createElement('div');
+    stage.className='quiz-diagram-stage';
+    stage.setAttribute('dir','ltr');
+    var img=document.createElement('img');
+    img.src=d.image;
+    img.alt='صورة زهرة غير محلولة، عليها أرقام من ١ إلى ٩ على أماكن الإجابة';
+    img.width=851;img.height=563;
+    stage.appendChild(img);
+    var pinBtns=pins.map(function(pin,i){
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.className='quiz-diagram-pin';
+      btn.style.left=pin.x+'%';
+      btn.style.top=pin.y+'%';
+      btn.textContent=toAr(numbers[i]);
+      btn.addEventListener('click',function(){tapPin(i);});
+      stage.appendChild(btn);
+      return btn;
+    });
+    diagramBox.appendChild(stage);
+    var hint=document.createElement('p');
+    hint.className='quiz-diagram-hint';
+    hint.setAttribute('aria-live','polite');
+    diagramBox.appendChild(hint);
+    var namesBox=document.createElement('div');
+    namesBox.className='quiz-diagram-names';
+    var chipBtns={};
+    (item.nameOrder||shuffle(pins.map(function(pin){return pin.name;})))
+    .forEach(function(name){
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.className='quiz-diagram-name';
+      btn.addEventListener('click',function(){tapName(name);});
+      namesBox.appendChild(btn);
+      chipBtns[name]=btn;
+    });
+    diagramBox.appendChild(namesBox);
+    var rowsBox=document.createElement('div');
+    rowsBox.className='quiz-diagram-rows';
+    // قائمة التوصيل تحت مرتبة بالأرقام الظاهرة من ١ إلى ٩ مهما
+    // توزعت الأرقام عشوائياً على أماكن الصورة
+    var rowBtns=[];
+    pins.map(function(pin,i){return i;})
+    .sort(function(a,b){return numbers[a]-numbers[b];})
+    .forEach(function(i){
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.className='quiz-diagram-row';
+      btn.addEventListener('click',function(){tapPin(i);});
+      rowsBox.appendChild(btn);
+      rowBtns[i]=btn;
+    });
+    diagramBox.appendChild(rowsBox);
+    var actions=document.createElement('div');
+    actions.className='quiz-actions';
+    actions.style.marginTop='14px';
+    var checkBtn=document.createElement('button');
+    checkBtn.type='button';
+    checkBtn.className='quiz-reveal';
+    checkBtn.addEventListener('click',checkDiagram);
+    actions.appendChild(checkBtn);
+    diagramBox.appendChild(actions);
+    var solvedBox=document.createElement('div');
+    solvedBox.className='quiz-diagram-solved';
+    solvedBox.hidden=true;
+    solvedBox.innerHTML='<p>الصورة المحلولة للمقارنة:</p>';
+    var solvedImg=document.createElement('img');
+    solvedImg.src=d.solvedImage;
+    solvedImg.alt='صورة تركيب الزهرة المحلولة بأسماء أجزائها';
+    solvedImg.width=851;solvedImg.height=563;
+    solvedBox.appendChild(solvedImg);
+    diagramBox.appendChild(solvedBox);
+
+    function assignedCount(){
+      return assigned.filter(function(name){return !!name;}).length;
+    }
+    function refresh(){
+      pins.forEach(function(pin,i){
+        var btn=pinBtns[i];
+        btn.disabled=checked;
+        btn.classList.toggle('is-selected',selectedPin===i);
+        btn.classList.toggle('is-assigned',!!assigned[i]&&!checked);
+        btn.classList.toggle('is-correct',checked&&assigned[i]===pin.name);
+        btn.classList.toggle('is-wrong',checked&&assigned[i]!==pin.name);
+        btn.setAttribute('aria-label','الرقم '+toAr(numbers[i])+
+          (assigned[i]?'، موصّل بـ'+assigned[i]:'، لم يُوصَّل بعد'));
+        var row=rowBtns[i];
+        row.disabled=checked;
+        row.classList.toggle('is-selected',selectedPin===i);
+        row.classList.toggle('is-correct',checked&&assigned[i]===pin.name);
+        row.classList.toggle('is-wrong',checked&&assigned[i]!==pin.name);
+        row.innerHTML='<span class="quiz-diagram-row-num" aria-hidden="true">'+
+          toAr(numbers[i])+'</span><span>'+
+          (assigned[i]?esc(assigned[i]):'اختر الاسم…')+
+          (checked&&assigned[i]!==pin.name
+            ?' <small>الصحيح: '+esc(pin.name)+'</small>':'')+
+          '</span>';
+      });
+      Object.keys(chipBtns).forEach(function(name){
+        var btn=chipBtns[name],at=assigned.indexOf(name);
+        btn.disabled=checked;
+        btn.classList.toggle('is-selected',selectedName===name);
+        btn.classList.toggle('is-used',at!==-1&&!checked);
+        btn.classList.toggle('is-correct',
+          checked&&at!==-1&&pins[at].name===name);
+        btn.classList.toggle('is-wrong',
+          checked&&at!==-1&&pins[at].name!==name);
+        btn.setAttribute('aria-pressed',selectedName===name?'true':'false');
+        btn.innerHTML=esc(name)+(at!==-1
+          ?' <span class="quiz-diagram-name-num" aria-hidden="true">'+
+            toAr(numbers[at])+'</span>':'');
+      });
+      var n=assignedCount();
+      hint.textContent=checked
+        ?'الأخضر صحيح والأحمر خطأ، وقارن بالصورة المحلولة تحت.'
+        :selectedPin>=0
+          ?'اخترت الرقم '+toAr(numbers[selectedPin])+'، الآن اضغط اسمه الصحيح تحت.'
+          :selectedName
+            ?'اخترت «'+selectedName+'»، الآن اضغط رقمه في الصورة.'
+            :'الأرقام والأسماء مرتبة عشوائياً. اضغط رقماً في الصورة ثم اسمه، أو الاسم ثم رقمه. وصّلت '+
+              toAr(n)+' من '+toAr(pins.length)+'.';
+      checkBtn.disabled=checked||n<pins.length;
+      checkBtn.textContent=checked?'تم التصحيح'
+        :n<pins.length?'وصّل الأرقام التسعة كلها أولاً':'صحّح التوصيل';
+    }
+    function assign(pinIndex,name){
+      var at=assigned.indexOf(name);
+      if(at!==-1)assigned[at]=null;
+      assigned[pinIndex]=name;
+      selectedPin=-1;selectedName=null;
+      refresh();
+    }
+    function tapPin(i){
+      if(checked)return;
+      if(selectedName){assign(i,selectedName);return;}
+      selectedPin=selectedPin===i?-1:i;
+      refresh();
+    }
+    function tapName(name){
+      if(checked)return;
+      if(selectedPin>=0){assign(selectedPin,name);return;}
+      var at=assigned.indexOf(name);
+      if(at!==-1){assigned[at]=null;selectedName=null;}
+      else selectedName=selectedName===name?null:name;
+      refresh();
+    }
+    function checkDiagram(){
+      if(checked||assignedCount()<pins.length)return;
+      checked=true;
+      selectedPin=-1;selectedName=null;
+      var correct=pins.filter(function(pin,i){
+        return assigned[i]===pin.name;
+      }).length;
+      var ok=correct===pins.length;
+      record(ok);
+      showFeedback(ok,ok?'':item.answer);
+      var verdict=$(p+'Verdict');
+      verdict.textContent=ok
+        ?'إجابة صحيحة ✓ وصّلت الأرقام التسعة كلها صح'
+        :'أصبت في '+toAr(correct)+' من '+toAr(pins.length)+
+          ' ✕ راجع الأرقام الحمراء';
+      verdict.className='quiz-verdict '+(ok?'ok':'no');
+      solvedBox.hidden=false;
+      refresh();
+    }
+    refresh();
+  }
+
   function showPanel(id){
     [p+'Setup',p+'Play',p+'Result'].forEach(function(p){$(p).hidden=p!==id;});
     var head=document.querySelector('#'+cfg.viewId+' .view-head');
     if(head)window.scrollTo(0,Math.max(0,head.offsetTop-16));
   }
   function startQuiz(){
-    quiz={items:buildQuiz(),index:0,correct:0,wrong:0,mistakes:[]};
+    quiz={items:buildQuizWithExtra(),index:0,correct:0,wrong:0,mistakes:[]};
     if(!quiz.items.length)return;
     showPanel(p+'Play');
     renderQuestion();
@@ -753,7 +986,7 @@
     $(p+'ProgressText').textContent='السؤال '+toAr(quiz.index+1)+' من '+toAr(quiz.items.length);
     $(p+'BarFill').style.width=(quiz.index/quiz.items.length*100)+'%';
     renderScore();
-    $(p+'TypeBadge').textContent=item.copyKind||typeNames[item.type];
+    $(p+'TypeBadge').textContent=item.copyKind||item.typeName||typeNames[item.type];
     $(p+'Source').textContent=cfg.sourceText(item);
     $(p+'Story').hidden=!item.story;
     if(item.story)$(p+'StoryText').innerHTML=quizHtml(item.story);
@@ -765,6 +998,12 @@
     var optionsBox=$(p+'Options');
     optionsBox.innerHTML='';
     $(p+'WriteBox').hidden=item.type!==2;
+    diagramBox.hidden=!item.diagram;
+    if(item.diagram){
+      renderDiagram(item);
+      return;
+    }
+    diagramBox.innerHTML='';
     if(item.type===2){
       $(p+'WriteInput').value='';
       $(p+'WriteInput').disabled=false;
@@ -1018,7 +1257,8 @@
       var div=document.createElement('div');
       div.className='quiz-weak-item';
       var typeParts=Object.keys(g.types).map(function(t){
-        return typeNames[t]+(g.count>1?' ×'+toAr(g.types[t]):'');
+        return (typeNames[t]||'توصيل الصورة')+
+          (g.count>1?' ×'+toAr(g.types[t]):'');
       });
       var detail=[];
       if(g.subs.length)detail.push('تفصيلها: '+g.subs.join('، '));
@@ -1060,12 +1300,12 @@
     list.innerHTML='';
     review.hidden=quiz.mistakes.length===0;
     quiz.mistakes.forEach(function(item){
-      var correct=item.type===2?item.answer:item.options[item.answer];
+      var correct=(item.type===2||item.diagram)?item.answer:item.options[item.answer];
       var info=pictureInfo[item.group+'|'+item.picture];
       var div=document.createElement('div');
       div.className='quiz-review-item';
       div.innerHTML='<span class="quiz-source">'+esc(cfg.reviewSource(item,info))+
-        ' · '+typeNames[item.type]+'</span>'+
+        ' · '+(item.typeName||typeNames[item.type])+'</span>'+
         '<p>'+quizHtml(item.question)+'</p>'+
         '<p class="quiz-model"><strong>الإجابة الصحيحة:</strong> '+quizHtml(correct)+'</p>'+
         '<p class="quiz-explain"><strong>الشرح:</strong> '+quizHtml(item.explain)+'</p>';
@@ -1213,6 +1453,25 @@
 
   registerQuiz({
     prefix:'bioQuiz',subjectName:'أحياء',bankKey:'ahyaa',bankSrc:'assets/banks/ahyaa.js',viewId:'view-test-biology',
+    extraLastLabel:'سؤال صورة تركيب الزهرة',
+    extraLastDiagram:{
+      group:'نشاط فصلي 20',picture:'تركيب الزهرة',
+      image:'assets/ahyaa/flower-unsolved.jpg',
+      solvedImage:'assets/ahyaa/flower-solved.jpg',
+      question:'سؤال الصورة: وصّل كل رقم في صورة الزهرة باسمه الصحيح.',
+      explain:'السداة هي الجزء الذكري وتتكون من الخيط والمتك، والكربلة هي الجزء الأنثوي وتتكون من المبيض والقلم والميسم، والسبلة والبتلة من الأجزاء المحيطة بهما.',
+      pins:[
+        {name:'السبلة',x:75,y:14},
+        {name:'الخيط',x:41,y:30},
+        {name:'المبيض',x:79,y:33},
+        {name:'السداة',x:24,y:46},
+        {name:'القلم',x:77,y:51},
+        {name:'الكربلة',x:90,y:53},
+        {name:'المتك',x:36,y:62},
+        {name:'الميسم',x:74,y:77},
+        {name:'البتلة',x:34,y:86}
+      ]
+    },
     classify:function(item){return{point:item.picture,sub:''};},
     sourceText:function(item){return item.group+': '+item.picture;},
     reviewSource:function(item){return item.group+': '+item.picture;},
