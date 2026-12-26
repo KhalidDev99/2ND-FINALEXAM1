@@ -1,3 +1,16 @@
+// وسيط الذكاء الاصطناعي لموقع «الاختبار النهائي»
+// المفاتيح تعيش في أسرار Cloudflare Worker فقط، ولا تصل إلى المتصفح أبداً.
+//
+// مزودون متعددون: كل مزود له محوّل خاص يعرف صيغة طلبه وردّه وتنسيقه.
+// المزود يشتغل تلقائياً متى وُجد سرّه، دون تغيير كود الموقع:
+//   GEMINI_API_KEY1   -> Gemini (المفتاح الجديد، يُجرّب أولاً)
+//   GEMINI_API_KEY    -> Gemini (المفتاح القديم، احتياطي بعده)
+//   ANTHROPIC_API_KEY -> Claude
+//   OPENAI_API_KEY    -> ChatGPT
+//   GROQ_API_KEY      -> Groq
+// ترتيب المحاولة يضبطه متغير PROVIDER_ORDER مثل "gemini,groq,claude,openai".
+// أسماء النماذج قابلة للضبط بمتغيرات مثل GEMINI_MODEL_LITE وCLAUDE_MODEL_HARD.
+
 const MAX_QUESTION_CHARS = 2000;
 const MAX_CONTEXT_CHARS = 6000;
 
@@ -6,11 +19,11 @@ const SITE_MAP = `هيكلة موقع «الاختبار النهائي» لثا
 - الصفحة الرئيسية فيها بالترتيب: قسم «جدول الاختبارات» وهو وحده يتمدد داخل الصفحة ويدفع بقية الأقسام لتحت، ثم المواد الست، ثم قسم «اختبارات» في آخر الصفحة.
 - المواد الست: فيزياء، كيمياء، أحياء، إنجليزي، رياضيات، كفايات لغوية. كل مادة تفتح صفحتها الخاصة.
 - داخل فيزياء وكيمياء ورياضيات: قسمان «دروس» و«معادلات».
-- داخل أحياء: «نشاطات فصلية» و«نشاطات فصلية مفصلة».
+- داخل أحياء: عنوان «أحياء» وتحته «نشاطات فصلية» والمحتوى في نفس الصفحة.
 - داخل إنجليزي: «Grammar» لوحده، و«Real Talk و Quick Check» مع بعض في قسم واحد.
-- كفايات لغوية: مباشرة بدون تقسيمات.
+- كفايات لغوية: قائمة خمس كفايات بالترتيب: النحوية، الإملائية ومعها تنبيه مهم، القرائية، الرابعة، الخامسة ومعها عناصر التأثير الأربعة واستراتيجيات كشف الكذب والخداع، وكل كفاية تفتح صفحتها بصورها.
 - قسم «اختبارات» في آخر الرئيسية يفتح صفحة فيها اختبار فيزياء، اختبار كيمياء، اختبار أحياء، اختبار إنجليزي، اختبار رياضيات، اختبار كفايات لغوية، وكل اختبار له صفحته الخاصة.
-- جدول الاختبارات النهائية: الأحد 2027-01-03 رياضيات وكفايات لغوية، الاثنين 2027-01-04 أحياء وفيزياء، الثلاثاء 2027-01-05 إنجليزي، الأربعاء 2027-01-06 كيمياء، الخميس 2027-01-07 إجازة.
+- جدول الاختبارات النهائية: الأربعاء 2026-12-30 كيمياء، الخميس 2026-12-31 فيزياء، الأحد 2027-01-03 رياضيات وكفايات لغوية، الاثنين 2027-01-04 أحياء، الثلاثاء 2027-01-05 إنجليزي، الأربعاء 2027-01-06 إجازة.
 - إذا سأل الطالب وين يلقى شيئاً في الموقع، دلّه على الطريق خطوة بخطوة بهذه الهيكلة.`;
 
 function corsHeaders(env) {
@@ -69,39 +82,72 @@ function providerError(status) {
 
 // --- محوّلات المزودين: كل واحد يعرف نموذجه الخفيف والذكي وصيغة API ---
 
-async function askGemini(env, level, prompt, maxTokens) {
-  const model = level === "hard"
-    ? env.GEMINI_MODEL_HARD || "gemini-3.8-flash"
-    : env.GEMINI_MODEL_LITE || "gemini-3.5-flash-lite";
-  const res = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: {
-          maxOutputTokens: maxTokens,
-          temperature: 0.4,
-          thinkingConfig: { thinkingLevel: level === "hard" ? "low" : "minimal" },
-        },
-      }),
-    }
-  );
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw providerError(res.status);
-  const parts = data?.candidates?.[0]?.content?.parts || [];
-  const text = parts.filter((p) => !p.thought).map((p) => p.text || "").join("");
-  if (!text.trim()) throw providerError(502);
-  return { text, model };
+// مفاتيح Gemini بالترتيب: الجديد GEMINI_API_KEY1 أولاً، والقديم
+// GEMINI_API_KEY احتياطياً إذا فشل الأول (نفدت حصته أو رُفض).
+function geminiKeys(env) {
+  return [...new Set([env.GEMINI_API_KEY1, env.GEMINI_API_KEY]
+    .map((k) => String(k || "").trim()).filter(Boolean))];
 }
 
-async function askClaude(env, level, prompt, maxTokens) {
+function withTimeout(signal, ms) {
+  const timeout = AbortSignal.timeout(ms);
+  return signal ? AbortSignal.any([signal, timeout]) : timeout;
+}
+
+async function askGemini(env, level, prompt, maxTokens, signal) {
+  const model = level === "hard"
+    ? env.GEMINI_MODEL_HARD || "gemini-3.5-flash-lite"
+    : env.GEMINI_MODEL_LITE || "gemini-3.5-flash-lite";
+  const keys = geminiKeys(env);
+  let lastStatus = 503;
+  for (let i = 0; i < keys.length; i++) {
+    let res;
+    try {
+      res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          signal: withTimeout(signal, 15000),
+          headers: { "Content-Type": "application/json", "x-goog-api-key": keys[i] },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: {
+              maxOutputTokens: maxTokens,
+              temperature: 0.4,
+              thinkingConfig: { thinkingLevel: "minimal" },
+            },
+          }),
+        }
+      );
+    } catch {
+      lastStatus = 503;
+      if (signal?.aborted) break;
+      continue;
+    }
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      lastStatus = res.status;
+      continue;
+    }
+    const parts = data?.candidates?.[0]?.content?.parts || [];
+    const text = parts.filter((p) => !p.thought).map((p) => p.text || "").join("");
+    if (!text.trim()) {
+      lastStatus = 502;
+      continue;
+    }
+    // key_slot: 1 يعني المفتاح الجديد GEMINI_API_KEY1، و2 يعني القديم
+    return { text, model, key_slot: i + 1 };
+  }
+  throw providerError(lastStatus);
+}
+
+async function askClaude(env, level, prompt, maxTokens, signal) {
   const model = level === "hard"
     ? env.CLAUDE_MODEL_HARD || "claude-sonnet-4-5"
     : env.CLAUDE_MODEL_LITE || "claude-3-5-haiku-latest";
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
+    signal: withTimeout(signal, 20000),
     headers: {
       "Content-Type": "application/json",
       "x-api-key": env.ANTHROPIC_API_KEY,
@@ -125,10 +171,11 @@ async function askClaude(env, level, prompt, maxTokens) {
 
 // ChatGPT وGroq وأي مزود متوافق مع صيغة OpenAI
 function openAiStyle({ url, key, liteModel, hardModel }) {
-  return async (env, level, prompt, maxTokens) => {
+  return async (env, level, prompt, maxTokens, signal) => {
     const model = level === "hard" ? hardModel(env) : liteModel(env);
     const res = await fetch(url, {
       method: "POST",
+      signal: withTimeout(signal, 20000),
       headers: { "Content-Type": "application/json", Authorization: `Bearer ${key(env)}` },
       body: JSON.stringify({
         model,
@@ -167,7 +214,7 @@ async function askWorkersAI(env, level, prompt, maxTokens) {
 }
 
 const PROVIDERS = {
-  gemini: { secret: "GEMINI_API_KEY", ask: askGemini },
+  gemini: { available: (env) => geminiKeys(env).length > 0, ask: askGemini },
   claude: { secret: "ANTHROPIC_API_KEY", ask: askClaude },
   openai: {
     secret: "OPENAI_API_KEY",
@@ -218,8 +265,158 @@ function configuredProviders(env) {
   });
 }
 
+// --- تصحيح الأسئلة الكتابية بالذكاء الاصطناعي ---
+// الموقع يرسل السؤال وإجابة الطالب والإجابة النموذجية وشرحها ومصدرها
+// وكود الدرس، وملخص الدرس يُجلب من التخزين هنا كما في المساعد.
+// الحكم متساهل: الخطأ البسيط (حرف أو كلمة ناقصة والمعنى واضح) يمشي صح،
+// والإجابة المختلفة جوهرياً تُرفض مع تنبيه قصير على الفرق.
+// الرد JSON فقط: {"verdict":"correct"|"wrong","note":"رأي قصير"}
+// وأي رد لا يُفهم يُعد فشل مزود فيُجرّب التالي، وإذا فشل الكل رجع خطأ
+// فيتحول الموقع لعرض الإجابة النموذجية والتقييم الذاتي كما كان.
+
+function parseGrade(text) {
+  const t = normalizeAnswer(text);
+  const m = t.match(/\{[\s\S]*\}/);
+  if (!m) return null;
+  let data;
+  try {
+    data = JSON.parse(m[0]);
+  } catch {
+    return null;
+  }
+  const verdict = String(data?.verdict || "").trim().toLowerCase();
+  if (verdict !== "correct" && verdict !== "wrong") return null;
+  const note = String(data?.note || "").trim().slice(0, 500);
+  return { verdict, note };
+}
+
+async function handleGradePrepare(request, env, ctx) {
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json(env, { error: "طلب غير صالح" }, 400);
+  }
+  const prep = {
+    question: String(body.question || "").trim().slice(0, MAX_QUESTION_CHARS),
+    model_answer: String(body.model_answer || "").trim().slice(0, 2000),
+    explain: String(body.explain || "").trim().slice(0, 1000),
+    subject: String(body.subject || "").trim().slice(0, 60),
+    source: String(body.source || "").trim().slice(0, 120),
+    lesson_id: String(body.lesson_id || "").trim().slice(0, 120),
+    context: "",
+  };
+  if (!prep.question || !prep.model_answer) {
+    return json(env, { error: "طلب تجهيز ناقص" }, 400);
+  }
+  if (prep.lesson_id && env.SUMMARIES) {
+    const summary = await env.SUMMARIES.get(prep.lesson_id).catch(() => null);
+    if (summary) prep.context = String(summary).slice(0, 1500);
+  }
+  if (!env.SUMMARIES) return json(env, { ok: false });
+  const digest = await crypto.subtle.digest(
+    "SHA-256", new TextEncoder().encode(JSON.stringify(prep)));
+  const prepId = [...new Uint8Array(digest)]
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+  const put = env.SUMMARIES.put("prep:" + prepId, JSON.stringify(prep),
+    { expirationTtl: 900 }).catch(() => null);
+  if (ctx?.waitUntil) ctx.waitUntil(put); else await put;
+  return json(env, { ok: true, prep_id: prepId });
+}
+
+async function handleGrade(request, env) {
+  // التصحيح يبدأ بالمزودين الأدق عربياً والأسرع حكماً، والبقية احتياط
+  const configured = configuredProviders(env);
+  const gradeOrder = String(env.GRADE_PROVIDER_ORDER || "groq,gemini,openrouter,sambanova,claude,openai,workersai")
+    .split(",").map((s) => s.trim()).filter(Boolean);
+  const providers = [...new Set([...gradeOrder, ...configured])]
+    .filter((name) => configured.includes(name));
+  if (!providers.length) {
+    return json(env, { error: "خدمة التصحيح الذكي غير متاحة حالياً" }, 503);
+  }
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return json(env, { error: "طلب غير صالح" }, 400);
+  }
+  const studentAnswer = String(body.student_answer || "").trim().slice(0, 2000);
+  // الجواب المجهّز مسبقاً إن وصل، وإلا حقول الطلب نفسه
+  let prep = null;
+  const prepId = String(body.prep_id || "").trim().slice(0, 80);
+  if (prepId && env.SUMMARIES) {
+    const raw = await env.SUMMARIES.get("prep:" + prepId).catch(() => null);
+    if (raw) { try { prep = JSON.parse(raw); } catch { prep = null; } }
+  }
+  const question = String(body.question || prep?.question || "").trim().slice(0, MAX_QUESTION_CHARS);
+  const modelAnswer = String(body.model_answer || prep?.model_answer || "").trim().slice(0, 2000);
+  const explain = String(body.explain || prep?.explain || "").trim().slice(0, 1000);
+  const subject = String(body.subject || prep?.subject || "").trim().slice(0, 60);
+  const source = String(body.source || prep?.source || "").trim().slice(0, 120);
+  const lessonId = String(body.lesson_id || prep?.lesson_id || "").trim().slice(0, 120);
+  if (!question || !studentAnswer || !modelAnswer) {
+    return json(env, { error: "طلب تصحيح ناقص" }, 400);
+  }
+  let context = String(prep?.context || "").slice(0, 1500);
+  if (!context && lessonId && env.SUMMARIES) {
+    const summary = await env.SUMMARIES.get(lessonId).catch(() => null);
+    if (summary) context = String(summary).slice(0, 1500);
+  }
+
+  const prompt = [
+    "أنت مصحّح كتابي لطالب ثاني ثانوي بالسعودية. قارن إجابة الطالب بالنموذجية في ضوء السؤال وملخص الدرس إن وُجد.",
+    "كن متساهلاً: حرف/كلمة ناقصة أو خطأ إملائي أو صياغة مختلفة والمعنى واضح وصحيح = صحيحة. لا تحاسب على التشكيل والهمزات والتاء المربوطة وشكل الأرقام، والصيغة الرقمية/الرياضية المكافئة صحيحة.",
+    "خاطئة فقط إذا اختلفت جوهرياً: معلومة تناقض النموذجية، عنصر أساسي ناقص (في «عدّد» كل عنصر مطلوب)، أو قيمة/قانون يغيّر النتيجة. في الفيزياء نسيان الوحدة وحدها يمرّ مع تنبيه، والوحدة الخاطئة خطأ جوهري.",
+    "ملاحظتك جملة واحدة قصيرة تخاطب الطالب: إن صحّت قل إنها صحيحة مع أي تنبيه بسيط، وإن أخطأت اذكر الفرق أو الناقص بالضبط. لا تعيد النموذجية ولا تشرح الدرس.",
+    "أجب JSON فقط: {\"verdict\":\"correct\",\"note\":\"...\"} أو {\"verdict\":\"wrong\",\"note\":\"...\"}",
+    subject ? `المادة: ${subject}` : "",
+    context ? `ملخص الدرس (سياق داخلي لا تذكره):\n${context}` : "",
+    `السؤال:\n${question}`,
+    `الإجابة النموذجية:\n${modelAnswer}`,
+    explain ? `شرحها:\n${explain}` : "",
+    `إجابة الطالب:\n${studentAnswer}`,
+  ].filter(Boolean).join("\n\n");
+
+  // التصحيح سباق سرعة: النماذج الخفيفة وكل المزودين المهيأة يتنافسون،
+  // وأول حكم مفهوم يفوز ويُلغى الباقي، والسباق ينتهي قبل مهلة الموقع
+  // (٥ ثوانٍ) فيرجع خطأ وتظهر النموذجية بدل تعليق الطالب.
+  const forced = String(body.provider || "").trim().toLowerCase();
+  const attempt = async (name, signal) => {
+    const { text, model, key_slot } =
+      await PROVIDERS[name].ask(env, "lite", prompt, 110, signal);
+    const grade = parseGrade(text);
+    if (!grade) throw providerError(502);
+    return { ...grade, provider: name, model, ...(key_slot ? { key_slot } : {}) };
+  };
+  if (forced && providers.includes(forced)) {
+    try {
+      return json(env, await attempt(forced, AbortSignal.timeout(20000)));
+    } catch (err) {
+      return json(env, { error: "خدمة التصحيح الذكي غير متاحة حالياً", status: err.status || 503 }, 503);
+    }
+  }
+  const race = new AbortController();
+  let raceTimer;
+  try {
+    // مهلة خارجية أيضاً، لأن Workers AI لا يقبل إلغاءً وقد يعلّق السباق
+    const result = await Promise.race([
+      Promise.any(providers.map((name) => attempt(name, race.signal))),
+      new Promise((_, reject) => {
+        raceTimer = setTimeout(() => { race.abort(); reject(providerError(503)); }, 3800);
+      }),
+    ]);
+    clearTimeout(raceTimer);
+    race.abort();
+    return json(env, result);
+  } catch {
+    clearTimeout(raceTimer);
+    race.abort();
+  }
+  return json(env, { error: "خدمة التصحيح الذكي غير متاحة حالياً", status: 503 }, 503);
+}
+
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
 
     if (request.method === "OPTIONS") {
@@ -227,14 +424,20 @@ export default {
     }
     if (url.pathname === "/health") {
       const providers = configuredProviders(env);
-      return json(env, { ok: true, providers, configured: providers.length > 0 });
+      return json(env, { ok: true, providers, configured: providers.length > 0, gemini_keys: geminiKeys(env).length });
+    }
+    if (url.pathname === "/api/grade/prepare" && request.method === "POST") {
+      return handleGradePrepare(request, env, ctx);
+    }
+    if (url.pathname === "/api/grade" && request.method === "POST") {
+      return handleGrade(request, env);
     }
     if (url.pathname !== "/api/chat" || request.method !== "POST") {
       return json(env, { error: "غير موجود" }, 404);
     }
     const providers = configuredProviders(env);
     if (!providers.length) {
-      return json(env, { error: "خدمة المساعد الذكي غير متاحة حالياً. حاول لاحقاً", status: lastStatus }, 503);
+      return json(env, { error: "خدمة المساعد الذكي غير متاحة حالياً. حاول لاحقاً" }, 503);
     }
 
     let body;
@@ -263,7 +466,7 @@ export default {
     }
 
     const level = classify(question, subject);
-    const maxTokens = level === "hard" ? 1100 : level === "simple" ? 450 : 750;
+    const maxTokens = level === "hard" ? 700 : level === "simple" ? 250 : 400;
     const prompt = [
       "أنت مساعد تعليمي لطالب في الصف الثاني الثانوي في السعودية، وتتكلم عن منهج ثاني ثانوي السعودي فقط.",
       "اعتمد على معلومات المنهج والكتاب، وميّز بدقة بين القوانين المتشابهة ولا تخلط بينها؛ مثال: قانون الزخم هو p = mv، أما F = ma فهو قانون نيوتن الثاني وليس الزخم.",
@@ -279,9 +482,11 @@ export default {
           ? "الطالب داخل مادة ولم يفتح درساً أو صورة بعد: إذا كان سؤاله عن درس أو قانون محدد فدلّه باختصار يفتح الدرس ثم الصورة المناسبة ويسأل هناك، واذكر اسم الدرس إن عرفته، ولا تجب عن القانون من عندك قبل فتح الدرس."
           : "",
       "إذا سأل الطالب عن درس أو موضوع غير موجود في هيكلة الموقع أو لا يوجد له ملخص مرفق، فقل باختصار شديد: لا يوجد درس بهذا الاسم في الموقع بعد، ودلّه على أقرب قسم موجود إن وجد. ممنوع شرح الموضوع أو إعطاء قانونه أو تعريفه في هذه الحالة، حتى لا يُستهلك الاستخدام المجاني في شرح كامل خارج الدروس.",
-      "أجب بالعربية بوضوح وباختصار مناسب، واشرح خطوات الحل عند الحاجة.",
+      "في ملخص الدرس سطر «نوع السؤال» يبين نوع أسئلة الصورة (صح وخطأ، اختيارات، أكمل، أعرب، علل، استدل...). افهم منه صيغة الإجابة المطلوبة: في صح وخطأ قل صح أو خطأ أولاً ثم التعليل المختصر، وفي الاختيارات اذكر الخيار الصحيح أولاً، وفي أكمل اذكر الكلمة الناقصة، وفي الإعراب اذكر الإعراب مباشرة، وهكذا بحسب النوع.",
+      "أجب بالعربية جواباً مختصراً مباشراً: ابدأ بالجواب نفسه في سطر أو سطرين، ثم شرح قصير عند الحاجة فقط. لا عناوين كبيرة ولا مقدمات ولا تكرار ولا إطالة تملّ الطالب؛ الهدف جواب يكفي ويفهم بسرعة. في المسائل اذكر القانون والتعويض والنتيجة ووحدتها باختصار. ولا تقطع الجملة الأخيرة: اختصر الشرح بدل القطع. وإذا كان الجواب في الملخص المرفق فالتزم به حرفياً ولا تضف تعليلاً من عندك قد يناقضه.",
       "أكمل إجابتك للنهاية دائماً ولا تقطعها في المنتصف؛ إذا كان الموضوع طويلاً اختصر الشرح بدل قطع الجملة الأخيرة.",
       "نسّق الإجابة بـ Markdown بسيط: عناوين قصيرة عند الحاجة، نقاط للقوائم، و**للأهم**، والمعادلات بصيغة LaTeX بين $...$ أو $$...$$، لأن الموقع يعرضها منسقة.",
+      "الكسور والقسمة اكتبها دائماً بالشكل الواضح حق الكتاب: كسر مرسوم بسط فوق مقام بصيغة LaTeX مثل $\\frac{a}{b}$، لا بعلامة قسمة خطية وحدها، حتى يراها الطالب كما في الكتاب.",
       "لا تخترع قوانين أو معلومات؛ إذا لم تكن متأكداً فقل ذلك.",
       SITE_MAP,
       subject ? `المادة الحالية التي يتصفحها الطالب: ${subject}` : "",
@@ -294,8 +499,8 @@ export default {
     let lastStatus = 503;
     for (const name of activeProviders) {
       try {
-        const { text, model } = await PROVIDERS[name].ask(env, level, prompt, maxTokens);
-        return json(env, { answer: normalizeAnswer(text), level, provider: name, model });
+        const { text, model, key_slot } = await PROVIDERS[name].ask(env, level, prompt, maxTokens);
+        return json(env, { answer: normalizeAnswer(text), level, provider: name, model, ...(key_slot ? { key_slot } : {}) });
       } catch (err) {
         lastStatus = err.status || 503;
         if (lastStatus !== 429 && lastStatus < 500) break;
@@ -307,4 +512,3 @@ export default {
     return json(env, { error: "خدمة المساعد الذكي غير متاحة حالياً. حاول لاحقاً", status: lastStatus }, 503);
   },
 };
-
