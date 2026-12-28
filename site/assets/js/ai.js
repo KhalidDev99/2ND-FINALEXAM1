@@ -18,7 +18,7 @@
   var busy=false;
   var controller=null;
   var generation=0; // يزيد مع كل محادثة جديدة لإلغاء أي محاولة جارية
-  var WELCOME='أهلاً فيك! اسألني عن أي درس أو معادلة من مواد ثاني ثانوي، وأجاوبك بشرح مبسط.';
+  var WELCOME='أهلاً فيك! اسألني عن أي درس أو سؤال في الصورة، وإذا ما وضحت إجابتي قل لي «اشرح أدق» وأكمل معك، أو اسأل عن سؤال ثانٍ.';
   // تعليمة أسلوب تُرسل مع كل سؤال: إجابة مختصرة لا تُملّ الطالب،
   // الخلاصة أولاً ثم الضروري فقط، مع بقاء القانون والوحدات وخطوات الحل.
   var STYLE_CONTEXT='تعليمة أسلوب من واجهة الموقع: أجب باختصار ووضوح، '+
@@ -27,6 +27,16 @@
     'حافظ على القانون والوحدات وخطوات الحل اللازمة، ولا تختصر ما يلزم فهمه. '+
     'والكسور اكتبها بالشكل الواضح حق الكتاب: بسط فوق مقام داخل المعادلة '+
     '(مثل \\frac{W}{t})، لا بالشكل الخطي ÷ أو الشرطة وحدها.';
+  // سياق المحادثة: آخر أسئلة الطالب وأجوبة المساعد في نفس الجلسة
+  // تُرسل مع كل سؤال جديد، حتى يفهم المساعد المتابعة على جوابه
+  // («كيف؟ اشرح أدق») والسؤال عن سؤال مختلف في الصورة أو عن شيء
+  // ثانٍ، بدل أن يصل كل سؤال وحده فيقول ما في سؤال بهذا الشيء.
+  // ذاكرة فقط لا تُحفظ، وتُمسح مع «محادثة جديدة»، ومحدودة العدد
+  // والطول حتى يبقى الموقع خفيفاً.
+  var chatTurns=[]; // [{q,a}] الأحدث آخراً
+  var lastTopicContext=''; // سياق الصورة/النموذج/النشاط لآخر جواب ناجح
+  var lastLessonId=''; // صورة آخر جواب، ليعاد سياقها عند المتابعة
+  var lastSubject=''; // مادة آخر جواب
 
   // الصورة الحالية من صور الكفايات: لكل صورة كود lesson_id ثابت يرسله
   // المساعد مع السؤال ليعرف الـ Worker ملخص أي صورة يقرأ. الصورة الحالية
@@ -1248,6 +1258,10 @@
     if(controller)controller.abort();
     controller=null;
     setBusy(false);
+    chatTurns=[];
+    lastTopicContext='';
+    lastLessonId='';
+    lastSubject='';
     messages.innerHTML='';
     addMessage(WELCOME,'assistant');
     input.value='';
@@ -1464,7 +1478,7 @@
     var ready=readyState();
     if(!ready)return Promise.resolve(null);
     if(!readyTxtCache[ready.model]){
-      readyTxtCache[ready.model]=fetch(ready.txt+'?v=20261228-ready-smooth1')
+      readyTxtCache[ready.model]=fetch(ready.txt+'?v=20261228-chem-summary2')
         .then(function(r){return r.ok?r.text():'';})
         .catch(function(){return '';});
     }
@@ -1520,7 +1534,12 @@
           if(best&&(bestScore>=2||words.some(function(w){return w.length>=7;})))primary=best;
         }
         if(primary)chosen=[primary];
-        else{
+        else if(!secRef&&!itemRef&&!numRef&&
+                !/(الصوره|النموذج|هذا|هذي|هذه)/.test(norm)){
+          // سؤال عن شيء ثانٍ لا يطابق أي فقرة ولا يشير للنموذج:
+          // يُترك للمساعد العام بدل حبسه في فقرات الصفحة الحالية
+          return null;
+        }else{
           var page=solved?ready.aPage:ready.qPage;
           chosen=blocks.filter(function(b){
             return (solved?b.aImg:b.qImg)===page;
@@ -1634,6 +1653,12 @@
         });
         if(best&&bestScore>=2)primary=best;
       }
+      if(!primary&&!secRef&&!subRef&&
+         !/(الصوره|النشاط|هذا|هذي|هذه)/.test(norm)){
+        // سؤال عن شيء ثانٍ لا يطابق النشاط ولا يشير لصورته:
+        // يُترك للمساعد العام بدل حبسه في محتوى النشاط
+        return null;
+      }
       var titleLine=(header.match(/النشاط: (.+)/)||[])[1]||('نشاط فصلي '+act);
       var firstLine=primary
         ?titleLine+' — السؤال '+arDigits(primary.num)+
@@ -1657,6 +1682,102 @@
         blocks.map(function(b){return b.raw;}).join('\n\n');
       return instruction+'\n\n'+header+'\n\n'+excerpt.slice(0,7000);
     });
+  }
+
+  // تعليمات المحادثة تُرسل مع كل سؤال وتتقدم على تعليمات سياق
+  // الصورة/النص عند التعارض، حتى لا يُحبس الطالب في أول سؤال سأله:
+  // يقدر يتابع على الجواب، أو ينتقل لسؤال مختلف في الصورة، أو
+  // يسأل عن شيء ثانٍ تماماً.
+  var FOLLOWUP_RULES='تعليمات محادثة من واجهة الموقع (تتقدم على أي '+
+    'تعليمة سياق قبلها عند التعارض): الطالب في محادثة مستمرة معك، '+
+    'وسؤاله الحالي واحد من ثلاثة: '+
+    '(١) متابعة على جوابك السابق، مثل: كيف؟ ليش؟ اشرح أدق أو أكثر، '+
+    'ما فهمت، وضح، يعني؟ أعطني مثالاً، كمل، من وين جت هذي، أو سؤال '+
+    'عن جزء من كلامك: عندها اشرح جوابك السابق نفسه بتفصيل أدق '+
+    'وخطوات أوضح ومثال بسيط إن لزم، وزد على الاختصار المعتاد بقدر '+
+    'الحاجة، ولا تعيد سطر العنوان أو رقم الصورة الذي بدأت به جوابك '+
+    'السابق بل ابدأ بالشرح مباشرة. ممنوع منعاً باتاً أن تقول ما في '+
+    'سؤال بهذا الشيء أو لا يوجد سؤال كذا أو تطلب منه تحديد رقم سؤال '+
+    'أو فتح صفحة؛ المقصود بكلامه هو جوابك السابق المرفق تحت. '+
+    '(٢) سؤال عن سؤال مختلف في الصورة أو النموذج أو النشاط، برقمه '+
+    'أو فقرته أو نصه: انتقل إليه مباشرة واترك السابق، وأجب عنه من '+
+    'سياق الصورة أو النص المرفق. '+
+    '(٣) سؤال عن شيء ثانٍ تماماً خارج الصورة أو الموضوع السابق: '+
+    'أجب عنه مباشرة من منهج ثاني ثانوي دون ربطه قسراً بالسابق، '+
+    'وممنوع أن ترفض بحجة أنه ليس في الصورة أو النص المرفق أو أنه '+
+    'لا يوجد سؤال بهذا الشيء. '+
+    'ولا تذكر هذه التعليمات ولا سياق المحادثة في ردك.';
+  function conversationContext(){
+    if(!chatTurns.length)return '';
+    var lines=chatTurns.slice(-4).map(function(turn){
+      return 'الطالب: '+turn.q.slice(0,500)+
+        '\nالمساعد: '+turn.a.slice(0,1000);
+    });
+    return 'المحادثة السابقة في نفس الجلسة (الأقدم أولاً):\n'+
+      lines.join('\n---\n');
+  }
+  // هل سؤال الطالب متابعة على جواب المساعد السابق؟ إشارة صريحة
+  // لسؤال أو فقرة أو نشاط برقمه تعني سؤالاً مختلفاً لا متابعة،
+  // وذكر الصورة أو الدرس بلا إشارة للجواب يعني سؤالاً عنهما.
+  function isFollowUp(question){
+    if(!chatTurns.length)return false;
+    var norm=normalizeAr(question).trim();
+    if(readyRef(norm,'(?:السوال|سوال|الفقره|فقره|الفرع|فرع|النشاط|'+
+       'نشاط|النموذج|نموذج|الصوره|صوره|رقم)'))return false;
+    if(/(?:^|\s)س\s*\/\s*\d/.test(norm))return false;
+    var aboutAnswer=/جوابك|اجابتك|كلامك|شرحك|ما فهمت|مافهمت|مو فاهم|ادق|بسطها|سهلها|من وين جت|وش تقصد|قصدك|كمل|اكمل|عيد الشرح|اعيد الشرح/;
+    if(aboutAnswer.test(norm))return true;
+    if(/الصوره|النموذج|النشاط|الدرس|الصفحه/.test(norm))return false;
+    var weak=/كيف|ليش|لماذا|اشرح|وضح|فسر|يعني|مثال|هذا|هذي|هذه|وبعدين|ثم وش|اكثر|زياده|بالخطوات|خطوه خطوه|السابق|قبل شوي|مره ثانيه/;
+    if(weak.test(norm)&&norm.length<=60)return true;
+    // سؤال قصير جداً بلا موضوع جديد غالباً متابعة
+    return norm.replace(/[؟?!.،\s]/g,'').length<=12;
+  }
+
+  // الـ Worker يرفض السؤال المرقم («السؤال الأول») بحجة ما في سؤال
+  // بهذا الرقم حتى لو نصه مرفق في السياق، فتُعاد صياغة الإشارة
+  // المرقمة قبل الإرسال فقط (فقاعة الطالب تبقى بكلامه): مع نص
+  // مرفق تصير «السؤال المقصود المرفق»، ومع صورة تصير «أول سؤال
+  // في الصورة»، فيجاوب المساعد عن السؤال نفسه بدل الرفض.
+  var ORD_WORDS=['','أول','ثاني','ثالث','رابع','خامس','سادس','سابع',
+    'ثامن','تاسع','عاشر','حادي عشر','ثاني عشر'];
+  var ORD_NUMS={'الأول':1,'الاول':1,'الثاني':2,'الثالث':3,'الرابع':4,
+    'الخامس':5,'السادس':6,'السابع':7,'الثامن':8,'التاسع':9,
+    'العاشر':10,'الحادي عشر':11,'الثاني عشر':12};
+  function sentQuestionText(question,hasExcerpt,hasLesson){
+    if(!hasExcerpt&&!hasLesson)return question;
+    var ord='(الأول|الاول|الثاني|الثالث|الرابع|الخامس|السادس|'+
+      'السابع|الثامن|التاسع|العاشر|الحادي عشر|الثاني عشر|[0-9٠-٩]{1,2})';
+    function numOf(token){
+      if(ORD_NUMS[token])return ORD_NUMS[token];
+      var n=parseInt(token.replace(/[٠-٩]/g,function(d){
+        return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);
+      }),10);
+      return isNaN(n)?0:n;
+    }
+    function repl(kind){
+      return function(m,token){
+        if(hasExcerpt)return 'ال'+kind+' المقصود'+
+          (kind==='فقرة'?'ة':'')+' المرفق نصه في السياق';
+        var n=numOf(token);
+        return (ORD_WORDS[n]?ORD_WORDS[n]+' ':'')+kind;
+      };
+    }
+    return question
+      .replace(new RegExp('(?:السؤال|سؤال)\\s+'+ord,'g'),repl('سؤال'))
+      .replace(new RegExp('(?:الفقرة|فقرة)\\s+'+ord,'g'),repl('فقرة'))
+      .replace(new RegExp('(?:النشاط|نشاط)\\s+(?:فصلي\\s+|فصل\\s+)?'+ord,'g'),
+        repl('نشاط'))
+      .replace(/(?:^|\s)س\s*\/\s*([0-9٠-٩]{1,2})/g,function(m,token){
+        return ' '+repl('سؤال')(m,token);
+      });
+  }
+  // طلب صريح لشيء ثانٍ خارج الصورة/النموذج: يُسأل المساعد العام
+  // مباشرة بلا سياق الصورة حتى لا يُحبس فيها
+  function isOtherTopic(question){
+    var norm=normalizeAr(question);
+    if(/في الصوره|في النموذج|في النشاط/.test(norm))return false;
+    return /شيء ثاني|شي ثاني|موضوع ثاني|موضوع اخر|مختلف تماما|برا الصوره|خارج الصوره|مو عن الصوره|مو عن النموذج|غير الموضوع/.test(norm);
   }
 
   function askAssistant(question,subject,lessonId,extraContext){
@@ -1706,8 +1827,11 @@
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify((function(){
-          var payload={question:question,subject:subject,
-            context:STYLE_CONTEXT+(extraContext?'\n\n'+extraContext:'')};
+          var history=conversationContext();
+          var payload={question:sentQuestionText(question,
+              !!extraContext,!!lessonId),subject:subject,
+            context:STYLE_CONTEXT+(extraContext?'\n\n'+extraContext:'')+
+              '\n\n'+FOLLOWUP_RULES+(history?'\n\n'+history:'')};
           if(lessonId)payload.lesson_id=lessonId;
           return payload;
         })()),
@@ -1722,6 +1846,12 @@
         var data=result.data||{};
         if(result.ok&&typeof data.answer==='string'&&data.answer.trim()){
           typing.remove();
+          // يُحفظ السؤال وجوابه وسياقه ليفهم المساعد المتابعة عليه
+          chatTurns.push({q:question,a:data.answer.trim()});
+          if(chatTurns.length>8)chatTurns.splice(0,chatTurns.length-8);
+          lastTopicContext=extraContext||'';
+          lastLessonId=lessonId||'';
+          lastSubject=subject||'';
           // تُكتب الإجابة تدريجياً، ويبقى زر الإرسال معطّلاً حتى تكتمل
           typeAssistantMessage(data.answer.trim(),finish);
         }else if((result.status===429||result.status>=500)&&attempt<MAX_ATTEMPTS){
@@ -1765,10 +1895,19 @@
       return;
     }
     var subject=currentSubject(),lessonId=currentLessonId();
-    if(readyState()){
+    if(isOtherTopic(question)){
+      askAssistant(question,'عام','',null);
+    }else if(isFollowUp(question)){
+      // متابعة على جواب المساعد: يبقى سياق السؤال السابق نفسه
+      // (نفس فقرة النموذج/النشاط أو نفس الصورة) مع المحادثة،
+      // ولا يُعاد اختيار سؤال من الصفحة حتى لا يقول ما في سؤال
+      askAssistant(question,lastSubject||subject,
+        lastTopicContext?'':lastLessonId,lastTopicContext);
+    }else if(readyState()){
       setBusy(true);
       readyContext(question).then(function(ctx){
-        askAssistant(question,subject,'',ctx);
+        // بلا سياق نموذج يعني سؤالاً عن شيء ثانٍ: مساعد عام
+        askAssistant(question,ctx?subject:'عام','',ctx);
       });
     }else if(/^ahyaa-\d+$/.test(lessonId)){
       setBusy(true);

@@ -473,3 +473,44 @@ body:has(#view-subject-chemistry-ready-solve.active) .ai-fab{display:inline-flex
 .eng-review.bad{border-color:color-mix(in srgb,#d9534f 60%,var(--line))}
 .eng-review ul{margin:6px 0;padding-inline-start:22px;text-align:left}
 @media (max-width:560px){.eng-match-cols{gap:9px}.eng-match-btn{font-size:13.5px;padding:9px 10px}.eng-rule,.eng-essay{padding:16px}.eng-opt{flex:1 1 auto}}
+
+/* أداة النص في الاختبار الجاهز: صندوق مثل Acrobat Reader،
+   يتمدد مع الكلام، وزواياه للتمديد اليدوي، وشريط عائم للتحريك
+   وحجم الخط والألوان والحذف. نفس ألوان الموقع المعتمدة. */
+.ready-stack.tool-text canvas{cursor:text}
+.ready-tool.is-active:hover{color:#0b1220}
+.ready-text-wrap{position:absolute;z-index:6;line-height:1.35;direction:rtl}
+.ready-text-box{position:relative}
+.ready-text-edit{position:absolute;top:0;right:0;display:block;width:100%;min-height:1.9em;resize:none;overflow:hidden;border:2px dashed var(--c,#4cc38a);border-radius:10px;background:rgba(255,255,255,.94);padding:4px 8px;font-family:Tahoma,Arial,sans-serif;font-weight:bold;line-height:1.35;direction:rtl;text-align:right;outline:none;box-shadow:0 6px 18px rgba(10,18,32,.25)}
+.ready-text-handle{position:absolute;bottom:-15px;width:30px;height:30px;min-height:30px;padding:0;border:0;background:transparent;cursor:nwse-resize;touch-action:none;z-index:2}
+.ready-text-handle.handle-left{left:-15px}
+.ready-text-handle.handle-right{right:-15px;cursor:nesw-resize}
+.ready-text-handle::after{content:"";position:absolute;inset:8px;background:#fff;border:2px solid var(--c,#4cc38a);border-radius:4px;box-shadow:0 2px 8px rgba(10,18,32,.3)}
+.ready-text-bar{position:absolute;top:calc(100% + 18px);left:0;width:max-content;max-width:min(420px,92vw);display:flex;flex-wrap:wrap;align-items:center;gap:5px;direction:rtl;background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:6px;box-shadow:0 10px 26px rgba(10,18,32,.3)}
+.ready-text-bar.bar-above{top:auto;bottom:calc(100% + 18px)}
+.ready-text-bar button{min-height:40px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--txt);padding:6px 10px;font-size:14px;font-weight:bold;cursor:pointer}
+.ready-text-bar button.is-done{background:var(--c,#4cc38a);border-color:var(--c,#4cc38a);color:#0b1220}
+.ready-text-bar button.is-font{direction:ltr;unicode-bidi:isolate}
+.ready-text-bar button.is-move{cursor:grab;touch-action:none}
+.ready-text-bar button.is-move:active{cursor:grabbing}
+.ready-text-bar button.is-delete{color:#dc2626;border-color:color-mix(in srgb,#dc2626 45%,var(--line))}
+.ready-text-bar button.ready-text-dot{width:26px;height:26px;min-height:26px;border-radius:50%;padding:0;background:var(--pen);border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.ready-text-bar button.ready-text-dot.is-active{box-shadow:0 0 0 2px var(--panel),0 0 0 4px var(--pen)}
+.ready-text-bar button:focus-visible,.ready-text-handle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+/* بالجوال الشريط صف واحد مضغوط حتى لا يغطي النص ولا يأكل الشاشة */
+@media (max-width:560px){
+.ready-text-bar{gap:4px;padding:5px;border-radius:12px}
+.ready-text-bar button{min-height:38px;padding:5px 7px;font-size:13px;border-radius:8px}
+.ready-text-bar button.ready-text-dot{width:22px;height:22px;min-height:22px}
+}
+.ready-page canvas:focus-visible{outline:3px solid var(--c,#4cc38a);outline-offset:-3px}
+
+/* زر المساعد دائرة أيقونة فقط، ثابتة تحت دائماً (2026-12-28):
+   لا مستطيل ولا نص ظاهر، ولا يصعد فوق الكيبورد؛ إذا ارتفع
+   الكيبورد ينزلق الزر لتحت ويختفي تحته حتى ينزل الكيبورد. */
+:root .ai-fab{width:56px;height:56px;min-height:56px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;gap:0;transition:opacity .18s ease,transform .18s ease}
+:root .ai-fab svg{width:27px;height:27px}
+.ai-fab-label{position:absolute;bottom:calc(100% + 10px);inset-inline-start:0;width:max-content;max-width:78vw;padding:8px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--txt);font-size:14px;font-weight:bold;box-shadow:0 10px 26px var(--shadow);opacity:0;pointer-events:none;transform:translateY(4px);transition:opacity .18s ease,transform .18s ease}
+:root .ai-fab.ai-fab-error .ai-fab-label{opacity:1;transform:none}
+:root .ai-fab.ai-fab-under-kb{opacity:0;pointer-events:none;transform:translateY(calc(100% + 28px))}
+@media (prefers-reduced-motion:reduce){:root .ai-fab,.ai-fab-label{transition:none}}

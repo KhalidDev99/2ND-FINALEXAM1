@@ -142,11 +142,11 @@ window.__loadScript=loadScript;
 // بنك كل اختبار باسمه الحرفي الكامل، ويُحمّل مع محرك الاختبارات
 // بالتوازي عند دخول صفحة الاختبار فقط، لا قبلها ولا عند لمس زرها.
 var TEST_BANKS={
-  'view-test-qudrat':'assets/banks/kifayat.js',
+  'view-test-qudrat':'assets/banks/kifayat.js?v=20261228-kifayat-answers1',
   'view-test-biology':'assets/banks/ahyaa.js?v=20261228-ahyaa1',
   'view-test-physics':'assets/banks/physics.js',
   'view-test-math':'assets/banks/math.js',
-  'view-test-chemistry':'assets/banks/chemistry.js?v=20261227-chem-all-light'
+  'view-test-chemistry':'assets/banks/chemistry.js?v=20261228-chem-summary2'
 };
 var TEST_AVAIL={
   'view-test-qudrat':'quizAvail',
@@ -159,7 +159,7 @@ function loadQuizFor(viewId){
   var bank=TEST_BANKS[viewId];
   if(!bank)return;
   loadScript(bank).catch(function(){});
-  loadScript('assets/js/quiz.js?v=20261227-chem-all-light').catch(function(){
+  loadScript('assets/js/quiz.js?v=20261228-chem-summary2').catch(function(){
     var avail=document.getElementById(TEST_AVAIL[viewId]);
     if(avail)avail.textContent=
       'ما قدرنا نحمّل الاختبار، تأكد من النت وارجع ادخل الصفحة مرة ثانية.';
@@ -185,7 +185,7 @@ viewShownHooks.push(loadQuizFor);
 // النماذج أو صفحة حلّها، وصور الإجابات لا تُطلب إلا بعد إظهارها.
 function loadReadyFor(viewId){
   if(viewId==='view-subject-chemistry-ready'||viewId==='view-subject-chemistry-ready-solve'){
-    loadScript('assets/js/ready.js?v=20261228-ready-smooth1').catch(function(){});
+    loadScript('assets/js/ready.js?v=20261228-chem-summary2').catch(function(){});
   }
 }
 viewShownHooks.push(loadReadyFor);
@@ -205,7 +205,7 @@ document.addEventListener('click',function(e){
   if(!btn)return;
   e.preventDefault();e.stopPropagation();
   btn.setAttribute('aria-busy','true');
-  loadScript('assets/js/ready.js?v=20261228-ready-smooth1').then(function(){
+  loadScript('assets/js/ready.js?v=20261228-chem-summary2').then(function(){
     btn.removeAttribute('aria-busy');btn.click();
   }).catch(function(){btn.removeAttribute('aria-busy');});
 },true);
@@ -217,7 +217,7 @@ if(initialView){loadQuizFor(initialView.id);loadReadyFor(initialView.id);loadEng
 // صورة أو تكبيرها، ثم تُعاد الضغطة نفسها بعد وصوله.
 var aiLoaded=false;
 function ensureAI(){
-  return loadScript('assets/js/ai.js?v=20261228-ahyaa1').then(function(){aiLoaded=true;});
+  return loadScript('assets/js/ai.js?v=20261228-chem-summary2').then(function(){aiLoaded=true;});
 }
 document.addEventListener('click',function(e){
   if(aiLoaded||!e.target.closest)return;
@@ -234,11 +234,13 @@ document.addEventListener('click',function(e){
     var fab=document.getElementById('aiFab');
     if(fab&&!fab.dataset.busyLabel){
       fab.dataset.busyLabel='1';
-      var label=fab.lastChild;
-      var original=label.textContent;
-      label.textContent='تأكد من النت وحاول مرة ثانية';
+      var label=fab.querySelector('.ai-fab-label');
+      var original=label?label.textContent:'';
+      if(label)label.textContent='تأكد من النت وحاول مرة ثانية';
+      fab.classList.add('ai-fab-error');
       setTimeout(function(){
-        label.textContent=original;
+        if(label)label.textContent=original;
+        fab.classList.remove('ai-fab-error');
         delete fab.dataset.busyLabel;
       },2600);
     }
@@ -287,3 +289,36 @@ if(menuBtn&&menuDrawer){
 // يُمسح حتى لا يرجع شكل آخر عند الفتح.
 document.documentElement.setAttribute('data-design','1');
 try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
+
+// زر المساعد دائرة ثابتة تحت: إذا ارتفع كيبورد الجوال ينزلق الزر
+// لتحت ويختفي تحته، ولا يصعد فوق الكيبورد أبداً. الكشف خفيف:
+// فقط أثناء التركيز على خانة كتابة، ومن انكماش الشاشة المرئية
+// (visualViewport) أو نافذة العرض نفسها، حتى لا يختفي مع التكبير
+// بإصبعين ولا مع شريط المتصفح. يرجع مكانه أول ما ينزل الكيبورد.
+(function(){
+  var fab=document.getElementById('aiFab');
+  if(!fab)return;
+  var vv=window.visualViewport||null;
+  var fullH=window.innerHeight,lastW=window.innerWidth;
+  function editable(el){
+    return !!el&&(el.tagName==='INPUT'||el.tagName==='TEXTAREA'||el.isContentEditable);
+  }
+  function sync(){
+    if(window.innerWidth!==lastW){lastW=window.innerWidth;fullH=window.innerHeight;}
+    if(!editable(document.activeElement)){
+      fullH=Math.max(fullH,window.innerHeight);
+      fab.classList.remove('ai-fab-under-kb');
+      return;
+    }
+    var shrunk=fullH-window.innerHeight;
+    if(vv)shrunk=Math.max(shrunk,window.innerHeight-vv.height-vv.offsetTop);
+    fab.classList.toggle('ai-fab-under-kb',shrunk>100);
+  }
+  if(vv){
+    vv.addEventListener('resize',sync,{passive:true});
+    vv.addEventListener('scroll',sync,{passive:true});
+  }
+  window.addEventListener('resize',sync,{passive:true});
+  document.addEventListener('focusin',sync);
+  document.addEventListener('focusout',function(){setTimeout(sync,60);});
+})();

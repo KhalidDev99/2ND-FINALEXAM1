@@ -32,8 +32,8 @@
 // و«جميع أنواع الأسئلة» معاً بصيغها الأصلية دون تحويل، ودون «جميع
 // الأسئلة حتى المتشابهة» لأن لا متشابه فيه، وخياراته
 // وترتيب أسئلته كما هي دون خلط، ونطاقه شامل أو صفحة أو أكثر أو سؤال بعينه.
-// بنك أسئلة الكيمياء: ٢٤ موضوعاً في ست وحدات (الخامسة غير موجودة في
-// التحديد)، ١٩٩ سؤالاً (٦٦ صح وخطأ و٦٨ اختيارات و٦٥ كتابة) على ١٦٩
+// بنك أسئلة الكيمياء: ٢٣ موضوعاً في ست وحدات (الخامسة غير موجودة في
+// التحديد)، ٢٠٤ أسئلة (٦٧ صح وخطأ و٧٠ اختيارات و٦٧ كتابة) على ١٧٤
 // معلومة بنفس صيغة بنك الكفايات والأحياء، كلها من ملخص الكيمياء
 // بالتحديد فقط وكل معلومة فيه لها سؤالها برقمها وحده دون استثناء،
 // ونطاقها شامل أو وحدة أو موضوع.
@@ -1430,7 +1430,7 @@
   }
 
   registerQuiz({
-    prefix:'quiz',subjectName:'الكفايات اللغوية',bankKey:'kifayat',bankSrc:'assets/banks/kifayat.js',viewId:'view-test-qudrat',
+    prefix:'quiz',subjectName:'الكفايات اللغوية',bankKey:'kifayat',bankSrc:'assets/banks/kifayat.js?v=20261228-kifayat-answers1',viewId:'view-test-qudrat',
     copyPaste:true,copyOriginals:'write-or-tf',
     copyEmptyHtml:'اختر كفاية واحدة على الأقل.',
     copySingleHtml:'اختبار نسخ لصق على <b>{name}</b>: <b>{n}</b> سؤالاً.',
@@ -1552,7 +1552,7 @@
   });
 
   registerQuiz({
-    prefix:'chemQuiz',subjectName:'كيمياء',bankKey:'chemistry',bankSrc:'assets/banks/chemistry.js?v=20261227-chem-all-light',viewId:'view-test-chemistry',
+    prefix:'chemQuiz',subjectName:'كيمياء',bankKey:'chemistry',bankSrc:'assets/banks/chemistry.js?v=20261228-chem-summary2',viewId:'view-test-chemistry',
     classify:function(item){return{point:item.picture,sub:''};},
     sourceText:function(item){return item.group+' · '+item.picture;},
     reviewSource:function(item,info){

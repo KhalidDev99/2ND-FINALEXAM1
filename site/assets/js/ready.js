@@ -21,7 +21,8 @@
     3:{name:'النموذج الثالث',q:6,a:7},
     4:{name:'النموذج الرابع',q:6,a:6},
     5:{name:'النموذج الخامس',q:4,a:5},
-    6:{name:'النموذج السادس',q:1,a:2}
+    6:{name:'النموذج السادس',q:1,a:2},
+    7:{name:'النموذج السابع',q:2,a:2}
   };
   var state={
     model:1,qPage:1,aPage:1,tool:'pen',color:'#1d4ed8',
@@ -108,6 +109,8 @@
     stack.classList.remove('is-gesturing');
     stack.classList.toggle('tool-hand',kind==='q'&&state.tool==='hand');
     stack.classList.toggle('tool-eraser',kind==='q'&&state.tool==='eraser');
+    stack.classList.toggle('tool-text',kind==='q'&&state.tool==='text');
+    if(kind==='q'&&textEditor)closeTextEditor(true); // يُثبّت قبل إعادة البناء
     var laterImgs=[];
     for(var page=1;page<=total;page++){
       if(page>1){
@@ -135,7 +138,8 @@
       if(kind==='q'){
         var canvas=document.createElement('canvas');
         canvas.setAttribute('data-ready-canvas',page);
-        canvas.setAttribute('aria-label','لوحة الحل بالقلم فوق صفحة الأسئلة '+ar(page));
+        canvas.tabIndex=0;
+        canvas.setAttribute('aria-label','لوحة الحل فوق صفحة الأسئلة '+ar(page)+'، وبأداة النص اضغط Enter لإضافة نص');
         fig.appendChild(canvas);
       }
       stack.appendChild(fig);
@@ -174,6 +178,25 @@
     return true;
   }
   function drawStroke(ctx,stroke,w,h){
+    if(stroke.tool==='text'){
+      ctx.save();
+      ctx.globalCompositeOperation='source-over';
+      // بلا حد أدنى: الحجم المعروض بعد «تم» هو size×عرض الصفحة
+      // بالضبط، وهو نفسه المعروض أثناء الكتابة (انظر renderTextEditor)
+      var fs=stroke.size*w;
+      ctx.font='bold '+fs+'px Tahoma,Arial,sans-serif';
+      ctx.fillStyle=stroke.color;
+      ctx.textBaseline='top';
+      ctx.direction=stroke.rtl?'rtl':'ltr';
+      ctx.textAlign=stroke.align;
+      var maxW=Math.max(fs*3,stroke.maxW*w);
+      var lines=wrapTextLines(ctx,stroke.text,maxW);
+      lines.forEach(function(line,i){
+        if(line)ctx.fillText(line,stroke.x*w,stroke.y*h+i*fs*1.35);
+      });
+      ctx.restore();
+      return;
+    }
     if(!stroke.points.length)return;
     ctx.save();
     ctx.globalCompositeOperation=stroke.tool==='eraser'?'destination-out':'source-over';
@@ -206,6 +229,420 @@
       if(pageStrokes(page).length)redrawPage(page);
     }
   }
+  // ---------- أداة النص: صندوق مثل Acrobat Reader ----------
+  // اضغط مكان الإجابة واكتب: المساحة تتمدد مع الكلام ولا ينزل سطر
+  // إلا إذا امتلأ عرض الصفحة فعلاً، أو إذا مدّدت/صغّرت الصندوق
+  // بنفسك من زواياه فالتفّ النص على مقاسك. الشريط العائم فيه
+  // التحريك وحجم الخط والألوان والحذف، والضغط على نص مكتوب
+  // يعيد فتحه للتعديل أو التحريك أو الحذف.
+  var textEditor=null;
+  var TEXT_COLORS=[
+    {v:'#1d4ed8',n:'أزرق'},{v:'#dc2626',n:'أحمر'},{v:'#111827',n:'أسود'}
+  ];
+  var measureCtx=document.createElement('canvas').getContext('2d');
+  function wrapTextLines(ctx,text,maxW){
+    var lines=[];
+    text.split('\n').forEach(function(part){
+      var words=part.split(/\s+/).filter(Boolean);
+      if(!words.length){lines.push('');return;}
+      var line='';
+      function fitWord(word){
+        // كلمة واحدة أطول من المساحة كلها: تُقسّم حتى لا تخرج عن الصندوق
+        while(word.length>1&&ctx.measureText(word).width>maxW){
+          var cut=word.length-1;
+          while(cut>1&&ctx.measureText(word.slice(0,cut)).width>maxW)cut--;
+          lines.push(word.slice(0,cut));
+          word=word.slice(cut);
+        }
+        return word;
+      }
+      words.forEach(function(word){
+        if(!line){line=fitWord(word);return;}
+        if(ctx.measureText(line+' '+word).width>maxW){
+          lines.push(line);line=fitWord(word);
+        }else line+=' '+word;
+      });
+      if(line)lines.push(line);
+    });
+    return lines.length?lines:[''];
+  }
+  function syncColorButtons(){
+    document.querySelectorAll('[data-ready-color]').forEach(function(b){
+      var active=b.getAttribute('data-ready-color')===state.color;
+      b.classList.toggle('is-active',active);
+      b.setAttribute('aria-pressed',active?'true':'false');
+    });
+  }
+  function clampNum(v,lo,hi){return Math.min(hi,Math.max(lo,v));}
+  function textEntryAt(page,pt){
+    var canvas=canvasFor(page);
+    if(!canvas)return null;
+    var fig=canvas.parentNode,figW=fig.clientWidth||300,figH=fig.clientHeight||420;
+    var list=pageStrokes(page);
+    for(var i=list.length-1;i>=0;i--){
+      var s=list[i];
+      if(s.tool!=='text')continue;
+      var bw=s.bw||s.maxW||0.4;
+      var bx=s.bx!=null?s.bx:(s.align==='right'?s.x-bw:s.x);
+      var by=s.by!=null?s.by:s.y;
+      var size=s.size||0.046;
+      measureCtx.font='bold '+(size*figW)+'px Tahoma,Arial,sans-serif';
+      var lines=wrapTextLines(measureCtx,s.text,Math.max(30,(s.maxW||bw)*figW)).length;
+      var bh=Math.max(s.bh||0,(lines*size*figW*1.35+12)/figH);
+      if(pt[0]>=bx-0.025&&pt[0]<=bx+bw+0.025&&
+         pt[1]>=by-0.02&&pt[1]<=by+bh+0.02)return s;
+    }
+    return null;
+  }
+  function closeTextEditor(mode){
+    // mode: true تثبيت، false إلغاء (يرجع النص القديم)، 'delete' حذف
+    if(!textEditor)return;
+    var ed=textEditor;textEditor=null;
+    var text=ed.area.value.trim();
+    ed.wrap.remove();
+    if(mode===true&&text){
+      var figW=ed.fig.clientWidth||300,figH=ed.fig.clientHeight||420;
+      var padX=10/figW,padY=6/figH;
+      var entry=ed.existing||{};
+      entry.tool='text';entry.color=ed.color;entry.size=ed.size;
+      entry.align='right';entry.text=text.slice(0,500);
+      entry.bx=ed.bx;entry.by=ed.by;entry.bw=ed.bw;entry.bh=ed.bh||0;
+      entry.manual=!!ed.manual;
+      entry.maxW=Math.max(0.05,ed.bw-2*padX);
+      entry.x=ed.align==='right'?ed.bx+ed.bw-padX:ed.bx+padX;
+      entry.y=ed.by+padY;
+      entry.rtl=/[\u0600-\u06FF]/.test(text);
+      pageStrokes(ed.page).push(entry);
+      strokeOrder.push({key:strokeKey(ed.page),stroke:entry});
+      state.textSize=ed.size;
+      redrawPage(ed.page);
+    }else if(mode===false&&ed.existing){
+      pageStrokes(ed.page).push(ed.existing);
+      strokeOrder.push({key:strokeKey(ed.page),stroke:ed.existing});
+      redrawPage(ed.page);
+    }else if(ed.existing){
+      // حذف صريح أو تثبيت فارغ: «تراجع» يرجّع النص المحذوف
+      strokeOrder.push({key:strokeKey(ed.page),stroke:ed.existing,deleted:true});
+      redrawPage(ed.page);
+    }
+    updateUndoClear();
+  }
+  function placeTextEditor(ed,ensure){
+    ed.wrap.style.left=(ed.bx*100)+'%';
+    ed.wrap.style.top=(ed.by*100)+'%';
+    ed.wrap.style.width=(ed.bw*100)+'%';
+    var figW=ed.fig.clientWidth||300;
+    ed.barW=ed.bar.offsetWidth||320;
+    var barH=ed.bar.offsetHeight||52;
+    // الشريط يبقى داخل الصفحة مهما كان مكان الصندوق
+    var leftPx=clampNum(ed.bx*figW,4,Math.max(4,figW-ed.barW-4));
+    ed.bar.style.left=(leftPx-ed.bx*figW)+'px';
+    // الشريط لا يغطي النص ولا يختفي تحته أبداً: موضعه يُحسب على
+    // الشاشة المرئية فعلاً (مع لوحة المفاتيح) لا على الصفحة وحدها.
+    // إذا لم يتسع تحت الصندوق في المرئي أو داخل الصفحة وانقلب
+    // فوقه متسعاً فعل، وإلا مُرّرت حاوية الصفحات حتى يظهر الصندوق
+    // والشريط معاً، فلا ينزل سطر جديد خلف الشريط أو تحت الشاشة.
+    var figRect=ed.fig.getBoundingClientRect();
+    var vpRect=qViewport.getBoundingClientRect();
+    var visTop=vpRect.top,visBottom=vpRect.bottom;
+    if(window.visualViewport){
+      visTop=Math.max(visTop,window.visualViewport.offsetTop);
+      visBottom=Math.min(visBottom,
+        window.visualViewport.offsetTop+window.visualViewport.height);
+    }
+    var boxTop=figRect.top+ed.by*figRect.height;
+    var boxBottom=boxTop+(ed.boxHPx||44);
+    var need=18+barH;
+    var fitsBelowFig=boxBottom+need<=figRect.bottom-2;
+    var fitsAboveFig=boxTop-need>=figRect.top+2;
+    var fitsBelowVis=boxBottom+need<=visBottom-4;
+    var fitsAboveVis=boxTop-need>=visTop+4;
+    var above=(!fitsBelowFig&&fitsAboveFig)||
+      (!fitsBelowVis&&fitsAboveVis&&fitsAboveFig);
+    ed.bar.classList.toggle('bar-above',above);
+    if(ensure){
+      var wantTop=above?boxTop-need:boxTop;
+      var wantBottom=above?boxBottom:boxBottom+need;
+      if(wantBottom>visBottom-4){
+        qViewport.scrollTop+=wantBottom-(visBottom-4);
+      }else if(wantTop<visTop+4){
+        qViewport.scrollTop-=visTop+4-wantTop;
+      }
+    }
+  }
+  function renderTextEditor(ed,ensure){
+    var figW=ed.fig.clientWidth||300,figH=ed.fig.clientHeight||420;
+    // الحجم المعروض أثناء الكتابة = الحجم بعد «تم» بالضبط:
+    // size×عرض الصفحة، بلا حد أدنى يكبّره ثم يصغر عند التثبيت.
+    // لكن سفاري يكبّر الصفحة كلها إذا كان خط حقل الكتابة أصغر
+    // من ١٦ بكسل، فإذا كان الحجم الحقيقي أصغر من ذلك يُكتب
+    // الحقل بخط ١٦ ويُصغَّر بصرياً بـ transform بنفس النسبة،
+    // مع تعويض العرض والحشو والحد حتى يبقى الصندوق والتفاف
+    // الأسطر على مقاسهما النهائي تماماً.
+    var visualFs=figW*ed.size;
+    var scale=Math.min(1,visualFs/16);
+    ed.scale=scale;
+    ed.area.style.fontSize=(visualFs/scale)+'px';
+    ed.area.style.transform=scale<1?'scale('+scale+')':'';
+    ed.area.style.transformOrigin='top right';
+    ed.area.style.left='auto';
+    ed.area.style.right='0';
+    ed.area.style.width=(ed.bw*figW/scale)+'px';
+    ed.area.style.padding=(4/scale)+'px '+(8/scale)+'px';
+    ed.area.style.borderWidth=(2/scale)+'px';
+    ed.area.style.borderRadius=(10/scale)+'px';
+    ed.area.style.color=ed.color;
+    ed.area.style.textAlign='right';
+    ed.dots.forEach(function(dot){
+      var active=dot.getAttribute('data-text-color')===ed.color;
+      dot.classList.toggle('is-active',active);
+      dot.setAttribute('aria-pressed',active?'true':'false');
+    });
+    ed.area.style.height='auto';
+    // ارتفاع المحتوى بالمقاس المعروض (بعد التصغير البصري)
+    ed.contentHPx=ed.area.scrollHeight*scale;
+    var h=Math.max(ed.contentHPx,(ed.bh||0)*figH);
+    ed.area.style.height=(h/scale)+'px';
+    ed.box.style.height=h+'px';
+    ed.boxHPx=h;
+    placeTextEditor(ed,ensure);
+  }
+  function autoGrowText(ed){
+    if(ed.manual)return; // مقاسك اليدوي يُحترم ويلتف النص عليه
+    var figW=ed.fig.clientWidth||300;
+    measureCtx.font='bold '+(figW*ed.size)+'px Tahoma,Arial,sans-serif';
+    var longest=0;
+    (ed.area.value||ed.area.placeholder).split('\n').forEach(function(line){
+      longest=Math.max(longest,measureCtx.measureText(line).width);
+    });
+    var minBw=Math.min(0.6,Math.max(0.2,120/figW));
+    var desired=clampNum((longest+28)/figW,minBw,0.98);
+    if(ed.align==='right'){
+      ed.bx=Math.max(0.01,ed.anchorRight-desired);
+      ed.bw=Math.min(desired,0.99-ed.bx);
+    }else{
+      ed.bx=Math.min(ed.anchorLeft,Math.max(0.01,0.99-desired));
+      ed.bw=desired;
+    }
+  }
+  function dragTextControl(el,onMove,onEnd){
+    el.addEventListener('pointerdown',function(e){
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      e.preventDefault();
+      var startX=e.clientX,startY=e.clientY,id=e.pointerId;
+      try{el.setPointerCapture(id);}catch(err){}
+      function move(ev){
+        if(ev.pointerId!==id)return;
+        onMove(ev.clientX-startX,ev.clientY-startY);
+      }
+      function up(ev){
+        if(ev.pointerId!==id)return;
+        el.removeEventListener('pointermove',move);
+        el.removeEventListener('pointerup',up);
+        el.removeEventListener('pointercancel',up);
+        if(onEnd)onEnd();
+      }
+      el.addEventListener('pointermove',move);
+      el.addEventListener('pointerup',up);
+      el.addEventListener('pointercancel',up);
+    });
+  }
+  function openTextEditor(page,pt){
+    closeTextEditor(true);
+    var canvas=canvasFor(page);
+    if(!canvas)return;
+    var fig=canvas.parentNode;
+    var figW=fig.clientWidth||300,figH=fig.clientHeight||420;
+    var existing=textEntryAt(page,pt);
+    var ed={page:page,fig:fig,existing:existing,manual:false,bh:0,barW:0};
+    if(existing){
+      var list=pageStrokes(page),idx=list.indexOf(existing);
+      if(idx!==-1)list.splice(idx,1);
+      strokeOrder=strokeOrder.filter(function(e){return e.stroke!==existing;});
+      ed.align='right';
+      ed.size=existing.size||0.046;
+      ed.color=existing.color||state.color;
+      ed.bw=existing.bw||existing.maxW||0.4;
+      ed.bx=existing.bx!=null?existing.bx:
+        (ed.align==='right'?existing.x-ed.bw:existing.x);
+      ed.by=existing.by!=null?existing.by:existing.y;
+      ed.bh=existing.bh||0;
+      ed.manual=!!existing.manual;
+      redrawPage(page);
+    }else{
+      // الكتابة عربية من اليمين لليسار دائماً أينما ضغطت: الحافة
+      // اليمنى للصندوق عند مكان الضغط والنص يمتد يساراً مع الكلام
+      ed.align='right';
+      ed.size=state.textSize||0.046;
+      ed.color=state.color;
+      ed.bw=0.36;
+      ed.anchorRight=clampNum(pt[0]+0.02,0.36,0.99);
+      ed.bx=ed.anchorRight-ed.bw;
+      ed.by=clampNum(pt[1]-6/figH,0.005,0.95);
+    }
+    ed.bx=clampNum(ed.bx,0.005,Math.max(0.005,0.995-ed.bw));
+    ed.by=clampNum(ed.by,0.005,0.97);
+    ed.anchorLeft=ed.bx;
+    if(existing)ed.anchorRight=ed.bx+ed.bw;
+
+    var wrap=document.createElement('div');
+    wrap.className='ready-text-wrap';
+    var box=document.createElement('div');
+    box.className='ready-text-box';
+    var area=document.createElement('textarea');
+    area.className='ready-text-edit';
+    area.rows=1;area.maxLength=500;area.dir='rtl';
+    area.placeholder='اكتب إجابتك هنا…';
+    area.setAttribute('aria-label','نص على صفحة الأسئلة '+ar(page));
+    if(existing)area.value=existing.text;
+    box.appendChild(area);
+    var handles={};
+    [-1,1].forEach(function(side){
+      var handle=document.createElement('button');
+      handle.type='button';
+      handle.className='ready-text-handle '+(side<0?'handle-left':'handle-right');
+      handle.setAttribute('aria-label',side<0?'تمديد صندوق النص من اليسار':'تمديد صندوق النص من اليمين');
+      handle.title='اسحب للتمديد';
+      box.appendChild(handle);
+      handles[side]=handle;
+    });
+    var bar=document.createElement('div');
+    bar.className='ready-text-bar';
+    bar.setAttribute('role','toolbar');
+    bar.setAttribute('aria-label','أدوات النص');
+    function barButton(label,cls,aria){
+      var b=document.createElement('button');
+      b.type='button';b.textContent=label;
+      if(cls)b.className=cls;
+      if(aria){b.setAttribute('aria-label',aria);b.title=aria;}
+      b.addEventListener('pointerdown',function(e){e.preventDefault();});
+      bar.appendChild(b);
+      return b;
+    }
+    var done=barButton('تم ✓','is-done','تثبيت النص');
+    var moveBtn=barButton('حرّك','is-move','اسحب لتحريك النص');
+    var smaller=barButton('A−','is-font','تصغير الخط');
+    var bigger=barButton('A+','is-font','تكبير الخط');
+    ed.dots=TEXT_COLORS.map(function(c){
+      var dot=barButton('','ready-text-dot','لون النص '+c.n);
+      dot.setAttribute('data-text-color',c.v);
+      dot.style.setProperty('--pen',c.v);
+      dot.addEventListener('click',function(){
+        ed.color=c.v;state.color=c.v;syncColorButtons();renderTextEditor(ed);
+      });
+      return dot;
+    });
+    var del=barButton('حذف','is-delete','حذف هذا النص');
+    var cancel=barButton('✕','','إلغاء التعديل');
+    wrap.appendChild(box);
+    wrap.appendChild(bar);
+    fig.appendChild(wrap);
+    // عرض الشريط لا يتجاوز عرض الصفحة حتى لا ينقصّ منه شيء
+    bar.style.maxWidth=Math.min(420,Math.max(220,figW-8))+'px';
+    ed.wrap=wrap;ed.box=box;ed.area=area;ed.bar=bar;ed.scale=1;
+    textEditor=ed;
+
+    function refocus(){
+      try{area.focus({preventScroll:true});}catch(err){area.focus();}
+    }
+    area.addEventListener('input',function(){
+      autoGrowText(ed);renderTextEditor(ed,true);
+    });
+    area.addEventListener('blur',function(e){
+      if(e.relatedTarget&&wrap.contains(e.relatedTarget))return;
+      closeTextEditor(true);
+    });
+    area.addEventListener('keydown',function(e){
+      if(e.key==='Escape'){e.preventDefault();closeTextEditor(false);}
+      else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){
+        e.preventDefault();closeTextEditor(true);
+      }
+    });
+    done.addEventListener('click',function(){closeTextEditor(true);});
+    del.addEventListener('click',function(){closeTextEditor('delete');});
+    cancel.addEventListener('click',function(){closeTextEditor(false);});
+    smaller.addEventListener('click',function(){
+      ed.size=clampNum(ed.size/1.15,0.026,0.095);
+      autoGrowText(ed);renderTextEditor(ed,true);
+    });
+    bigger.addEventListener('click',function(){
+      ed.size=clampNum(ed.size*1.15,0.026,0.095);
+      autoGrowText(ed);renderTextEditor(ed,true);
+    });
+    // التحريك من زر «حرّك»، والتمديد من زاويتي الصندوق السفليتين
+    var moveOrig=null;
+    dragTextControl(moveBtn,function(dx,dy){
+      if(!moveOrig)moveOrig={bx:ed.bx,by:ed.by};
+      ed.bx=clampNum(moveOrig.bx+dx/figW,0.005,Math.max(0.005,0.995-ed.bw));
+      ed.by=clampNum(moveOrig.by+dy/figH,0.005,
+        Math.max(0.005,0.995-(ed.boxHPx||44)/figH));
+      ed.anchorLeft=ed.bx;ed.anchorRight=ed.bx+ed.bw;
+      placeTextEditor(ed);
+    },function(){moveOrig=null;refocus();});
+    moveBtn.addEventListener('keydown',function(e){
+      var step=e.shiftKey?0.05:0.01,used=true;
+      if(e.key==='ArrowLeft')ed.bx-=step;
+      else if(e.key==='ArrowRight')ed.bx+=step;
+      else if(e.key==='ArrowUp')ed.by-=step;
+      else if(e.key==='ArrowDown')ed.by+=step;
+      else used=false;
+      if(!used)return;
+      e.preventDefault();
+      ed.bx=clampNum(ed.bx,0.005,Math.max(0.005,0.995-ed.bw));
+      ed.by=clampNum(ed.by,0.005,0.97);
+      ed.anchorLeft=ed.bx;ed.anchorRight=ed.bx+ed.bw;
+      placeTextEditor(ed);
+    });
+    [-1,1].forEach(function(side){
+      var orig=null;
+      dragTextControl(handles[side],function(dx,dy){
+        if(!orig)orig={bx:ed.bx,bw:ed.bw,boxH:ed.boxHPx||44};
+        var minBw=Math.min(0.6,Math.max(0.14,70/figW));
+        if(side>0){
+          ed.bw=clampNum(orig.bw+dx/figW,minBw,0.995-ed.bx);
+        }else{
+          var right=orig.bx+orig.bw;
+          ed.bx=clampNum(orig.bx+dx/figW,0.005,right-minBw);
+          ed.bw=right-ed.bx;
+        }
+        var bhPx=clampNum(orig.boxH+dy,30,figH*Math.max(0.05,0.995-ed.by));
+        ed.bh=bhPx/figH;
+        ed.manual=true;
+        ed.anchorLeft=ed.bx;ed.anchorRight=ed.bx+ed.bw;
+        var h=Math.max(bhPx,ed.contentHPx||0);
+        // المقاسات هنا بالمقاس المعروض؛ الحقل نفسه قد يكون
+        // مصغّراً بصرياً (انظر renderTextEditor) فيُعوَّض عرضه وارتفاعه
+        area.style.width=(ed.bw*figW/(ed.scale||1))+'px';
+        area.style.height=(h/(ed.scale||1))+'px';
+        box.style.height=h+'px';
+        ed.boxHPx=h;
+        placeTextEditor(ed);
+      },function(){orig=null;renderTextEditor(ed);refocus();});
+      handles[side].addEventListener('keydown',function(e){
+        var step=e.shiftKey?0.05:0.01,used=true;
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+          var d=(e.key==='ArrowRight'?step:-step)*side;
+          ed.bw=clampNum(ed.bw+d,0.14,0.99);
+          if(side<0)ed.bx=clampNum(ed.anchorRight-ed.bw,0.005,0.99-ed.bw);
+          else ed.bx=clampNum(ed.bx,0.005,0.995-ed.bw);
+        }else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+          var dh=(e.key==='ArrowDown'?0.02:-0.02);
+          ed.bh=clampNum((ed.bh||(ed.boxHPx||44)/figH)+dh,0.02,0.9);
+        }else used=false;
+        if(!used)return;
+        e.preventDefault();
+        ed.manual=true;
+        ed.anchorLeft=ed.bx;ed.anchorRight=ed.bx+ed.bw;
+        renderTextEditor(ed);
+      });
+    });
+
+    autoGrowText(ed);
+    renderTextEditor(ed,true);
+    refocus();
+    try{area.setSelectionRange(area.value.length,area.value.length);}catch(err){}
+  }
+
   function updateUndoClear(){
     var any=strokeOrder.some(function(e){return e.key.indexOf(state.model+':')===0;});
     $('readyUndo').disabled=!any;
@@ -298,6 +735,7 @@
     var pointers=new Map();
     var mode=null; // draw | pan | pinch
     var drawing=null,drawPage=0,drawCanvas=null;
+    var textTap=null,suppressTap=false;
     var pan=null,pinch=null,momentumId=0,frameId=0;
 
     function cancelDrawing(){
@@ -416,18 +854,27 @@
 
     vp.addEventListener('pointerdown',function(e){
       if(e.pointerType==='mouse'&&e.button!==0)return;
+      if(e.target.closest&&e.target.closest('.ready-text-wrap'))return;
+      if(textEditor){closeTextEditor(true);suppressTap=true;}
       if(pointers.size>=2)return; // إصبع ثالث يُتجاهل
       if(momentumId&&pan)commitPan(); // لمسة جديدة توقف الزخم وتثبّته
       pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
       try{vp.setPointerCapture(e.pointerId);}catch(err){}
       if(pointers.size===2){
+        textTap=null;
         cancelDrawing();
         if(mode==='pan')commitPan();
         if(startPinch())e.preventDefault();
         return;
       }
       var canvas=e.target.closest?e.target.closest('[data-ready-canvas]'):null;
-      if(kind==='q'&&state.tool!=='hand'&&canvas){
+      if(kind==='q'&&state.tool==='text'&&canvas&&!suppressTap){
+        mode='texttap';
+        textTap={x:e.clientX,y:e.clientY,t:performance.now(),
+          page:parseInt(canvas.getAttribute('data-ready-canvas'),10),
+          pt:pointOnCanvas(canvas,e)};
+        e.preventDefault();
+      }else if(kind==='q'&&(state.tool==='pen'||state.tool==='eraser')&&canvas){
         mode='draw';
         drawCanvas=canvas;
         drawPage=parseInt(canvas.getAttribute('data-ready-canvas'),10);
@@ -449,7 +896,15 @@
     vp.addEventListener('pointermove',function(e){
       if(!pointers.has(e.pointerId))return;
       pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
-      if(mode==='pinch'&&pointers.size>=2){
+      if(mode==='texttap'&&textTap){
+        // سحب بأداة النص يمرّر الصفحات، والضغطة الثابتة تفتح الكتابة
+        if(Math.hypot(e.clientX-textTap.x,e.clientY-textTap.y)>12){
+          var start=textTap;textTap=null;
+          startPan({x:start.x,y:start.y});
+          applyPan();
+        }
+        e.preventDefault();
+      }else if(mode==='pinch'&&pointers.size>=2){
         scheduleFrame();
         e.preventDefault();
       }else if(mode==='draw'&&drawing){
@@ -479,6 +934,14 @@
     function endPointer(e,cancelled){
       if(!pointers.has(e.pointerId))return;
       pointers.delete(e.pointerId);
+      if(pointers.size===0)suppressTap=false;
+      if(mode==='texttap'){
+        var tap=textTap;textTap=null;mode=null;
+        if(!cancelled&&tap&&performance.now()-tap.t<700){
+          openTextEditor(tap.page,tap.pt);
+        }
+        return;
+      }
       if(mode==='pinch'){
         commitPinch();
         if(pointers.size===1&&!cancelled){
@@ -514,15 +977,24 @@
       });
     },{passive:false});
     vp.addEventListener('dblclick',function(e){
-      if(kind==='q'&&state.tool!=='hand')return;
+      if(kind==='q'&&state.tool!=='hand')return; // النص والقلم لا يكبّران
       zoomAtClient(kind,zoomOf(kind)>1.2?1:2,e.clientX,e.clientY);
     });
   }
   attachGestures('q');
   attachGestures('a');
+  // لوحة المفاتيح: Enter على صفحة الأسئلة بأداة النص يفتح صندوقاً
+  qStack.addEventListener('keydown',function(e){
+    if(state.tool!=='text'||(e.key!=='Enter'&&e.key!==' '))return;
+    var canvas=e.target.closest?e.target.closest('[data-ready-canvas]'):null;
+    if(!canvas)return;
+    e.preventDefault();
+    openTextEditor(parseInt(canvas.getAttribute('data-ready-canvas'),10),[0.85,0.25]);
+  });
 
   // ---------- فتح نموذج والأدوات ----------
   function openModel(model,goToSolve){
+    closeTextEditor(true);
     if(!MODELS[model])model=1;
     state.model=model;state.qPage=1;state.aPage=1;
     state.qZoom=1;state.aZoom=1;
@@ -566,6 +1038,7 @@
   });
 
   function setTool(tool){
+    if(tool!=='text')closeTextEditor(true);
     state.tool=tool;
     document.querySelectorAll('[data-ready-tool]').forEach(function(btn){
       var active=btn.getAttribute('data-ready-tool')===tool;
@@ -574,9 +1047,12 @@
     });
     qStack.classList.toggle('tool-hand',tool==='hand');
     qStack.classList.toggle('tool-eraser',tool==='eraser');
+    qStack.classList.toggle('tool-text',tool==='text');
     $('readyHint').textContent=tool==='hand'
       ?'التمرير مفعّل: مرّر بإصبع واحد بين الصفحات المتصلة، وبإصبعين كبّر وصغّر وحرّك مباشرة.'
-      :tool==='eraser'
+      :tool==='text'
+        ?'النص مفعّل: اضغط مكان الإجابة واكتب، والمساحة تتمدد مع كلامك ولا ينزل سطر إلا إذا امتلأ عرض الصفحة. اسحب زوايا الصندوق للتمديد بنفسك، و«حرّك» للتحريك، وA−/A+ لحجم الخط، والألوان و«حذف» من الشريط، واضغط نصاً مكتوباً لتعديله. السحب على الصفحة يمرّرها، وبإصبعين كبّر وصغّر.'
+        :tool==='eraser'
         ?'الممحاة مفعّلة: مرّرها فوق كتابتك لمسحها، وبإصبعين كبّر وصغّر دون ما تبدّل الأداة، و«تراجع» يرجع آخر خط.'
         :'القلم مفعّل: اكتب وعلّم على الأسئلة، وبإصبعين كبّر وصغّر وحرّك الصفحة مباشرة دون ما تبدّل الأداة. الصفحات متصلة: مرّر بأداة «تمرير» أو بعجلة الفأرة وتكمل اللي بعدها.';
   }
@@ -586,12 +1062,12 @@
   document.querySelectorAll('[data-ready-color]').forEach(function(btn){
     btn.addEventListener('click',function(){
       state.color=btn.getAttribute('data-ready-color');
-      document.querySelectorAll('[data-ready-color]').forEach(function(b){
-        var active=b===btn;
-        b.classList.toggle('is-active',active);
-        b.setAttribute('aria-pressed',active?'true':'false');
-      });
-      if(state.tool!=='pen')setTool('pen');
+      syncColorButtons();
+      if(state.tool==='hand'||state.tool==='eraser')setTool('pen');
+      if(textEditor){
+        textEditor.color=state.color;
+        renderTextEditor(textEditor);
+      }
     });
   });
   $('readyUndo').addEventListener('click',function(){
@@ -600,8 +1076,14 @@
       var entry=strokeOrder.splice(i,1)[0];
       var page=parseInt(entry.key.split(':')[1],10);
       var list=pageStrokes(page);
-      var j=list.indexOf(entry.stroke);
-      if(j!==-1)list.splice(j,1);
+      if(entry.deleted){
+        if(list.indexOf(entry.stroke)===-1)list.push(entry.stroke);
+        // يرجع النص لسجل التراجع، فتراجع ثانٍ يمسحه كأنه جديد
+        strokeOrder.splice(i,0,{key:entry.key,stroke:entry.stroke});
+      }else{
+        var j=list.indexOf(entry.stroke);
+        if(j!==-1)list.splice(j,1);
+      }
       redrawPage(page);
       break;
     }
