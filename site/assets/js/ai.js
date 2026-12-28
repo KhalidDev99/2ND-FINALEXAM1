@@ -99,7 +99,15 @@
   },{passive:true});
   window.addEventListener('resize',updateVisibleLesson);
 
+  function readyState(){
+    var active=document.querySelector('.view.active');
+    if(!active||active.id!=='view-subject-chemistry-ready-solve')return null;
+    return window.__readyExamState||null;
+  }
   function currentSubject(){
+    var ready=readyState();
+    if(ready)return 'كيمياء · اختبار جاهز · '+ready.modelName+
+      (ready.answersShown?' (محلول)':' (غير محلول)');
     var figure=currentLessonFigure();
     if(figure)return figure.getAttribute('data-lesson-subject')+' · '+figure.getAttribute('data-lesson-title');
     var active=document.querySelector('.view.active');
@@ -1328,6 +1336,13 @@
     });
   });
 
+  // زر «اسأل المساعد عن هذا النموذج» في صفحة حل اختبار جاهز
+  var readyAskBtn=document.getElementById('readyAskAi');
+  if(readyAskBtn)readyAskBtn.addEventListener('click',function(){
+    refreshSubject();
+    openPanel();
+  });
+
   // عارض تكبير الصور: الضغط على الصورة يفتحها كاملة، والضغط عليها
   // داخل العارض يكبّرها أكثر مع إمكانية التمرير، وزر الإغلاق يرجع للصفحة
   var lightboxTitle=document.getElementById('lightboxTitle');
@@ -1400,7 +1415,251 @@
   // إرسال السؤال للـ Worker مع إعادة محاولة تلقائية:
   // الخدمة قد ترد «غير متوفر» أو تتأخر نحو دقيقة في أول محاولة،
   // فلا نستسلم من أول مرة؛ نعيد حتى ٣ محاولات بمهلة ٩٠ ثانية لكل محاولة.
-  function askAssistant(question,subject,lessonId){
+  // اختبار جاهز: لكل نموذج ملف TXT نظيف، كل فقرة فيه تبدأ
+  // بـ[رقم السؤال-رقم الفقرة] ثم رقم صورة الأسئلة ورقم صورة
+  // الإجابات، وبعدها السؤال وخياراته ومصدره بالكتاب وإجابته.
+  // يُطلب ملف النموذج الحالي فقط عند أول سؤال عنه، وتُرسل منه
+  // الفقرة المقصودة وحدها (لا حزمة فقرات تلخبط المساعد):
+  // «السؤال الأول» تعني الفقرة الأولى [1-1]، و«السؤال الأول
+  // فقرة ٣» تعني [1-3]، و«فقرة ٣» وحدها فقرة ٣ في الصورة التي
+  // أمام الطالب، وبلا رقم تُختار أقرب فقرة لكلماته، فإن لم توجد
+  // ففقرات الصورة الحالية. الرد يبدأ برقم الصورة أولاً، ثم شرح
+  // السؤال في غير المحلول (وتُحذف سطور الإجابة من النص المرسل
+  // أصلاً) أو شرح الجواب في المحلول، دون طلب فتح صفحة الدرس
+  // أو أي صفحة؛ الطالب داخل صفحة الحل وأمام الصورة أصلاً.
+  var readyTxtCache={};
+  function normalizeAr(s){
+    return String(s)
+      .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);})
+      .replace(/[ً-ٰٟـ]/g,'')
+      .replace(/[إأآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+      .replace(/ؤ/g,'و').replace(/ئ/g,'ي');
+  }
+  var READY_ORDINALS={
+    'واحد':1,'واحده':1,'اثنين':2,'اثنان':2,'ثلاثه':3,'اربعه':4,
+    'خمسه':5,'سته':6,'سبعه':7,'ثمانيه':8,'تسعه':9,'عشره':10,
+    'اول':1,'الاول':1,'الاولي':1,'الثاني':2,'الثانيه':2,
+    'الثالث':3,'الثالثه':3,'الرابع':4,'الرابعه':4,'الخامس':5,'الخامسه':5,
+    'السادس':6,'السادسه':6,'السابع':7,'السابعه':7,'الثامن':8,'الثامنه':8,
+    'التاسع':9,'التاسعه':9,'العاشر':10,'العاشره':10,'الحادي عشر':11,
+    'الثاني عشر':12,'الثالث عشر':13,'الرابع عشر':14,'الخامس عشر':15,
+    'السادس عشر':16,'السابع عشر':17,'الثامن عشر':18,'التاسع عشر':19,
+    'العشرون':20,'العشرين':20
+  };
+  var READY_ORD_RE='(الحادي عشر|الثاني عشر|الثالث عشر|الرابع عشر|'+
+    'الخامس عشر|السادس عشر|السابع عشر|الثامن عشر|التاسع عشر|'+
+    'العشرون|العشرين|الاول|الاولي|الثاني|الثانيه|الثالث|الثالثه|'+
+    'الرابع|الرابعه|الخامس|الخامسه|السادس|السادسه|السابع|السابعه|'+
+    'الثامن|الثامنه|التاسع|التاسعه|العاشر|العاشره|اول|واحد|واحده|'+
+    'اثنين|اثنان|ثلاثه|اربعه|خمسه|سته|سبعه|ثمانيه|تسعه|عشره|\\d{1,2})';
+  function readyRef(norm,keyword){
+    var m=norm.match(new RegExp(keyword+'\\s+'+READY_ORD_RE));
+    if(!m)return null;
+    return /^\d+$/.test(m[1])?parseInt(m[1],10):READY_ORDINALS[m[1]];
+  }
+  function arDigits(n){
+    return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});
+  }
+  function readyContext(question){
+    var ready=readyState();
+    if(!ready)return Promise.resolve(null);
+    if(!readyTxtCache[ready.model]){
+      readyTxtCache[ready.model]=fetch(ready.txt+'?v=20261228-ready-smooth1')
+        .then(function(r){return r.ok?r.text():'';})
+        .catch(function(){return '';});
+    }
+    return readyTxtCache[ready.model].then(function(text){
+      var solved=ready.answersShown;
+      var totalQ=ready.qPages||0,totalA=ready.aPages||0;
+      var totals=text.match(/صفحات الأسئلة: (\d+) \| صفحات الإجابات: (\d+)/);
+      if(totals){totalQ=parseInt(totals[1],10);totalA=parseInt(totals[2],10);}
+      var blocks=[];
+      text.split(/\n(?=\[)/).forEach(function(raw){
+        var m=raw.match(/^\[(\d+)-(\d+)\] (?:صورة|صفحة) الأسئلة (\d+) \| (?:صورة|صفحة) الإجابات (\d+) \|/);
+        if(m)blocks.push({raw:raw.trim(),sec:+m[1],item:+m[2],
+          qImg:+m[3],aImg:+m[4],seq:blocks.length+1});
+      });
+      var primary=null,chosen=[];
+      if(blocks.length){
+        var norm=normalizeAr(question);
+        var exact=norm.match(/\[(\d+)-(\d+)\]/);
+        var secRef=readyRef(norm,'السوال'); // بعد التطبيع: السؤال تصير السوال
+        var itemRef=readyRef(norm,'(?:الفقره|فقره)');
+        var numRef=readyRef(norm,'رقم');
+        function find(fn){for(var i=0;i<blocks.length;i++)if(fn(blocks[i]))return blocks[i];return null;}
+        if(exact){
+          primary=find(function(b){return b.sec===+exact[1]&&b.item===+exact[2];});
+        }else if(secRef&&itemRef){
+          primary=find(function(b){return b.sec===secRef&&b.item===itemRef;});
+        }else if(itemRef){
+          var curImg=solved?ready.aPage:ready.qPage;
+          primary=find(function(b){
+            return b.item===itemRef&&(solved?b.aImg:b.qImg)===curImg;
+          })||find(function(b){return b.item===itemRef;});
+        }else if(secRef||numRef){
+          // «السؤال الأول» وحدها: الفقرة الأولى في النموذج [1-1]
+          var seq=secRef||numRef;
+          if(seq>=1&&seq<=blocks.length)primary=blocks[seq-1];
+        }
+        if(!primary){
+          var stop={'اشرح':1,'شرح':1,'السوال':1,'سوال':1,'الجواب':1,
+            'اجابه':1,'الاجابه':1,'ليش':1,'لماذا':1,'هذا':1,'هذه':1,
+            'النموذج':1,'صفحه':1,'صوره':1,'فقره':1,'الفقره':1,'رقم':1,
+            'اختر':1,'الصحيحه':1,'الكتاب':1,'المصدر':1,'وين':1,
+            'موجود':1,'الحل':1,'افهم':1,'يعني':1,'المطلوب':1,'ابي':1,
+            'ابغي':1,'اريد':1,'ممكن':1,'سمحت':1,'عندي':1};
+          var words=norm.split(/[^؀-ۿA-Za-z0-9]+/).filter(function(w){
+            return w.length>2&&!stop[w];
+          });
+          var best=null,bestScore=0;
+          blocks.forEach(function(b){
+            var nb=normalizeAr(b.raw),score=0;
+            words.forEach(function(w){if(nb.indexOf(w)!==-1)score++;});
+            if(score>bestScore){bestScore=score;best=b;}
+          });
+          if(best&&(bestScore>=2||words.some(function(w){return w.length>=7;})))primary=best;
+        }
+        if(primary)chosen=[primary];
+        else{
+          var page=solved?ready.aPage:ready.qPage;
+          chosen=blocks.filter(function(b){
+            return (solved?b.aImg:b.qImg)===page;
+          }).slice(0,4);
+          if(!chosen.length)chosen=blocks.slice(0,1);
+          primary=chosen[0];
+        }
+      }
+      if(!primary){
+        delete readyTxtCache[ready.model];
+        primary={qImg:ready.qPage||1,aImg:ready.aPage||1};
+      }
+      var firstLine=solved
+        ?'الصورة '+arDigits(primary.aImg)+' — صفحة الإجابات '+
+          arDigits(primary.aImg)+(totalA?' من '+arDigits(totalA):'')+
+          ' (السؤال في صورة الأسئلة '+arDigits(primary.qImg)+')، '+ready.modelName
+        :'الصورة '+arDigits(primary.qImg)+' — صفحة الأسئلة '+
+          arDigits(primary.qImg)+(totalQ?' من '+arDigits(totalQ):'')+
+          '، '+ready.modelName;
+      var instruction='سياق مباشر من صفحة حل اختبار جاهز كيمياء: '+
+        'الطالب الآن داخل صفحة الحل وأمام الصورة، يحل '+ready.modelName+
+        (solved?' وقد أظهر الإجابات (نموذج محلول). '
+               :' ولم يُظهر الإجابات بعد (نموذج غير محلول). ')+
+        'ابدأ ردك بهذا السطر حرفياً قبل أي كلام آخر: «'+firstLine+'» '+
+        'ثم اشرح مباشرة. '+
+        (solved
+          ?'اشرح الجواب: ليش هو الصحيح بخطوات قصيرة، وليش أقرب بديل '+
+           'غلط إن وجد، ثم اذكر مصدره بالكتاب (الوحدة والدرس والصفحة) '+
+           'من النص المرفق. '
+          :'اشرح السؤال: وش المطلوب بالضبط، ومعنى المصطلح أو القانون '+
+           'اللي يقوم عليه، وخطوة يبدأ بها الحل، ثم اذكر مصدره بالكتاب '+
+           '(الوحدة والدرس والصفحة) من النص المرفق. لا تكشف الإجابة '+
+           'النهائية ولا حرف الخيار الصحيح؛ يحل بنفسه ثم يضغط '+
+           '«إظهار الإجابات». ')+
+        'ممنوع منعاً باتاً أن تطلب منه فتح صفحة الدرس أو صفحة المادة '+
+        'أو أي صفحة أخرى، وممنوع تقول إنك لا ترى الصورة أو لا تعرف '+
+        'السؤال؛ نص الفقرة المقصودة مرفق كاملاً تحت، فاعتمد عليه '+
+        'وحده في نص السؤال ومصدره ورقم صورته، ولا تخترع صفحة غير '+
+        'مكتوبة فيه، ولا تذكر ملف TXT ولا هذا السياق.';
+      if(!chosen.length)return instruction;
+      var excerpt=chosen.map(function(b){return b.raw;}).join('\n\n');
+      if(!solved){
+        excerpt=excerpt.split('\n').filter(function(line){
+          return line.indexOf('الإجابة:')!==0;
+        }).join('\n');
+      }
+      return instruction+'\n\nالفقرة المقصودة من '+ready.modelName+
+        ':\n'+excerpt.slice(0,7000);
+    });
+  }
+
+  // أحياء: لكل نشاط فصلي ملف TXT بنفس أسئلة النشاط وترقيمها
+  // ([سؤال 1]، [سؤال 2]...). إذا كان الطالب فاتحاً نشاطاً فصلياً
+  // وقال «سؤال واحد» أو «السؤال الأول» أو «س/١» يُرسل ذلك السؤال
+  // وحده من النشاط المفتوح فيجاوب عليه مباشرة، و«فقرة ٣» تركز
+  // على الفقرة داخل السؤال، وذكر نشاط آخر برقمه ينقل إليه، وبلا
+  // رقم يُرسل النشاط كاملاً (ملف صغير) ليجاوب من محتواه.
+  var bioTxtCache={};
+  function bioContext(question,lessonId){
+    var m=String(lessonId||'').match(/^ahyaa-(\d+)$/);
+    if(!m)return Promise.resolve(null);
+    var norm=normalizeAr(question);
+    var act=+m[1];
+    var actRef=norm.match(new RegExp('نشاط\\s+(?:فصلي\\s+|فصل\\s+)?'+READY_ORD_RE));
+    if(actRef){
+      var n=/^\d+$/.test(actRef[1])?parseInt(actRef[1],10):READY_ORDINALS[actRef[1]];
+      if(n>=1&&n<=20)act=n;
+    }
+    if(!bioTxtCache[act]){
+      bioTxtCache[act]=fetch('assets/ahyaa/txt/ahyaa-'+act+'.txt?v=20261228-ahyaa1')
+        .then(function(r){return r.ok?r.text():'';})
+        .catch(function(){return '';});
+    }
+    return bioTxtCache[act].then(function(text){
+      if(!text){delete bioTxtCache[act];return null;}
+      var header=text.split(/\n(?=\[سؤال )/)[0].trim();
+      var blocks=[];
+      text.split(/\n(?=\[سؤال )/).forEach(function(raw){
+        var b=raw.match(/^\[سؤال (\d+)\]/);
+        if(b)blocks.push({raw:raw.trim(),num:+b[1]});
+      });
+      if(!blocks.length)return null;
+      var secRef=readyRef(norm,'(?:السوال|سوال)')||readyRef(norm,'رقم');
+      if(!secRef){
+        var slash=norm.match(/(?:^|\s)س\s*\/\s*(\d{1,2})/);
+        if(slash)secRef=+slash[1];
+      }
+      if(!secRef){
+        var alone=norm.match(new RegExp('(?:^|\\s)'+READY_ORD_RE+'(?:\\s|$)'));
+        if(alone&&!/^\d+$/.test(alone[1]))secRef=READY_ORDINALS[alone[1]];
+      }
+      var subRef=readyRef(norm,'(?:الفقره|فقره|الفرع|فرع|النقطه|نقطه)');
+      var primary=null;
+      if(secRef){
+        for(var i=0;i<blocks.length;i++)
+          if(blocks[i].num===secRef){primary=blocks[i];break;}
+      }
+      if(!primary&&!secRef){
+        var stop={'اشرح':1,'شرح':1,'السوال':1,'سوال':1,'الجواب':1,
+          'اجابه':1,'الاجابه':1,'ليش':1,'لماذا':1,'هذا':1,'هذه':1,
+          'النشاط':1,'نشاط':1,'فقره':1,'الفقره':1,'رقم':1,'يعني':1,
+          'المطلوب':1,'ابي':1,'اريد':1,'ممكن':1,'عندي':1,'وش':1};
+        var words=norm.split(/[^؀-ۿA-Za-z0-9]+/).filter(function(w){
+          return w.length>2&&!stop[w];
+        });
+        var best=null,bestScore=0;
+        blocks.forEach(function(b){
+          var nb=normalizeAr(b.raw),score=0;
+          words.forEach(function(w){if(nb.indexOf(w)!==-1)score++;});
+          if(score>bestScore){bestScore=score;best=b;}
+        });
+        if(best&&bestScore>=2)primary=best;
+      }
+      var titleLine=(header.match(/النشاط: (.+)/)||[])[1]||('نشاط فصلي '+act);
+      var firstLine=primary
+        ?titleLine+' — السؤال '+arDigits(primary.num)+
+          (subRef?'، فقرة '+arDigits(subRef):'')
+        :titleLine;
+      var instruction='سياق مباشر من صفحة أحياء: الطالب الآن فاتح '+
+        titleLine+' وأمام صورته. ابدأ ردك بهذا السطر حرفياً قبل أي '+
+        'كلام آخر: «'+firstLine+'» ثم أجب مباشرة '+
+        (primary
+          ?'على هذا السؤال بعينه من النشاط'+
+           (subRef?'، وركز على الفقرة '+arDigits(subRef)+' منه':'')+
+           ': اذكر نص المطلوب باختصار ثم الإجابة كما في النشاط '+
+           'وشرحها ببساطة. '
+          :'من محتوى هذا النشاط المرفق كاملاً تحت. ')+
+        'ممنوع منعاً باتاً أن تطلب منه فتح صفحة الدرس أو النشاط أو '+
+        'أي صفحة أخرى، وممنوع تقول إنك لا ترى الصورة أو لا تعرف '+
+        'السؤال؛ نص السؤال وإجابته مرفقان كاملان تحت، فاعتمد '+
+        'عليهما وحدهما ولا تضف معلومة من خارج النشاط، ولا تذكر '+
+        'ملف TXT ولا هذا السياق.';
+      var excerpt=primary?primary.raw:
+        blocks.map(function(b){return b.raw;}).join('\n\n');
+      return instruction+'\n\n'+header+'\n\n'+excerpt.slice(0,7000);
+    });
+  }
+
+  function askAssistant(question,subject,lessonId,extraContext){
     var gen=generation;
     var MAX_ATTEMPTS=3;
     setBusy(true);
@@ -1423,7 +1682,7 @@
         if(busy)return;
         retry.remove();
         addMessage(question,'user');
-        askAssistant(question,subject,lessonId);
+        askAssistant(question,subject,lessonId,extraContext);
       });
       bubble.appendChild(retry);
       scrollToEnd();
@@ -1447,7 +1706,8 @@
         method:'POST',
         headers:{'Content-Type':'application/json'},
         body:JSON.stringify((function(){
-          var payload={question:question,subject:subject,context:STYLE_CONTEXT};
+          var payload={question:question,subject:subject,
+            context:STYLE_CONTEXT+(extraContext?'\n\n'+extraContext:'')};
           if(lessonId)payload.lesson_id=lessonId;
           return payload;
         })()),
@@ -1504,7 +1764,21 @@
       input.focus();
       return;
     }
-    askAssistant(question,currentSubject(),currentLessonId());
+    var subject=currentSubject(),lessonId=currentLessonId();
+    if(readyState()){
+      setBusy(true);
+      readyContext(question).then(function(ctx){
+        askAssistant(question,subject,'',ctx);
+      });
+    }else if(/^ahyaa-\d+$/.test(lessonId)){
+      setBusy(true);
+      bioContext(question,lessonId).then(function(ctx){
+        if(ctx)askAssistant(question,subject,'',ctx);
+        else askAssistant(question,subject,lessonId);
+      });
+    }else{
+      askAssistant(question,subject,lessonId);
+    }
   });
 
   syncLessonWithView();

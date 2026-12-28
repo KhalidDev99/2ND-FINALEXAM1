@@ -32,6 +32,11 @@
 // و«جميع أنواع الأسئلة» معاً بصيغها الأصلية دون تحويل، ودون «جميع
 // الأسئلة حتى المتشابهة» لأن لا متشابه فيه، وخياراته
 // وترتيب أسئلته كما هي دون خلط، ونطاقه شامل أو صفحة أو أكثر أو سؤال بعينه.
+// بنك أسئلة الكيمياء: ٢٤ موضوعاً في ست وحدات (الخامسة غير موجودة في
+// التحديد)، ١٩٩ سؤالاً (٦٦ صح وخطأ و٦٨ اختيارات و٦٥ كتابة) على ١٦٩
+// معلومة بنفس صيغة بنك الكفايات والأحياء، كلها من ملخص الكيمياء
+// بالتحديد فقط وكل معلومة فيه لها سؤالها برقمها وحده دون استثناء،
+// ونطاقها شامل أو وحدة أو موضوع.
 // «اختبار نسخ لصق» في الفيزياء والكفايات اللغوية فقط، لا في الأحياء:
 // صيغة الورقة الأصلية لكل معلومة دون تحويل، وفي الكفايات الأصلية صح
 // وخطأ أو كتابة فقط (١١٠ أسئلة)، فلا اختيارات محوّلة فيها أبداً.
@@ -1452,7 +1457,7 @@
   });
 
   registerQuiz({
-    prefix:'bioQuiz',subjectName:'أحياء',bankKey:'ahyaa',bankSrc:'assets/banks/ahyaa.js',viewId:'view-test-biology',
+    prefix:'bioQuiz',subjectName:'أحياء',bankKey:'ahyaa',bankSrc:'assets/banks/ahyaa.js?v=20261228-ahyaa1',viewId:'view-test-biology',
     extraLastLabel:'سؤال صورة تركيب الزهرة',
     extraLastDiagram:{
       group:'نشاط فصلي 20',picture:'تركيب الزهرة',
@@ -1542,6 +1547,31 @@
       return pictureInfoFrom('.lesson-image[data-lesson-id^="math-solved-"]',function(fig){
         var title=fig.getAttribute('data-lesson-title'); // «صفحة 1»
         return title+'|'+title;
+      });
+    }
+  });
+
+  registerQuiz({
+    prefix:'chemQuiz',subjectName:'كيمياء',bankKey:'chemistry',bankSrc:'assets/banks/chemistry.js?v=20261227-chem-all-light',viewId:'view-test-chemistry',
+    classify:function(item){return{point:item.picture,sub:''};},
+    sourceText:function(item){return item.group+' · '+item.picture;},
+    reviewSource:function(item,info){
+      return item.group+(info&&info.num?' · '+info.num:'')+' · '+item.picture;
+    },
+    weakIntro:'رتّبتها لك من الأكثر أخطاء، وكل موضوع غلطت فيه مكتوبة وحدته ومكانه عشان تراجعه من صورته قبل الاختبار الجاي.',
+    perfectHtml:'<b>ما شاء الله، ما عندك ولا خطأ في هذا الاختبار ✓</b>'+
+      '<br>كمّل بنفس المستوى، وجرّب اختباراً شاملاً على كل الوحدات عشان تثبّت المعلومة.',
+    weakHead:function(g,esc){return 'أخطأت في <b>'+esc(g.point)+'</b>';},
+    weakPlace:function(g,info,esc){
+      return 'موجودة في <b>'+esc(g.group)+'</b>'+
+        (info&&info.num?' · <b>'+esc(info.num)+'</b>':'')+': '+esc(g.picture);
+    },
+    openLabel:function(g){return 'افتح صورة '+g.picture+' من '+g.group+' للمراجعة';},
+    buildPictureInfo:function(){
+      return pictureInfoFrom('.lesson-image[data-lesson-id^="chemistry-"]',function(fig){
+        var subject=fig.getAttribute('data-lesson-subject')
+          .replace('كيمياء · ','');
+        return subject+'|'+fig.getAttribute('data-lesson-title');
       });
     }
   });

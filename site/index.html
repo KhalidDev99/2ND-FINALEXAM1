@@ -21,8 +21,9 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
 <title>الاختبار النهائي · ثاني ثانوي</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
-<link rel="stylesheet" href="assets/css/site.css?v=20261226-flower1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"></noscript>
+<link rel="stylesheet" href="assets/css/site.css?v=20261228-english1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M6 10l6 6 6-6"/><path d="M4 21h16"/></symbol><symbol id="i-go" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol></svg>
@@ -124,7 +125,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <button class="nav-card" type="button" data-go="subject-chemistry" style="--c:#4cc38a">
         <span class="card-text">
           <strong>كيمياء</strong>
-          <small>الكتاب كاملاً · اضغط للفتح</small>
+          <small>ملخص التحديد · الوحدات ١–٧ · اضغط للفتح</small>
         </span>
         <span class="card-side">
           <span class="symbol small" dir="ltr" aria-hidden="true">H₂O</span>
@@ -146,7 +147,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <button class="nav-card" type="button" data-go="subject-english" style="--c:#5aa9e6">
         <span class="card-text">
           <strong>إنجليزي</strong>
-          <small><span dir="ltr" lang="en">Grammar</span> و <span dir="ltr" lang="en">Real Talk</span> و <span dir="ltr" lang="en">Quick Check</span> · اضغط للفتح</small>
+          <small><span dir="ltr" lang="en">Grammar</span> و <span dir="ltr" lang="en">Real Talk</span> والتعبير (<span dir="ltr" lang="en">Writing</span>) · اضغط للفتح</small>
         </span>
         <span class="card-side">
           <span class="symbol small" dir="ltr" aria-hidden="true">Aa</span>
@@ -255,7 +256,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
     </div>
   </div>
 
-  <div class="view" id="view-subject-chemistry" data-title="الكتاب كاملاً · كيمياء · الاختبار النهائي">
+  <div class="view" id="view-subject-chemistry" data-title="كيمياء · الاختبار النهائي">
     <div class="topbar">
       <button class="back-btn" type="button" data-go="home"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للرئيسية</button>
       <nav class="crumbs" aria-label="مسار التنقل">
@@ -267,21 +268,756 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
     <div class="view-head" style="--c:#4cc38a">
       <span class="symbol small" dir="ltr" aria-hidden="true">H₂O</span>
       <div>
-        <h1 tabindex="-1">الكتاب كاملاً</h1>
-        <p>ولا شيء في هذي الصفحة يغني عن الكتاب.</p>
+        <h1 tabindex="-1">كيمياء</h1>
+        <p>ملخص الكيمياء — التحديد كامل، المخطط والمذكور فقط · الوحدات الأولى إلى السابعة، والخامسة غير موجودة في التحديد · رقم الصفحة المكتوب عند كل معلومة هو رقم صفحة الكتاب · ولا شيء في هذي الصفحة يغني عن الكتاب</p>
       </div>
     </div>
-    <div class="sections">
-      <button class="nav-card chem-entry" type="button" data-go="test-chemistry" style="--c:#4cc38a">
+    <div class="sections" style="margin-bottom:14px">
+      <button class="nav-card quiz-launch" type="button" data-go="test-chemistry" data-quiz-for="chemQuiz" data-quiz-origin="subject-chemistry" data-quiz-origin-label="كيمياء" data-quiz-back-label="رجوع للكيمياء" style="--c:#4cc38a">
         <span class="card-text">
-          <strong>اختبار من موقع تحضيري</strong>
-          <small>شامل أو الوحدات السبع · بصور وبدون صور · ٦ نماذج على الأقل لكل وحدة بكل قسم</small>
+          <strong>اختبار الكيمياء</strong>
+          <small><b>١٩٩ سؤالاً</b> من ملخص الكيمياء بالتحديد، كل معلومة فيه لها سؤالها · شامل أو وحدة أو موضوع · صح وخطأ أو اختيارات أو كتابة / فراغات أو جميع أنواع الأسئلة أو جميع الأسئلة حتى المتشابهة · اضغط للفتح</small>
         </span>
         <span class="card-side">
-          <span class="symbol small" dir="ltr" aria-hidden="true">H₂O</span>
+          <span class="symbol" aria-hidden="true">✓</span>
           <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
         </span>
       </button>
+    </div>
+    <a class="download-all" href="assets/chemistry/chemistry-full.pdf" download="ملخص الكيمياء الكامل.pdf" style="--c:#4cc38a"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل PDF كامل</a>
+    <div class="activity-list">
+      <button class="activity-card" type="button" data-go="subject-chemistry-1" style="--c:#4cc38a">
+        <span class="activity-num" aria-hidden="true">١</span>
+        <span class="card-text">
+          <strong>الوحدة الأولى</strong>
+          <small>الذرة والطاقة والتوزيع الإلكتروني · ٥ صور</small>
+        </span>
+        <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
+      </button>
+      <button class="activity-card" type="button" data-go="subject-chemistry-2" style="--c:#4cc38a">
+        <span class="activity-num" aria-hidden="true">٢</span>
+        <span class="card-text">
+          <strong>الوحدة الثانية</strong>
+          <small>الجدول الدوري وتدرج الخواص · ٤ صور</small>
+        </span>
+        <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
+      </button>
+      <button class="activity-card" type="button" data-go="subject-chemistry-3" style="--c:#4cc38a">
+        <span class="activity-num" aria-hidden="true">٣</span>
+        <span class="card-text">
+          <strong>الوحدة الثالثة</strong>
+          <small>الروابط والمركبات الأيونية · ٤ صور</small>
+        </span>
+        <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
+      </button>
+      <button class="activity-card" type="button" data-go="subject-chemistry-4" style="--c:#4cc38a">
+        <span class="activity-num" aria-hidden="true">٤</span>
+        <span class="card-text">
+          <strong>الوحدة الرابعة</strong>
+          <small>الروابط التساهمية وأشكال الجزيئات · ٦ صور</small>
+        </span>
+        <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
+      </button>
+      <button class="activity-card" type="button" data-go="subject-chemistry-5" style="--c:#4cc38a">
+        <span class="activity-num" aria-hidden="true">٥</span>
+        <span class="card-text">
+          <strong>الوحدة الخامسة</strong>
+          <small>غير موجودة في التحديد</small>
+        </span>
+        <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
+      </button>
+      <button class="activity-card" type="button" data-go="subject-chemistry-6" style="--c:#4cc38a">
+        <span class="activity-num" aria-hidden="true">٦</span>
+        <span class="card-text">
+          <strong>الوحدة السادسة</strong>
+          <small>الغازات والمواد الصلبة · صورتان</small>
+        </span>
+        <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
+      </button>
+      <button class="activity-card" type="button" data-go="subject-chemistry-7" style="--c:#4cc38a">
+        <span class="activity-num" aria-hidden="true">٧</span>
+        <span class="card-text">
+          <strong>الوحدة السابعة</strong>
+          <small>قوانين الغازات · ٣ صور</small>
+        </span>
+        <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
+      </button>
+      <button class="activity-card" type="button" data-go="subject-chemistry-ready" style="--c:#4cc38a">
+        <span class="activity-num" aria-hidden="true">✓</span>
+        <span class="card-text">
+          <strong>اختبار جاهز</strong>
+          <small>٦ نماذج شاملة · حلّ داخل الموقع بالقلم ثم قارن بالإجابات · اضغط للفتح</small>
+        </span>
+        <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="view" id="view-subject-chemistry-1" data-title="الوحدة الأولى · كيمياء · الاختبار النهائي" style="--c:#4cc38a">
+    <div class="topbar">
+      <button class="back-btn" type="button" data-go="subject-chemistry"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للكيمياء</button>
+      <nav class="crumbs" aria-label="مسار التنقل">
+        <button class="crumb-btn" type="button" data-go="home">الرئيسية</button>
+        <span aria-hidden="true">/</span>
+        <button class="crumb-btn" type="button" data-go="subject-chemistry">كيمياء</button>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">الوحدة الأولى</span>
+      </nav>
+    </div>
+    <div class="view-head" style="--c:#4cc38a">
+      <span class="symbol" aria-hidden="true">١</span>
+      <div>
+        <h1 tabindex="-1">الوحدة الأولى</h1>
+        <p>الذرة والطاقة والتوزيع الإلكتروني · اضغط الصورة لتكبيرها</p>
+      </div>
+    </div>
+    <div class="lesson-gallery">
+      <figure class="lesson-image" data-lesson-id="chemistry-u1-1" data-lesson-subject="كيمياء · الوحدة الأولى" data-lesson-title="الطول الموجي والتردد">
+        <figcaption>
+          <span class="lesson-num">ص 13–14</span>
+          <strong>الطول الموجي والتردد</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة الطول الموجي والتردد">
+          <img data-src="assets/chemistry/display/chem-u1-1.webp" data-srcset="assets/chemistry/display/chem-u1-1-sm.webp 720w, assets/chemistry/display/chem-u1-1.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u1-1.png" alt="ملخص كيمياء الوحدة الأولى: الطول الموجي والتردد" width="1241" height="912" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u1-1.png" download="الطول الموجي والتردد.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u1-2" data-lesson-subject="كيمياء · الوحدة الأولى" data-lesson-title="الكم والفوتون وحالة الاستقرار والإثارة">
+        <figcaption>
+          <span class="lesson-num">ص 17–22</span>
+          <strong>الكم والفوتون وحالة الاستقرار والإثارة</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة الكم والفوتون وحالة الاستقرار والإثارة">
+          <img data-src="assets/chemistry/display/chem-u1-2.webp" data-srcset="assets/chemistry/display/chem-u1-2-sm.webp 720w, assets/chemistry/display/chem-u1-2.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u1-2.png" alt="ملخص كيمياء الوحدة الأولى: الكم والفوتون وحالة الاستقرار والإثارة" width="1241" height="620" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u1-2.png" download="الكم والفوتون وحالة الاستقرار والإثارة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u1-3" data-lesson-subject="كيمياء · الوحدة الأولى" data-lesson-title="مستويات الطاقة الثانوية والتوزيع الإلكتروني والليثيوم">
+        <figcaption>
+          <span class="lesson-num">ص 28–34</span>
+          <strong>مستويات الطاقة الثانوية والتوزيع الإلكتروني والليثيوم</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة مستويات الطاقة الثانوية والتوزيع الإلكتروني والليثيوم">
+          <img data-src="assets/chemistry/display/chem-u1-3.webp" data-srcset="assets/chemistry/display/chem-u1-3-sm.webp 720w, assets/chemistry/display/chem-u1-3.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u1-3.png" alt="ملخص كيمياء الوحدة الأولى: مستويات الطاقة الثانوية والتوزيع الإلكتروني والليثيوم" width="1241" height="677" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u1-3.png" download="مستويات الطاقة الثانوية والتوزيع الإلكتروني والليثيوم.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u1-4" data-lesson-subject="كيمياء · الوحدة الأولى" data-lesson-title="التوزيع الإلكتروني للعناصر 11–18 وإلكترونات التكافؤ">
+        <figcaption>
+          <span class="lesson-num">ص 35–37</span>
+          <strong>التوزيع الإلكتروني للعناصر 11–18 وإلكترونات التكافؤ</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة التوزيع الإلكتروني للعناصر 11–18 وإلكترونات التكافؤ">
+          <img data-src="assets/chemistry/display/chem-u1-4.webp" data-srcset="assets/chemistry/display/chem-u1-4-sm.webp 720w, assets/chemistry/display/chem-u1-4.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u1-4.png" alt="ملخص كيمياء الوحدة الأولى: التوزيع الإلكتروني للعناصر 11–18 وإلكترونات التكافؤ" width="1241" height="900" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u1-4.png" download="التوزيع الإلكتروني للعناصر 11–18 وإلكترونات التكافؤ.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u1-5" data-lesson-subject="كيمياء · الوحدة الأولى" data-lesson-title="المسألة 8: المجموعة والدورة والفئة">
+        <figcaption>
+          <span class="lesson-num">سؤال 8</span>
+          <strong>المسألة 8: المجموعة والدورة والفئة</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة المسألة 8: المجموعة والدورة والفئة">
+          <img data-src="assets/chemistry/display/chem-u1-5.webp" data-srcset="assets/chemistry/display/chem-u1-5-sm.webp 720w, assets/chemistry/display/chem-u1-5.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u1-5.png" alt="ملخص كيمياء الوحدة الأولى: المسألة 8: المجموعة والدورة والفئة" width="1241" height="469" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u1-5.png" download="المسألة 8: المجموعة والدورة والفئة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+    </div>
+  </div>
+
+  <div class="view" id="view-subject-chemistry-2" data-title="الوحدة الثانية · كيمياء · الاختبار النهائي" style="--c:#4cc38a">
+    <div class="topbar">
+      <button class="back-btn" type="button" data-go="subject-chemistry"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للكيمياء</button>
+      <nav class="crumbs" aria-label="مسار التنقل">
+        <button class="crumb-btn" type="button" data-go="home">الرئيسية</button>
+        <span aria-hidden="true">/</span>
+        <button class="crumb-btn" type="button" data-go="subject-chemistry">كيمياء</button>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">الوحدة الثانية</span>
+      </nav>
+    </div>
+    <div class="view-head" style="--c:#4cc38a">
+      <span class="symbol" aria-hidden="true">٢</span>
+      <div>
+        <h1 tabindex="-1">الوحدة الثانية</h1>
+        <p>الجدول الدوري وتدرج الخواص · اضغط الصورة لتكبيرها</p>
+      </div>
+    </div>
+    <div class="lesson-gallery">
+      <figure class="lesson-image" data-lesson-id="chemistry-u2-1" data-lesson-subject="كيمياء · الوحدة الثانية" data-lesson-title="المساهمات في تصنيف العناصر">
+        <figcaption>
+          <span class="lesson-num">ص 52</span>
+          <strong>المساهمات في تصنيف العناصر</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة المساهمات في تصنيف العناصر">
+          <img data-src="assets/chemistry/display/chem-u2-1.webp" data-srcset="assets/chemistry/display/chem-u2-1-sm.webp 720w, assets/chemistry/display/chem-u2-1.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u2-1.png" alt="ملخص كيمياء الوحدة الثانية: المساهمات في تصنيف العناصر" width="1241" height="973" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u2-1.png" download="المساهمات في تصنيف العناصر.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u2-2" data-lesson-subject="كيمياء · الوحدة الثانية" data-lesson-title="المجموعات والدورات والعناصر الممثلة وأعداد التأكسد">
+        <figcaption>
+          <span class="lesson-num">ص 52–55</span>
+          <strong>المجموعات والدورات والعناصر الممثلة وأعداد التأكسد</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة المجموعات والدورات والعناصر الممثلة وأعداد التأكسد">
+          <img data-src="assets/chemistry/display/chem-u2-2.webp" data-srcset="assets/chemistry/display/chem-u2-2-sm.webp 720w, assets/chemistry/display/chem-u2-2.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u2-2.png" alt="ملخص كيمياء الوحدة الثانية: المجموعات والدورات والعناصر الممثلة وأعداد التأكسد" width="1241" height="875" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u2-2.png" download="المجموعات والدورات والعناصر الممثلة وأعداد التأكسد.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u2-3" data-lesson-subject="كيمياء · الوحدة الثانية" data-lesson-title="الفلزات الانتقالية الداخلية وتدرج نصف القطر وسؤالا 16 و17">
+        <figcaption>
+          <span class="lesson-num">ص 56–65</span>
+          <strong>الفلزات الانتقالية الداخلية وتدرج نصف القطر وسؤالا 16 و17</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة الفلزات الانتقالية الداخلية وتدرج نصف القطر وسؤالا 16 و17">
+          <img data-src="assets/chemistry/display/chem-u2-3.webp" data-srcset="assets/chemistry/display/chem-u2-3-sm.webp 720w, assets/chemistry/display/chem-u2-3.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u2-3.png" alt="ملخص كيمياء الوحدة الثانية: الفلزات الانتقالية الداخلية وتدرج نصف القطر وسؤالا 16 و17" width="1241" height="725" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u2-3.png" download="الفلزات الانتقالية الداخلية وتدرج نصف القطر وسؤالا 16 و17.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u2-4" data-lesson-subject="كيمياء · الوحدة الثانية" data-lesson-title="الأيون وطاقة التأين والكهروسالبية والقاعدة الثمانية">
+        <figcaption>
+          <span class="lesson-num">ص 66–70</span>
+          <strong>الأيون وطاقة التأين والكهروسالبية والقاعدة الثمانية</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة الأيون وطاقة التأين والكهروسالبية والقاعدة الثمانية">
+          <img data-src="assets/chemistry/display/chem-u2-4.webp" data-srcset="assets/chemistry/display/chem-u2-4-sm.webp 720w, assets/chemistry/display/chem-u2-4.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u2-4.png" alt="ملخص كيمياء الوحدة الثانية: الأيون وطاقة التأين والكهروسالبية والقاعدة الثمانية" width="1241" height="781" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u2-4.png" download="الأيون وطاقة التأين والكهروسالبية والقاعدة الثمانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+    </div>
+  </div>
+
+  <div class="view" id="view-subject-chemistry-3" data-title="الوحدة الثالثة · كيمياء · الاختبار النهائي" style="--c:#4cc38a">
+    <div class="topbar">
+      <button class="back-btn" type="button" data-go="subject-chemistry"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للكيمياء</button>
+      <nav class="crumbs" aria-label="مسار التنقل">
+        <button class="crumb-btn" type="button" data-go="home">الرئيسية</button>
+        <span aria-hidden="true">/</span>
+        <button class="crumb-btn" type="button" data-go="subject-chemistry">كيمياء</button>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">الوحدة الثالثة</span>
+      </nav>
+    </div>
+    <div class="view-head" style="--c:#4cc38a">
+      <span class="symbol" aria-hidden="true">٣</span>
+      <div>
+        <h1 tabindex="-1">الوحدة الثالثة</h1>
+        <p>الروابط والمركبات الأيونية · اضغط الصورة لتكبيرها</p>
+      </div>
+    </div>
+    <div class="lesson-gallery">
+      <figure class="lesson-image" data-lesson-id="chemistry-u3-1" data-lesson-subject="كيمياء · الوحدة الثالثة" data-lesson-title="الرابطة الكيميائية والكاتيون والأنيون">
+        <figcaption>
+          <span class="lesson-num">ص 84–86</span>
+          <strong>الرابطة الكيميائية والكاتيون والأنيون</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة الرابطة الكيميائية والكاتيون والأنيون">
+          <img data-src="assets/chemistry/display/chem-u3-1.webp" data-srcset="assets/chemistry/display/chem-u3-1-sm.webp 720w, assets/chemistry/display/chem-u3-1.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u3-1.png" alt="ملخص كيمياء الوحدة الثالثة: الرابطة الكيميائية والكاتيون والأنيون" width="1241" height="660" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u3-1.png" download="الرابطة الكيميائية والكاتيون والأنيون.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u3-2" data-lesson-subject="كيمياء · الوحدة الثالثة" data-lesson-title="أيونات المجموعات 15 إلى 17 والمسألة 9 والإلكتروليت">
+        <figcaption>
+          <span class="lesson-num">ص 87–93</span>
+          <strong>أيونات المجموعات 15 إلى 17 والمسألة 9 والإلكتروليت</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة أيونات المجموعات 15 إلى 17 والمسألة 9 والإلكتروليت">
+          <img data-src="assets/chemistry/display/chem-u3-2.webp" data-srcset="assets/chemistry/display/chem-u3-2-sm.webp 720w, assets/chemistry/display/chem-u3-2.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u3-2.png" alt="ملخص كيمياء الوحدة الثالثة: أيونات المجموعات 15 إلى 17 والمسألة 9 والإلكتروليت" width="1241" height="781" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u3-2.png" download="أيونات المجموعات 15 إلى 17 والمسألة 9 والإلكتروليت.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u3-3" data-lesson-subject="كيمياء · الوحدة الثالثة" data-lesson-title="عدد التأكسد وتسمية المركبات">
+        <figcaption>
+          <span class="lesson-num">ص 97</span>
+          <strong>عدد التأكسد وتسمية المركبات</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة عدد التأكسد وتسمية المركبات">
+          <img data-src="assets/chemistry/display/chem-u3-3.webp" data-srcset="assets/chemistry/display/chem-u3-3-sm.webp 720w, assets/chemistry/display/chem-u3-3.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u3-3.png" alt="ملخص كيمياء الوحدة الثالثة: عدد التأكسد وتسمية المركبات" width="1241" height="604" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u3-3.png" download="عدد التأكسد وتسمية المركبات.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u3-4" data-lesson-subject="كيمياء · الوحدة الثالثة" data-lesson-title="سمِّ المركبات الآتية 28–32">
+        <figcaption>
+          <span class="lesson-num">ص 101</span>
+          <strong>سمِّ المركبات الآتية 28–32</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة سمِّ المركبات الآتية 28–32">
+          <img data-src="assets/chemistry/display/chem-u3-4.webp" data-srcset="assets/chemistry/display/chem-u3-4-sm.webp 720w, assets/chemistry/display/chem-u3-4.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u3-4.png" alt="ملخص كيمياء الوحدة الثالثة: سمِّ المركبات الآتية 28–32" width="1241" height="469" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u3-4.png" download="سمِّ المركبات الآتية 28–32.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+    </div>
+  </div>
+
+  <div class="view" id="view-subject-chemistry-4" data-title="الوحدة الرابعة · كيمياء · الاختبار النهائي" style="--c:#4cc38a">
+    <div class="topbar">
+      <button class="back-btn" type="button" data-go="subject-chemistry"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للكيمياء</button>
+      <nav class="crumbs" aria-label="مسار التنقل">
+        <button class="crumb-btn" type="button" data-go="home">الرئيسية</button>
+        <span aria-hidden="true">/</span>
+        <button class="crumb-btn" type="button" data-go="subject-chemistry">كيمياء</button>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">الوحدة الرابعة</span>
+      </nav>
+    </div>
+    <div class="view-head" style="--c:#4cc38a">
+      <span class="symbol" aria-hidden="true">٤</span>
+      <div>
+        <h1 tabindex="-1">الوحدة الرابعة</h1>
+        <p>الروابط التساهمية وأشكال الجزيئات · اضغط الصورة لتكبيرها</p>
+      </div>
+    </div>
+    <div class="lesson-gallery">
+      <figure class="lesson-image" data-lesson-id="chemistry-u4-1" data-lesson-subject="كيمياء · الوحدة الرابعة" data-lesson-title="الرابطة التساهمية ونوعها">
+        <figcaption>
+          <span class="lesson-num">ص 118–124</span>
+          <strong>الرابطة التساهمية ونوعها</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة الرابطة التساهمية ونوعها">
+          <img data-src="assets/chemistry/display/chem-u4-1.webp" data-srcset="assets/chemistry/display/chem-u4-1-sm.webp 720w, assets/chemistry/display/chem-u4-1.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u4-1.png" alt="ملخص كيمياء الوحدة الرابعة: الرابطة التساهمية ونوعها" width="1241" height="858" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u4-1.png" download="الرابطة التساهمية ونوعها.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u4-2" data-lesson-subject="كيمياء · الوحدة الرابعة" data-lesson-title="بادئات أسماء المركبات التساهمية">
+        <figcaption>
+          <span class="lesson-num">ص 126</span>
+          <strong>بادئات أسماء المركبات التساهمية</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة بادئات أسماء المركبات التساهمية">
+          <img data-src="assets/chemistry/display/chem-u4-2.webp" data-srcset="assets/chemistry/display/chem-u4-2-sm.webp 720w, assets/chemistry/display/chem-u4-2.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u4-2.png" alt="ملخص كيمياء الوحدة الرابعة: بادئات أسماء المركبات التساهمية" width="1241" height="458" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u4-2.png" download="بادئات أسماء المركبات التساهمية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u4-3" data-lesson-subject="كيمياء · الوحدة الرابعة" data-lesson-title="سمِّ المركبات الجزيئية 14–17">
+        <figcaption>
+          <span class="lesson-num">ص 127</span>
+          <strong>سمِّ المركبات الجزيئية 14–17</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة سمِّ المركبات الجزيئية 14–17">
+          <img data-src="assets/chemistry/display/chem-u4-3.webp" data-srcset="assets/chemistry/display/chem-u4-3-sm.webp 720w, assets/chemistry/display/chem-u4-3.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u4-3.png" alt="ملخص كيمياء الوحدة الرابعة: سمِّ المركبات الجزيئية 14–17" width="1241" height="407" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u4-3.png" download="سمِّ المركبات الجزيئية 14–17.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u4-4" data-lesson-subject="كيمياء · الوحدة الرابعة" data-lesson-title="تراكيب لويس: المسائل التدريبية كاملة">
+        <figcaption>
+          <span class="lesson-num">ص 133–135</span>
+          <strong>تراكيب لويس: المسائل التدريبية كاملة</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة تراكيب لويس: المسائل التدريبية كاملة">
+          <img data-src="assets/chemistry/display/chem-u4-4.webp" data-srcset="assets/chemistry/display/chem-u4-4-sm.webp 720w, assets/chemistry/display/chem-u4-4.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u4-4.png" alt="ملخص كيمياء الوحدة الرابعة: تراكيب لويس: المسائل التدريبية كاملة" width="1241" height="865" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u4-4.png" download="تراكيب لويس: المسائل التدريبية كاملة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u4-5" data-lesson-subject="كيمياء · الوحدة الرابعة" data-lesson-title="الأشكال الفراغية للجزيئات: أول 4 صفوف">
+        <figcaption>
+          <span class="lesson-num">ص 142</span>
+          <strong>الأشكال الفراغية للجزيئات: أول 4 صفوف</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة الأشكال الفراغية للجزيئات: أول 4 صفوف">
+          <img data-src="assets/chemistry/display/chem-u4-5.webp" data-srcset="assets/chemistry/display/chem-u4-5-sm.webp 720w, assets/chemistry/display/chem-u4-5.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u4-5.png" alt="ملخص كيمياء الوحدة الرابعة: الأشكال الفراغية للجزيئات: أول 4 صفوف" width="1241" height="562" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u4-5.png" download="الأشكال الفراغية للجزيئات: أول 4 صفوف.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u4-6" data-lesson-subject="كيمياء · الوحدة الرابعة" data-lesson-title="شكل الجزيء وزاوية الرابطة والعنصر الأكثر كهروسالبية">
+        <figcaption>
+          <span class="lesson-num">ص 143–144</span>
+          <strong>شكل الجزيء وزاوية الرابطة والعنصر الأكثر كهروسالبية</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة شكل الجزيء وزاوية الرابطة والعنصر الأكثر كهروسالبية">
+          <img data-src="assets/chemistry/display/chem-u4-6.webp" data-srcset="assets/chemistry/display/chem-u4-6-sm.webp 720w, assets/chemistry/display/chem-u4-6.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u4-6.png" alt="ملخص كيمياء الوحدة الرابعة: شكل الجزيء وزاوية الرابطة والعنصر الأكثر كهروسالبية" width="1241" height="588" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u4-6.png" download="شكل الجزيء وزاوية الرابطة والعنصر الأكثر كهروسالبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+    </div>
+  </div>
+
+  <div class="view" id="view-subject-chemistry-5" data-title="الوحدة الخامسة · كيمياء · الاختبار النهائي" style="--c:#4cc38a">
+    <div class="topbar">
+      <button class="back-btn" type="button" data-go="subject-chemistry"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للكيمياء</button>
+      <nav class="crumbs" aria-label="مسار التنقل">
+        <button class="crumb-btn" type="button" data-go="home">الرئيسية</button>
+        <span aria-hidden="true">/</span>
+        <button class="crumb-btn" type="button" data-go="subject-chemistry">كيمياء</button>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">الوحدة الخامسة</span>
+      </nav>
+    </div>
+    <div class="view-head" style="--c:#4cc38a">
+      <span class="symbol" aria-hidden="true">٥</span>
+      <div>
+        <h1 tabindex="-1">الوحدة الخامسة</h1>
+        <p>غير موجودة في التحديد</p>
+      </div>
+    </div>
+    <div class="ready">
+      <h2>الوحدة الخامسة غير موجودة في التحديد</h2>
+      <p>ما فيها شيء من التحديد، فما لها ملخص هنا.</p>
+    </div>
+  </div>
+
+  <div class="view" id="view-subject-chemistry-6" data-title="الوحدة السادسة · كيمياء · الاختبار النهائي" style="--c:#4cc38a">
+    <div class="topbar">
+      <button class="back-btn" type="button" data-go="subject-chemistry"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للكيمياء</button>
+      <nav class="crumbs" aria-label="مسار التنقل">
+        <button class="crumb-btn" type="button" data-go="home">الرئيسية</button>
+        <span aria-hidden="true">/</span>
+        <button class="crumb-btn" type="button" data-go="subject-chemistry">كيمياء</button>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">الوحدة السادسة</span>
+      </nav>
+    </div>
+    <div class="view-head" style="--c:#4cc38a">
+      <span class="symbol" aria-hidden="true">٦</span>
+      <div>
+        <h1 tabindex="-1">الوحدة السادسة</h1>
+        <p>الغازات والمواد الصلبة · اضغط الصورة لتكبيرها</p>
+      </div>
+    </div>
+    <div class="lesson-gallery">
+      <figure class="lesson-image" data-lesson-id="chemistry-u6-1" data-lesson-subject="كيمياء · الوحدة السادسة" data-lesson-title="الانتشار وقانون جراهام">
+        <figcaption>
+          <span class="lesson-num">ص 220</span>
+          <strong>الانتشار وقانون جراهام</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة الانتشار وقانون جراهام">
+          <img data-src="assets/chemistry/display/chem-u6-1.webp" data-srcset="assets/chemistry/display/chem-u6-1-sm.webp 720w, assets/chemistry/display/chem-u6-1.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u6-1.png" alt="ملخص كيمياء الوحدة السادسة: الانتشار وقانون جراهام" width="1241" height="573" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u6-1.png" download="الانتشار وقانون جراهام.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u6-2" data-lesson-subject="كيمياء · الوحدة السادسة" data-lesson-title="البارومتر والمانومتر وقانون دالتون ووحدة البناء ومعلومات مهمة">
+        <figcaption>
+          <span class="lesson-num">ص 223–239</span>
+          <strong>البارومتر والمانومتر وقانون دالتون ووحدة البناء ومعلومات مهمة</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة البارومتر والمانومتر وقانون دالتون ووحدة البناء ومعلومات مهمة">
+          <img data-src="assets/chemistry/display/chem-u6-2.webp" data-srcset="assets/chemistry/display/chem-u6-2-sm.webp 720w, assets/chemistry/display/chem-u6-2.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u6-2.png" alt="ملخص كيمياء الوحدة السادسة: البارومتر والمانومتر وقانون دالتون ووحدة البناء ومعلومات مهمة" width="1241" height="1088" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u6-2.png" download="البارومتر والمانومتر وقانون دالتون ووحدة البناء ومعلومات مهمة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+    </div>
+  </div>
+
+  <div class="view" id="view-subject-chemistry-7" data-title="الوحدة السابعة · كيمياء · الاختبار النهائي" style="--c:#4cc38a">
+    <div class="topbar">
+      <button class="back-btn" type="button" data-go="subject-chemistry"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للكيمياء</button>
+      <nav class="crumbs" aria-label="مسار التنقل">
+        <button class="crumb-btn" type="button" data-go="home">الرئيسية</button>
+        <span aria-hidden="true">/</span>
+        <button class="crumb-btn" type="button" data-go="subject-chemistry">كيمياء</button>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">الوحدة السابعة</span>
+      </nav>
+    </div>
+    <div class="view-head" style="--c:#4cc38a">
+      <span class="symbol" aria-hidden="true">٧</span>
+      <div>
+        <h1 tabindex="-1">الوحدة السابعة</h1>
+        <p>قوانين الغازات · اضغط الصورة لتكبيرها</p>
+      </div>
+    </div>
+    <div class="lesson-gallery">
+      <figure class="lesson-image" data-lesson-id="chemistry-u7-1" data-lesson-subject="كيمياء · الوحدة السابعة" data-lesson-title="قانون بويل">
+        <figcaption>
+          <span class="lesson-num">ص 262–263</span>
+          <strong>قانون بويل</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة قانون بويل">
+          <img data-src="assets/chemistry/display/chem-u7-1.webp" data-srcset="assets/chemistry/display/chem-u7-1-sm.webp 720w, assets/chemistry/display/chem-u7-1.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u7-1.png" alt="ملخص كيمياء الوحدة السابعة: قانون بويل" width="1241" height="475" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u7-1.png" download="قانون بويل.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u7-2" data-lesson-subject="كيمياء · الوحدة السابعة" data-lesson-title="الصفر المطلق وقانون شارل">
+        <figcaption>
+          <span class="lesson-num">ص 265–266</span>
+          <strong>الصفر المطلق وقانون شارل</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة الصفر المطلق وقانون شارل">
+          <img data-src="assets/chemistry/display/chem-u7-2.webp" data-srcset="assets/chemistry/display/chem-u7-2-sm.webp 720w, assets/chemistry/display/chem-u7-2.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u7-2.png" alt="ملخص كيمياء الوحدة السابعة: الصفر المطلق وقانون شارل" width="1241" height="483" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u7-2.png" download="الصفر المطلق وقانون شارل.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="chemistry-u7-3" data-lesson-subject="كيمياء · الوحدة السابعة" data-lesson-title="قانون جاي لوساك والقانون العام للغازات">
+        <figcaption>
+          <span class="lesson-num">ص 268–270</span>
+          <strong>قانون جاي لوساك والقانون العام للغازات</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة قانون جاي لوساك والقانون العام للغازات">
+          <img data-src="assets/chemistry/display/chem-u7-3.webp" data-srcset="assets/chemistry/display/chem-u7-3-sm.webp 720w, assets/chemistry/display/chem-u7-3.webp 1000w" sizes="(max-width:700px) 240px,880px" data-full="assets/chemistry/chem-u7-3.png" alt="ملخص كيمياء الوحدة السابعة: قانون جاي لوساك والقانون العام للغازات" width="1241" height="663" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/chemistry/chem-u7-3.png" download="قانون جاي لوساك والقانون العام للغازات.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+    </div>
+  </div>
+
+  <div class="view" id="view-subject-chemistry-ready" data-title="اختبار جاهز · كيمياء · الاختبار النهائي" style="--c:#4cc38a">
+    <div class="topbar">
+      <button class="back-btn" type="button" data-go="subject-chemistry"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للكيمياء</button>
+      <nav class="crumbs" aria-label="مسار التنقل">
+        <button class="crumb-btn" type="button" data-go="home">الرئيسية</button>
+        <span aria-hidden="true">/</span>
+        <button class="crumb-btn" type="button" data-go="subject-chemistry">كيمياء</button>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">اختبار جاهز</span>
+      </nav>
+    </div>
+    <div class="view-head" style="--c:#4cc38a">
+      <span class="symbol" aria-hidden="true">✓</span>
+      <div>
+        <h1 tabindex="-1">اختبار جاهز</h1>
+        <p>اختر النموذج وابدأ الحل داخل الموقع بالقلم، والإجابات ما تظهر إلا إذا ضغطت «إظهار الإجابات» بعد ما تخلّص، ثم قارن حلّك بها</p>
+      </div>
+    </div>
+    <p class="ready-rights">جميع الحقوق محفوظة ل<a href="https://tahdiri.com/" target="_blank" rel="noopener noreferrer">تحضيري</a></p>
+    <div class="ready-list">
+      <button class="ready-card ready-model" type="button" data-ready-model="1" data-ready-name="النموذج الأول" data-ready-q="4" data-ready-a="5" aria-label="ابدأ حل النموذج الأول">
+        <span class="activity-num" aria-hidden="true">١</span>
+        <span class="card-text">
+          <strong>النموذج الأول</strong>
+          <small>٤ صفحات أسئلة · اضغط وابدأ الحل بالقلم</small>
+        </span>
+        <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
+      </button>
+      <button class="ready-card ready-model" type="button" data-ready-model="2" data-ready-name="النموذج الثاني" data-ready-q="6" data-ready-a="8" aria-label="ابدأ حل النموذج الثاني">
+        <span class="activity-num" aria-hidden="true">٢</span>
+        <span class="card-text">
+          <strong>النموذج الثاني</strong>
+          <small>٦ صفحات أسئلة · اضغط وابدأ الحل بالقلم</small>
+        </span>
+        <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
+      </button>
+      <button class="ready-card ready-model" type="button" data-ready-model="3" data-ready-name="النموذج الثالث" data-ready-q="6" data-ready-a="7" aria-label="ابدأ حل النموذج الثالث">
+        <span class="activity-num" aria-hidden="true">٣</span>
+        <span class="card-text">
+          <strong>النموذج الثالث</strong>
+          <small>٦ صفحات أسئلة · اضغط وابدأ الحل بالقلم</small>
+        </span>
+        <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
+      </button>
+      <button class="ready-card ready-model" type="button" data-ready-model="4" data-ready-name="النموذج الرابع" data-ready-q="6" data-ready-a="6" aria-label="ابدأ حل النموذج الرابع">
+        <span class="activity-num" aria-hidden="true">٤</span>
+        <span class="card-text">
+          <strong>النموذج الرابع</strong>
+          <small>٦ صفحات أسئلة · اضغط وابدأ الحل بالقلم</small>
+        </span>
+        <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
+      </button>
+      <button class="ready-card ready-model" type="button" data-ready-model="5" data-ready-name="النموذج الخامس" data-ready-q="4" data-ready-a="5" aria-label="ابدأ حل النموذج الخامس">
+        <span class="activity-num" aria-hidden="true">٥</span>
+        <span class="card-text">
+          <strong>النموذج الخامس</strong>
+          <small>٤ صفحات أسئلة · اضغط وابدأ الحل بالقلم</small>
+        </span>
+        <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
+      </button>
+      <button class="ready-card ready-model" type="button" data-ready-model="6" data-ready-name="النموذج السادس" data-ready-q="1" data-ready-a="2" aria-label="ابدأ حل النموذج السادس">
+        <span class="activity-num" aria-hidden="true">٦</span>
+        <span class="card-text">
+          <strong>النموذج السادس</strong>
+          <small>صفحة أسئلة واحدة · اضغط وابدأ الحل بالقلم</small>
+        </span>
+        <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
+      </button>
+    </div>
+  </div>
+
+  <div class="view" id="view-subject-chemistry-ready-solve" data-title="حل اختبار جاهز · كيمياء · الاختبار النهائي" style="--c:#4cc38a">
+    <div class="topbar">
+      <button class="back-btn" type="button" data-go="subject-chemistry-ready"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للنماذج</button>
+      <nav class="crumbs" aria-label="مسار التنقل">
+        <button class="crumb-btn" type="button" data-go="home">الرئيسية</button>
+        <span aria-hidden="true">/</span>
+        <button class="crumb-btn" type="button" data-go="subject-chemistry">كيمياء</button>
+        <span aria-hidden="true">/</span>
+        <button class="crumb-btn" type="button" data-go="subject-chemistry-ready">اختبار جاهز</button>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page" id="readyCrumbModel">النموذج الأول</span>
+      </nav>
+    </div>
+    <div class="view-head ready-solve-head" style="--c:#4cc38a">
+      <span class="symbol" aria-hidden="true">✎</span>
+      <div>
+        <h1 tabindex="-1" id="readySolveTitle">النموذج الأول</h1>
+        <p>صفحات الأسئلة مربوطة ببعضها: مرّر لتحت وتكمل الصفحة اللي بعدها. كبّر وصغّر بإصبعين مباشرة على الصفحة، وحلّ بالقلم. الإجابات مخفية حتى تضغط «إظهار الإجابات».</p>
+      </div>
+    </div>
+    <p class="ready-rights">جميع الحقوق محفوظة ل<a href="https://tahdiri.com/" target="_blank" rel="noopener noreferrer">تحضيري</a></p>
+
+    <div class="ready-toolbar" aria-label="أدوات الحل">
+      <div class="ready-tool-group" role="group" aria-label="أداة الحل">
+        <button class="ready-tool is-active" type="button" data-ready-tool="pen" aria-pressed="true">✎ قلم</button>
+        <button class="ready-tool" type="button" data-ready-tool="eraser" aria-pressed="false">⌫ ممحاة</button>
+        <button class="ready-tool" type="button" data-ready-tool="hand" aria-pressed="false">⇕ تمرير</button>
+      </div>
+      <div class="ready-tool-group ready-colors" role="group" aria-label="لون القلم">
+        <button class="ready-color is-active" type="button" data-ready-color="#1d4ed8" style="--pen:#1d4ed8" aria-label="قلم أزرق" aria-pressed="true"></button>
+        <button class="ready-color" type="button" data-ready-color="#dc2626" style="--pen:#dc2626" aria-label="قلم أحمر" aria-pressed="false"></button>
+        <button class="ready-color" type="button" data-ready-color="#111827" style="--pen:#111827" aria-label="قلم أسود" aria-pressed="false"></button>
+      </div>
+      <div class="ready-tool-group">
+        <button class="ready-tool" type="button" id="readyUndo" disabled>تراجع</button>
+        <button class="ready-tool" type="button" id="readyClear" disabled>مسح الصفحة</button>
+      </div>
+      <button class="ready-tool ready-ask" type="button" id="readyAskAi">اسأل المساعد عن هذا النموذج</button>
+      <button class="ready-show-answers" type="button" id="readyToggleAnswers" aria-expanded="false" aria-controls="readyAnswersPane">إظهار الإجابات</button>
+    </div>
+    <p class="ready-hint" id="readyHint">القلم مفعّل: اكتب وعلّم على الأسئلة، وبإصبعين كبّر وصغّر وحرّك الصفحة مباشرة دون ما تبدّل الأداة. الصفحات متصلة: مرّر بأداة «تمرير» أو بعجلة الفأرة وتكمل اللي بعدها.</p>
+
+    <div class="ready-split" id="readySplit">
+      <section class="ready-pane" aria-label="الأسئلة وحلّك">
+        <div class="ready-pane-head">
+          <strong>الأسئلة وحلّك</strong>
+          <div class="ready-pane-controls">
+            <span id="readyQPage" aria-live="polite">صفحة ١ من ٤ · مرّر للتي بعدها</span>
+            <span class="ready-zoom-controls">
+              <button type="button" data-ready-zoom="q:-1" aria-label="تصغير صفحات الأسئلة">−</button>
+              <span id="readyQZoom">١٠٠٪</span>
+              <button type="button" data-ready-zoom="q:1" aria-label="تكبير صفحات الأسئلة">+</button>
+            </span>
+          </div>
+        </div>
+        <div class="ready-viewport" id="readyQViewport" dir="ltr" aria-label="صفحات الأسئلة متصلة، كبّر بإصبعين">
+          <div class="ready-stack" id="readyQStack"></div>
+        </div>
+        <p class="ready-status" id="readyQStatus" aria-live="polite"></p>
+      </section>
+
+      <section class="ready-pane ready-answers-pane" id="readyAnswersPane" aria-label="الإجابات للمقارنة" hidden>
+        <div class="ready-pane-head">
+          <strong>الإجابات للمقارنة</strong>
+          <div class="ready-pane-controls">
+            <span id="readyAPage" aria-live="polite">صفحة ١ من ٥ · مرّر للتي بعدها</span>
+            <span class="ready-zoom-controls">
+              <button type="button" data-ready-zoom="a:-1" aria-label="تصغير صفحات الإجابات">−</button>
+              <span id="readyAZoom">١٠٠٪</span>
+              <button type="button" data-ready-zoom="a:1" aria-label="تكبير صفحات الإجابات">+</button>
+            </span>
+          </div>
+        </div>
+        <div class="ready-viewport" id="readyAViewport" dir="ltr" aria-label="صفحات الإجابات متصلة، كبّر بإصبعين">
+          <div class="ready-stack" id="readyAStack"></div>
+        </div>
+        <p class="ready-status" id="readyAStatus" aria-live="polite"></p>
+      </section>
     </div>
   </div>
 
@@ -1231,14 +1967,14 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <span class="symbol small" dir="ltr" aria-hidden="true">Aa</span>
       <div>
         <h1 tabindex="-1">إنجليزي</h1>
-        <p>اختر القسم: <span dir="ltr" lang="en">Grammar</span> أو <span dir="ltr" lang="en">Real Talk</span> أو <span dir="ltr" lang="en">Quick Check</span></p>
+        <p>اختر القسم: <span dir="ltr" lang="en">Grammar</span> أو <span dir="ltr" lang="en">Real Talk</span> أو التعبير (<span dir="ltr" lang="en">Writing</span>)</p>
       </div>
     </div>
     <div class="sections">
       <button class="nav-card" type="button" data-go="subject-english-grammar" style="--c:#5aa9e6">
         <span class="card-text">
           <strong><span dir="ltr" lang="en">Grammar</span></strong>
-          <small>قسم <span dir="ltr" lang="en">Grammar</span> لمادة الإنجليزي · اضغط للفتح</small>
+          <small>كل الـ <span dir="ltr" lang="en">Grammar</span> وتحته أسئلته · اضغط للفتح</small>
         </span>
         <span class="card-side">
           <span class="symbol" dir="ltr" aria-hidden="true">G</span>
@@ -1249,7 +1985,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <button class="nav-card" type="button" data-go="subject-english-real-talk" style="--c:#5aa9e6">
         <span class="card-text">
           <strong><span dir="ltr" lang="en">Real Talk</span></strong>
-          <small>قسم <span dir="ltr" lang="en">Real Talk</span> لمادة الإنجليزي · اضغط للفتح</small>
+          <small>محادثات <span dir="ltr" lang="en">Real Talk</span> توصيل عمود أ بعمود ب · اضغط للفتح</small>
         </span>
         <span class="card-side">
           <span class="symbol" aria-hidden="true">❝</span>
@@ -1257,13 +1993,13 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
         </span>
       </button>
 
-      <button class="nav-card" type="button" data-go="subject-english-quick-check" style="--c:#5aa9e6">
+      <button class="nav-card" type="button" data-go="subject-english-writing" style="--c:#5aa9e6">
         <span class="card-text">
-          <strong><span dir="ltr" lang="en">Quick Check</span></strong>
-          <small>قسم <span dir="ltr" lang="en">Quick Check</span> لمادة الإنجليزي · اضغط للفتح</small>
+          <strong>التعبير (<span dir="ltr" lang="en">Writing</span>)</strong>
+          <small>تعبير نموذجي عن <span dir="ltr" lang="en">My City</span> واختباره · اضغط للفتح</small>
         </span>
         <span class="card-side">
-          <span class="symbol" aria-hidden="true">✓</span>
+          <span class="symbol" aria-hidden="true">✎</span>
           <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
         </span>
       </button>
@@ -1951,13 +2687,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <span class="symbol" dir="ltr" aria-hidden="true">G</span>
       <div>
         <h1 tabindex="-1"><span dir="ltr" lang="en">Grammar</span></h1>
-        <p>قسم من مادة الإنجليزي · ثاني ثانوي</p>
+        <p>كل القواعد وتحتها أسئلتها · ثاني ثانوي</p>
       </div>
     </div>
-    <div class="ready">
-      <h2>مساحة <span dir="ltr" lang="en">Grammar</span> جاهزة</h2>
-      <p>سيُضاف محتوى <span dir="ltr" lang="en">Grammar</span> هنا لاحقاً.</p>
-    </div>
+    <p class="eng-hint">كل قواعد المنهج مرتبة بالوحدات، وكل قاعدة تحتها أسئلتها مباشرة: اختر الإجابة ويظهر لك الصح والتعليل فوراً.</p>
+    <div id="engGrammar"><p class="eng-hint">جارٍ تحميل الـ <span dir="ltr" lang="en">Grammar</span>…</p></div>
   </div>
 
   <div class="view" id="view-subject-english-real-talk" data-title="Real Talk · إنجليزي · الاختبار النهائي">
@@ -1978,13 +2712,10 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
         <p>قسم من مادة الإنجليزي · ثاني ثانوي</p>
       </div>
     </div>
-    <div class="ready">
-      <h2>مساحة <span dir="ltr" lang="en">Real Talk</span> جاهزة</h2>
-      <p>سيُضاف محتوى <span dir="ltr" lang="en">Real Talk</span> هنا لاحقاً.</p>
-    </div>
+    <div id="engRealTalk"><p class="eng-hint">جارٍ تحميل <span dir="ltr" lang="en">Real Talk</span>…</p></div>
   </div>
 
-  <div class="view" id="view-subject-english-quick-check" data-title="Quick Check · إنجليزي · الاختبار النهائي">
+  <div class="view" id="view-subject-english-writing" data-title="التعبير (Writing) · إنجليزي · الاختبار النهائي">
     <div class="topbar">
       <button class="back-btn" type="button" data-go="subject-english"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للإنجليزي</button>
       <nav class="crumbs" aria-label="مسار التنقل">
@@ -1992,20 +2723,24 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
         <span aria-hidden="true">/</span>
         <button class="crumb-btn" type="button" data-go="subject-english">إنجليزي</button>
         <span aria-hidden="true">/</span>
-        <span aria-current="page"><span dir="ltr" lang="en">Quick Check</span></span>
+        <span aria-current="page">التعبير (<span dir="ltr" lang="en">Writing</span>)</span>
       </nav>
     </div>
     <div class="view-head" style="--c:#5aa9e6">
-      <span class="symbol" aria-hidden="true">✓</span>
+      <span class="symbol" aria-hidden="true">✎</span>
       <div>
-        <h1 tabindex="-1"><span dir="ltr" lang="en">Quick Check</span></h1>
-        <p>قسم من مادة الإنجليزي · ثاني ثانوي</p>
+        <h1 tabindex="-1">التعبير (<span dir="ltr" lang="en">Writing</span>)</h1>
+        <p>تعبير نموذجي عن مدينتي · ثاني ثانوي</p>
       </div>
     </div>
-    <div class="ready">
-      <h2>مساحة <span dir="ltr" lang="en">Quick Check</span> جاهزة</h2>
-      <p>سيُضاف محتوى <span dir="ltr" lang="en">Quick Check</span> هنا لاحقاً.</p>
-    </div>
+    <p class="eng-model-note">هذا تعبير نموذجي للي بيحفظ: احفظه كما هو، واكتب اسمك بالإنجليزي مكان <b>[اسمك]</b> بعد <span dir="ltr" lang="en">I am</span>، وباقي التعبير كله عن <span dir="ltr" lang="en">My City</span>.</p>
+    <article class="eng-essay">
+      <h3 dir="ltr" lang="en">My City</h3>
+      <p dir="ltr" lang="en">I am [اسمك]. I live in a beautiful city, and I love it very much. My city is big and modern, but it is also quiet and clean. It is bigger and more modern than before. There are many wide streets, tall buildings, and green parks where families can relax and children can play.</p>
+      <p dir="ltr" lang="en">In my city, there are good schools, hospitals, and shopping centers, so people can find everything they need. A new library was built last year, and many students visit it every day. The people in my city are kind and friendly, and they always help each other. I have lived here since I was a child, and I have many happy memories in every place.</p>
+      <p dir="ltr" lang="en">In my free time, I enjoy walking in the parks and reading books in the library. I am proud of my city, and I hope it will become even more beautiful in the future.</p>
+    </article>
+    <div id="engWritingTest"><p class="eng-hint">جارٍ تحميل اختبار التعبير…</p></div>
   </div>
 
   <div class="view" id="view-subject-math-solved" data-title="محلول · رياضيات · الاختبار النهائي" style="--c:#f0a04b">
@@ -3300,10 +4035,10 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
         </span>
       </button>
 
-      <button class="nav-card" type="button" data-go="test-chemistry" style="--c:#4cc38a">
+      <button class="nav-card" type="button" data-go="test-chemistry" data-quiz-for="chemQuiz" data-quiz-origin="tests" data-quiz-origin-label="اختبارات" data-quiz-back-label="رجوع للاختبارات" style="--c:#4cc38a">
         <span class="card-text">
           <strong>اختبار كيمياء</strong>
-          <small>شامل أو الوحدات السبع · بصور وبدون صور · ٦ نماذج على الأقل لكل وحدة بكل قسم · اضغط للفتح</small>
+          <small>١٩٩ سؤالاً · شامل أو وحدة أو موضوع · اضغط للفتح</small>
         </span>
         <span class="card-side">
           <span class="symbol small" dir="ltr" aria-hidden="true">H₂O</span>
@@ -3325,7 +4060,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <button class="nav-card" type="button" data-go="test-english" style="--c:#5aa9e6">
         <span class="card-text">
           <strong>اختبار إنجليزي</strong>
-          <small>صفحة اختبار مادة الإنجليزي · اضغط للفتح</small>
+          <small>اختبار كامل: <span dir="ltr" lang="en">Grammar</span> و<span dir="ltr" lang="en">Real Talk</span> توصيل والتعبير · اضغط للفتح</small>
         </span>
         <span class="card-side">
           <span class="symbol small" dir="ltr" aria-hidden="true">Aa</span>
@@ -3494,11 +4229,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
 
   <div class="view" id="view-test-chemistry" data-title="اختبار كيمياء · الاختبار النهائي">
     <div class="topbar">
-      <button class="back-btn" type="button" data-go="tests"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للاختبارات</button>
+      <button class="back-btn" id="chemQuizBackBtn" type="button" data-go="tests"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للاختبارات</button>
       <nav class="crumbs" aria-label="مسار التنقل">
         <button class="crumb-btn" type="button" data-go="home">الرئيسية</button>
         <span aria-hidden="true">/</span>
-        <button class="crumb-btn" type="button" data-go="tests">اختبارات</button>
+        <button class="crumb-btn" id="chemQuizCrumbMid" type="button" data-go="tests">اختبارات</button>
         <span aria-hidden="true">/</span>
         <span aria-current="page">اختبار كيمياء</span>
       </nav>
@@ -3507,140 +4242,113 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <span class="symbol small" dir="ltr" aria-hidden="true">H₂O</span>
       <div>
         <h1 tabindex="-1">اختبار كيمياء</h1>
+        <p>١٩٩ سؤالاً من ملخص الكيمياء بالتحديد، كل معلومة فيه لها سؤالها، الوحدات الأولى إلى السابعة والخامسة غير موجودة في التحديد · تصحيح فوري مع الشرح</p>
       </div>
     </div>
-    <!-- اختبارات الكيمياء من تحضيري بالنموذج الرسمي (الأصفر/الرمادي):
-         تقسيمة الهيكل الأول: نطاق الاختبار شامل أو الوحدات، ثم بصور
-         أو بدون صور. الشامل أفضل ٤ نماذجه ظاهرة وبقية الشاملة بالخلفية
-         يصلها العشوائي الشامل، والوحدات السبع كلها بصور وبدون صور:
-         لكل وحدة ٦ نماذج على الأقل بكل قسم بالخلفية، تختار الوحدة
-         فيطلع نموذجها عشوائياً من نماذجها، وفيه عشوائي من كل وحدات
-         القسم. صفحات كل ملف معروضة بدقة ٣٠٠dpi واضحة جداً، تنزل فيها
-         وتكبّر وتعلّم بالقلم، والمقارنة تفتح ملف الإجابات بجانب الأسئلة. -->
-    <section class="chem-tests" aria-label="اختبارات الكيمياء">
-      <p class="chem-rights">جميع الحقوق محفوظة لموقع <a href="https://q.tahdiri.com/" target="_blank" rel="noopener noreferrer">تحضيري</a></p>
+    <div class="quiz quiz-chem" id="chemQuiz">
+      <!-- إعداد الاختبار -->
+      <div class="quiz-panel" id="chemQuizSetup">
+        <h2>اختر اختبارك</h2>
+        <p class="quiz-sub">أسئلة الاختبار كلها من ملخص الكيمياء بالتحديد فقط، وكل معلومة فيه لها سؤالها دون استثناء: ٦٦ صح وخطأ و٦٨ اختيارات و٦٥ كتابة / فراغات، وتُسحب عشوائياً بالعدد الذي تختاره، و«جميع أنواع الأسئلة» صيغة واحدة لكل معلومة من المعلومات الـ١٦٩ كلها. التصحيح فوري مع الشرح.</p>
 
-      <div class="chem-scopes" role="group" aria-label="نطاق الاختبار: شامل أو الوحدات">
-        <button class="chem-scope" type="button" data-chem-scope="all" aria-pressed="true">
-          <strong>شامل</strong>
-          <small>الكتاب كاملاً</small>
-        </button>
-        <button class="chem-scope" type="button" data-chem-scope="units" aria-pressed="false">
-          <strong>الوحدات</strong>
-          <small>الوحدات السبع · ٦ نماذج على الأقل لكل وحدة بكل قسم</small>
-        </button>
-      </div>
-
-      <div class="chem-kinds" role="group" aria-label="اختر نوع الاختبار: بصور أو بدون صور">
-        <button class="chem-kind-toggle" id="chemKindImages" type="button" aria-expanded="false" aria-controls="chemPanelImages">
-          <span class="card-text">
-            <strong>بصور <span class="chem-kind-badge">رسمي</span></strong>
-            <small>أسئلة فيها صور ورسومات · كل الوحدات بصور</small>
-          </span>
-          <span class="card-side">
-            <span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m4 18 5-5 3 3 3-3 5 5"/></svg></span>
-            <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
-          </span>
-        </button>
-        <button class="chem-kind-toggle" id="chemKindText" type="button" aria-expanded="false" aria-controls="chemPanelText">
-          <span class="card-text">
-            <strong>بدون صور <span class="chem-kind-badge">رسمي</span></strong>
-            <small>أسئلة نصية فقط · كل الوحدات بدون صور</small>
-          </span>
-          <span class="card-side">
-            <span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg></span>
-            <span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span>
-          </span>
-        </button>
-      </div>
-
-      <div class="chem-kind-panel" id="chemPanelImages" hidden>
-        <div class="chem-scope-panel" data-chem-scope-panel="all">
-          <div class="chem-slots" id="chemSlotsImages"></div>
-          <button class="chem-random" type="button" data-chem-random="images:all">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-            اختيار عشوائي شامل
-          </button>
-        </div>
-        <div class="chem-scope-panel" data-chem-scope-panel="units" hidden>
-          <p class="chem-scope-hint">اختر وحدة ويطلع لك نموذج عشوائي من نماذجها الستة على الأقل، وكل ضغطة نموذج جديد:</p>
-          <div class="chem-slots" id="chemUnitsImages"></div>
-          <button class="chem-random" type="button" data-chem-random="images:units">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-            اختيار عشوائي من الوحدات
-          </button>
-        </div>
-      </div>
-      <div class="chem-kind-panel" id="chemPanelText" hidden>
-        <div class="chem-scope-panel" data-chem-scope-panel="all">
-          <div class="chem-slots" id="chemSlotsText"></div>
-          <button class="chem-random" type="button" data-chem-random="text:all">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-            اختيار عشوائي شامل
-          </button>
-        </div>
-        <div class="chem-scope-panel" data-chem-scope-panel="units" hidden>
-          <p class="chem-scope-hint">اختر وحدة ويطلع لك نموذج عشوائي من نماذجها الستة على الأقل، وكل ضغطة نموذج جديد:</p>
-          <div class="chem-slots" id="chemUnitsText"></div>
-          <button class="chem-random" type="button" data-chem-random="text:units">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-            اختيار عشوائي من الوحدات
-          </button>
-        </div>
-      </div>
-
-      <div class="chem-work" id="chemWork" hidden>
-        <div class="chem-work-head">
-          <h2 id="chemWorkTitle"></h2>
-          <span class="chem-meta" id="chemWorkMeta"></span>
-        </div>
-
-        <div class="chem-toolbar" role="group" aria-label="أدوات العارض: تمرير وقلم وممحاة وتكبير ومقارنة">
-          <div class="chem-tool-group" role="group" aria-label="أدوات الحل">
-            <button class="chem-tool" id="chemScroll" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M12 3 8.5 6.5M12 3l3.5 3.5M12 21l-3.5-3.5M12 21l3.5-3.5"/></svg>تمرير</button>
-            <button class="chem-tool" id="chemPen" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m14.5 4.5 5 5L8 21H3v-5L14.5 4.5Z"/><path d="m12.5 6.5 5 5"/></svg>قلم</button>
-            <button class="chem-tool" id="chemEraser" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 20-3.5-3.5a2 2 0 0 1 0-2.8L13 4.2a2 2 0 0 1 2.8 0l4 4a2 2 0 0 1 0 2.8L13 17.8"/><path d="M7 20h13M9.5 11.5l5 5"/></svg>ممحاة</button>
-            <button class="chem-tool" id="chemClear" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m3 0-1 13a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1L6 7"/></svg>مسح</button>
+        <fieldset class="quiz-group">
+          <legend>نطاق الاختبار</legend>
+          <div class="quiz-chips" id="chemQuizScopeChips">
+            <label class="quiz-chip"><input type="radio" name="chemQuizScope" value="all" checked><span>شامل على الكل</span></label>
+            <label class="quiz-chip"><input type="radio" name="chemQuizScope" value="group"><span>وحدة أو أكثر</span></label>
+            <label class="quiz-chip"><input type="radio" name="chemQuizScope" value="picture"><span>موضوع واحد</span></label>
           </div>
-          <div class="chem-tool-group chem-zoom-group" role="group" aria-label="تكبير الملف وتصغيره">
-            <button class="chem-tool chem-zoom-btn" id="chemZoomOut" type="button" aria-label="تصغير الملف">−</button>
-            <button class="chem-tool chem-zoom-level" id="chemZoomLevel" type="button" aria-label="إرجاع التكبير لعرض الصفحة كاملة">١٠٠٪</button>
-            <button class="chem-tool chem-zoom-btn" id="chemZoomIn" type="button" aria-label="تكبير الملف">+</button>
-            <button class="chem-tool" id="chemZoomFit" type="button" aria-label="عرض الصفحة كاملة">عرض كامل</button>
+          <div class="quiz-subpanel" id="chemQuizGroupPanel" hidden>
+            <p class="quiz-hint">اختر وحدة واحدة أو أكثر، والعدد بجانب كل وحدة بحسب نوع الأسئلة المختار تحت:</p>
+            <div class="quiz-chips" id="chemQuizGroupChips"></div>
+          </div>
+          <div class="quiz-subpanel" id="chemQuizPicturePanel" hidden>
+            <p class="quiz-hint">اختر الموضوع باسمه، والعدد بجانب كل موضوع بحسب نوع الأسئلة المختار تحت:</p>
+            <select class="quiz-select" id="chemQuizPictureSelect" aria-label="اختر الموضوع"></select>
+          </div>
+        </fieldset>
+
+        <fieldset class="quiz-group">
+          <legend>نوع الأسئلة</legend>
+          <div class="quiz-chips" id="chemQuizTypeChips">
+            <label class="quiz-chip"><input type="radio" name="chemQuizType" value="0"><span>صح وخطأ</span></label>
+            <label class="quiz-chip"><input type="radio" name="chemQuizType" value="1"><span>اختيارات</span></label>
+            <label class="quiz-chip"><input type="radio" name="chemQuizType" value="2"><span>كتابة / فراغات</span></label>
+            <label class="quiz-chip quiz-chip-wide"><input type="radio" name="chemQuizType" value="types"><span class="quiz-chip-text">جميع أنواع الأسئلة<small>من الأنواع كلها، صيغة واحدة لكل معلومة دون تكرار المتشابه.</small></span></label>
+            <label class="quiz-chip quiz-chip-wide"><input type="radio" name="chemQuizType" value="all" checked><span class="quiz-chip-text">جميع الأسئلة حتى المتشابهة<small>كل شيء شاملاً بكل الصيغ مع تغيير السياق، وتتكرر المعلومة بصيغ مختلفة.</small></span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="quiz-group" id="chemQuizCountGroup">
+          <legend>عدد الأسئلة</legend>
+          <div class="quiz-chips" id="chemQuizCountChips"></div>
+          <div class="quiz-count-custom">
+            <label class="quiz-chip"><input type="radio" name="chemQuizCount" value="custom"><span>عدد مخصص</span></label>
+            <input class="quiz-count-input" id="chemQuizCountCustom" type="number" inputmode="numeric" min="1" step="1" placeholder="اكتب العدد" aria-label="عدد الأسئلة المخصص">
+          </div>
+        </fieldset>
+
+        <p class="quiz-avail" id="chemQuizAvail" aria-live="polite"></p>
+        <button class="quiz-start" id="chemQuizStart" type="button" disabled>ابدأ الاختبار</button>
+      </div>
+
+      <!-- سؤال الاختبار -->
+      <div class="quiz-panel" id="chemQuizPlay" hidden>
+        <div class="quiz-top">
+          <span class="quiz-progress-text" id="chemQuizProgressText"></span>
+          <span class="quiz-score" id="chemQuizScore"></span>
+          <button class="quiz-exit" id="chemQuizExit" type="button">إنهاء الاختبار</button>
+        </div>
+        <div class="quiz-bar" aria-hidden="true"><i id="chemQuizBarFill"></i></div>
+        <div class="quiz-meta">
+          <span class="quiz-type" id="chemQuizTypeBadge"></span>
+          <span class="quiz-source" id="chemQuizSource"></span>
+        </div>
+        <div class="quiz-story" id="chemQuizStory" hidden><strong>اقرأ القصة ثم أجب:</strong><span id="chemQuizStoryText"></span></div>
+        <p class="quiz-question" id="chemQuizQuestion"></p>
+        <div class="quiz-options" id="chemQuizOptions"></div>
+        <div id="chemQuizWriteBox" hidden>
+          <textarea class="quiz-write" id="chemQuizWriteInput" placeholder="اكتب إجابتك هنا… وإذا كان السؤال «عدّد» فاكتبها مرقمة: 1- … 2- … 3- …" aria-label="إجابتك"></textarea>
+          <div class="quiz-actions" style="margin-top:14px">
+            <button class="quiz-reveal" id="chemQuizReveal" type="button">صحّح إجابتي</button>
           </div>
         </div>
-
-        <div class="chem-actions">
-          <button class="chem-compare-btn" id="chemCompare" type="button" aria-pressed="false" aria-controls="chemAnswersPane">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="1.5"/><rect x="13" y="4" width="8" height="16" rx="1.5"/></svg>
-            قارن بالإجابات
-          </button>
-          <a class="chem-download" id="chemDownloadQ" href="#" download>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M12 15l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
-            تنزيل ملف الأسئلة
-          </a>
-          <a class="chem-download" id="chemDownloadA" href="#" download>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M12 15l-4.5-4.5M12 15l4.5-4.5M4 20h16"/></svg>
-            تنزيل ملف الإجابات
-          </a>
-        </div>
-
-        <div class="chem-panes" id="chemPanes">
-          <div class="chem-pane">
-            <h3 class="chem-pane-title" id="chemQuestionsTitle" hidden>الأسئلة</h3>
-            <div class="chem-file" id="chemFile" data-tool="scroll" tabindex="0" aria-label="عارض ملف الأسئلة، مرّر ونزّل وكبّر وعلّم بالقلم">
-              <div class="chem-zoom-inner" id="chemZoomInner"></div>
-            </div>
+        <div class="quiz-feedback" id="chemQuizFeedback" aria-live="polite" hidden>
+          <p class="quiz-verdict" id="chemQuizVerdict"></p>
+          <p class="quiz-model" id="chemQuizModel" hidden></p>
+          <p class="quiz-explain" id="chemQuizExplain"></p>
+          <div class="quiz-selfgrade" id="chemQuizSelfGrade" hidden>
+            <button class="quiz-grade ok" id="chemQuizGradeOk" type="button">أصبت ✓</button>
+            <button class="quiz-grade no" id="chemQuizGradeNo" type="button">أخطأت ✕</button>
           </div>
-          <div class="chem-pane" id="chemAnswersPane" hidden>
-            <h3 class="chem-pane-title">الإجابات</h3>
-            <div class="chem-file chem-file-answers" id="chemAnswersFile" tabindex="0" aria-label="عارض ملف الإجابات للمقارنة، مرّر ونزّل وكبّر">
-              <div class="chem-zoom-inner" id="chemAnswersInner"></div>
-            </div>
+          <div class="quiz-actions" id="chemQuizNextBox" hidden>
+            <button class="quiz-next" id="chemQuizNext" type="button">السؤال التالي</button>
           </div>
         </div>
       </div>
-    </section>
+
+      <!-- نتيجة الاختبار -->
+      <div class="quiz-panel" id="chemQuizResult" hidden>
+        <div class="quiz-result">
+          <div class="quiz-pct" id="chemQuizPct"></div>
+          <h2 id="chemQuizResultTitle"></h2>
+          <p id="chemQuizResultText"></p>
+          <div class="quiz-actions">
+            <button class="quiz-again" id="chemQuizAgain" type="button">إعادة الاختبار</button>
+            <button class="quiz-new" id="chemQuizNew" type="button">اختبار جديد</button>
+          </div>
+        </div>
+        <div class="quiz-weak" id="chemQuizWeak">
+          <h3>نقاط أخطأت فيها</h3>
+          <p class="quiz-weak-intro" id="chemQuizWeakIntro"></p>
+          <div id="chemQuizWeakList"></div>
+        </div>
+        <div class="quiz-review" id="chemQuizReview" hidden>
+          <h3>مراجعة أخطائك سؤالاً سؤالاً</h3>
+          <div id="chemQuizReviewList"></div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="view" id="view-test-biology" data-title="اختبار أحياء · الاختبار النهائي">
@@ -3777,13 +4485,10 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <span class="symbol small" dir="ltr" aria-hidden="true">Aa</span>
       <div>
         <h1 tabindex="-1">اختبار إنجليزي</h1>
-        <p>اختبار مادة الإنجليزي · ثاني ثانوي</p>
+        <p>٥ <span dir="ltr" lang="en">Grammar</span> + ٥ <span dir="ltr" lang="en">Grammar</span> ثانٍ + <span dir="ltr" lang="en">Real Talk</span> توصيل + التعبير · ثاني ثانوي</p>
       </div>
     </div>
-    <div class="ready">
-      <h2>مساحة اختبار الإنجليزي جاهزة</h2>
-      <p>ستُضاف أسئلة اختبار الإنجليزي هنا لاحقاً.</p>
-    </div>
+    <div id="engTest"><p class="eng-hint">جارٍ تحميل اختبار الإنجليزي…</p></div>
   </div>
 
   <div class="view" id="view-test-math" data-title="اختبار رياضيات · الاختبار النهائي">
@@ -4043,7 +4748,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
 
 </main>
 
-<!-- تذييل الموقع: يظهر في آخر كل صفحة -->
+<!-- تذييل الموقع: آخر الصفحة دائماً تحت أول شاشة، يُنزَل له ولا يظهر آخر المحتوى -->
 <footer class="site-footer">
   <p>جميع الحقوق محفوظة لدى <a href="https://github.com/khaliddev99" target="_blank" rel="noopener noreferrer" dir="ltr">Khaliddev99</a></p>
 </footer>
@@ -4094,6 +4799,6 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
   </form>
 </section>
 
-<script src="assets/js/main.js?v=20261226-chem-units6"></script>
+<script src="assets/js/main.js?v=20261228-english1"></script>
 </body>
 </html>
