@@ -36,10 +36,14 @@
   var chatTurns=[]; // [{q,a}] الأحدث آخراً
   var lastTopicContext=''; // سياق الصورة/النموذج/النشاط لآخر جواب ناجح
   var lastLessonId=''; // صورة آخر جواب، ليعاد سياقها عند المتابعة
+  var lastImageUrl=''; // رابط الصورة الأصلية الكاملة لآخر جواب
   var lastSubject=''; // مادة آخر جواب
 
-  // الصورة الحالية من صور الكفايات: لكل صورة كود lesson_id ثابت يرسله
-  // المساعد مع السؤال ليعرف الـ Worker ملخص أي صورة يقرأ. الصورة الحالية
+  // الصورة الحالية من صور الدروس: لكل صورة كود lesson_id ثابت يرسله
+  // المساعد مع السؤال ليعرف الـ Worker ملخص أي صورة يقرأ، ومعه image_url
+  // رابط الصورة الأصلية الكاملة (img[data-full]) مطلقاً ليحلّلها الذكاء
+  // كاملة كما هي. إرسال الرابط وحده خفيف على الصفحة؛ الـ Worker هو من
+  // يجلب الصورة، فلا تُرفع ولا تُضغط من جهاز الطالب. الصورة الحالية
   // هي الظاهرة أكثر على الشاشة، أو التي ضغط الطالب زر السؤال تحتها،
   // وتثبت ما دامت لوحة المساعد مفتوحة حتى لا تتغير أثناء الكتابة.
   var selectedLesson=null;
@@ -60,6 +64,19 @@
   function currentLessonId(){
     var figure=currentLessonFigure();
     return figure?figure.getAttribute('data-lesson-id'):'';
+  }
+  // رابط الصورة الأصلية الكاملة مطلقاً من img[data-full] داخل الصورة
+  // الحالية؛ النسبي وحده لا يكفي الـ Worker لجلبها من خارج الموقع.
+  function figureImageUrl(figure){
+    if(!figure)return '';
+    var img=figure.querySelector('img[data-full]');
+    var full=img?img.getAttribute('data-full'):'';
+    if(!full)return '';
+    try{return new URL(full,document.baseURI).href;}
+    catch(e){return '';}
+  }
+  function currentImageUrl(){
+    return figureImageUrl(currentLessonFigure());
   }
   function setSelectedLesson(figure,lock){
     if(lock)lessonLocked=true;
@@ -1261,6 +1278,7 @@
     chatTurns=[];
     lastTopicContext='';
     lastLessonId='';
+    lastImageUrl='';
     lastSubject='';
     messages.innerHTML='';
     addMessage(WELCOME,'assistant');
@@ -1780,7 +1798,7 @@
     return /شيء ثاني|شي ثاني|موضوع ثاني|موضوع اخر|مختلف تماما|برا الصوره|خارج الصوره|مو عن الصوره|مو عن النموذج|غير الموضوع/.test(norm);
   }
 
-  function askAssistant(question,subject,lessonId,extraContext){
+  function askAssistant(question,subject,lessonId,extraContext,imageUrl){
     var gen=generation;
     var MAX_ATTEMPTS=3;
     setBusy(true);
@@ -1803,7 +1821,7 @@
         if(busy)return;
         retry.remove();
         addMessage(question,'user');
-        askAssistant(question,subject,lessonId,extraContext);
+        askAssistant(question,subject,lessonId,extraContext,imageUrl);
       });
       bubble.appendChild(retry);
       scrollToEnd();
@@ -1829,10 +1847,14 @@
         body:JSON.stringify((function(){
           var history=conversationContext();
           var payload={question:sentQuestionText(question,
-              !!extraContext,!!lessonId),subject:subject,
-            context:STYLE_CONTEXT+(extraContext?'\n\n'+extraContext:'')+
+              !!extraContext,!!lessonId||!!imageUrl),subject:subject,
+            context:STYLE_CONTEXT+
+              (imageUrl?'\n\nالصورة الأصلية الكاملة مرفقة مع هذا السؤال؛ '+
+                'اقرأها كاملة وحلّل ما فيها، ولا تكتفِ بجزء منها.':'')+
+              (extraContext?'\n\n'+extraContext:'')+
               '\n\n'+FOLLOWUP_RULES+(history?'\n\n'+history:'')};
           if(lessonId)payload.lesson_id=lessonId;
+          if(imageUrl)payload.image_url=imageUrl;
           return payload;
         })()),
         signal:controller?controller.signal:undefined
@@ -1851,6 +1873,7 @@
           if(chatTurns.length>8)chatTurns.splice(0,chatTurns.length-8);
           lastTopicContext=extraContext||'';
           lastLessonId=lessonId||'';
+          lastImageUrl=imageUrl||'';
           lastSubject=subject||'';
           // تُكتب الإجابة تدريجياً، ويبقى زر الإرسال معطّلاً حتى تكتمل
           typeAssistantMessage(data.answer.trim(),finish);
@@ -1895,28 +1918,30 @@
       return;
     }
     var subject=currentSubject(),lessonId=currentLessonId();
+    var imageUrl=currentImageUrl();
     if(isOtherTopic(question)){
-      askAssistant(question,'عام','',null);
+      askAssistant(question,'عام','',null,'');
     }else if(isFollowUp(question)){
       // متابعة على جواب المساعد: يبقى سياق السؤال السابق نفسه
-      // (نفس فقرة النموذج/النشاط أو نفس الصورة) مع المحادثة،
-      // ولا يُعاد اختيار سؤال من الصفحة حتى لا يقول ما في سؤال
+      // (نفس فقرة النموذج/النشاط أو نفس الصورة الأصلية الكاملة)
+      // مع المحادثة، ولا يُعاد اختيار سؤال من الصفحة حتى لا يقول
+      // ما في سؤال
       askAssistant(question,lastSubject||subject,
-        lastTopicContext?'':lastLessonId,lastTopicContext);
+        lastTopicContext?'':lastLessonId,lastTopicContext,lastImageUrl);
     }else if(readyState()){
       setBusy(true);
       readyContext(question).then(function(ctx){
         // بلا سياق نموذج يعني سؤالاً عن شيء ثانٍ: مساعد عام
-        askAssistant(question,ctx?subject:'عام','',ctx);
+        askAssistant(question,ctx?subject:'عام','',ctx,'');
       });
     }else if(/^ahyaa-\d+$/.test(lessonId)){
       setBusy(true);
       bioContext(question,lessonId).then(function(ctx){
-        if(ctx)askAssistant(question,subject,'',ctx);
-        else askAssistant(question,subject,lessonId);
+        if(ctx)askAssistant(question,subject,'',ctx,imageUrl);
+        else askAssistant(question,subject,lessonId,null,imageUrl);
       });
     }else{
-      askAssistant(question,subject,lessonId);
+      askAssistant(question,subject,lessonId,null,imageUrl);
     }
   });
 

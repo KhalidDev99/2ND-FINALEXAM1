@@ -94,7 +94,7 @@ function withTimeout(signal, ms) {
   return signal ? AbortSignal.any([signal, timeout]) : timeout;
 }
 
-async function askGemini(env, level, prompt, maxTokens, signal) {
+async function askGemini(env, level, prompt, maxTokens, signal, image) {
   const model = level === "hard"
     ? env.GEMINI_MODEL_HARD || "gemini-3.5-flash-lite"
     : env.GEMINI_MODEL_LITE || "gemini-3.5-flash-lite";
@@ -110,7 +110,7 @@ async function askGemini(env, level, prompt, maxTokens, signal) {
           signal: withTimeout(signal, 15000),
           headers: { "Content-Type": "application/json", "x-goog-api-key": keys[i] },
           body: JSON.stringify({
-            contents: [{ parts: [{ text: prompt }] }],
+            contents: [{ parts: image ? [{ text: prompt }, { inlineData: { mimeType: image.mime, data: image.base64 } }] : [{ text: prompt }] }],
             generationConfig: {
               maxOutputTokens: maxTokens,
               temperature: 0.4,
@@ -141,7 +141,7 @@ async function askGemini(env, level, prompt, maxTokens, signal) {
   throw providerError(lastStatus);
 }
 
-async function askClaude(env, level, prompt, maxTokens, signal) {
+async function askClaude(env, level, prompt, maxTokens, signal, image) {
   const model = level === "hard"
     ? env.CLAUDE_MODEL_HARD || "claude-sonnet-4-5"
     : env.CLAUDE_MODEL_LITE || "claude-3-5-haiku-latest";
@@ -156,7 +156,7 @@ async function askClaude(env, level, prompt, maxTokens, signal) {
     body: JSON.stringify({
       model,
       max_tokens: maxTokens,
-      messages: [{ role: "user", content: prompt }],
+      messages: [{ role: "user", content: image ? [{ type: "image", source: { type: "base64", media_type: image.mime, data: image.base64 } }, { type: "text", text: prompt }] : prompt }],
     }),
   });
   const data = await res.json().catch(() => ({}));
@@ -170,8 +170,8 @@ async function askClaude(env, level, prompt, maxTokens, signal) {
 }
 
 // ChatGPT وGroq وأي مزود متوافق مع صيغة OpenAI
-function openAiStyle({ url, key, liteModel, hardModel }) {
-  return async (env, level, prompt, maxTokens, signal) => {
+function openAiStyle({ url, key, liteModel, hardModel, vision }) {
+  return async (env, level, prompt, maxTokens, signal, image) => {
     const model = level === "hard" ? hardModel(env) : liteModel(env);
     const res = await fetch(url, {
       method: "POST",
@@ -181,7 +181,7 @@ function openAiStyle({ url, key, liteModel, hardModel }) {
         model,
         max_tokens: maxTokens,
         temperature: 0.4,
-        messages: [{ role: "user", content: prompt }],
+        messages: [{ role: "user", content: image && vision ? [{ type: "text", text: prompt }, { type: "image_url", image_url: { url: `data:${image.mime};base64,${image.base64}` } }] : prompt }],
       }),
     });
     const data = await res.json().catch(() => ({}));
@@ -223,6 +223,7 @@ const PROVIDERS = {
       key: (env) => env.OPENAI_API_KEY,
       liteModel: (env) => env.OPENAI_MODEL_LITE || "gpt-4o-mini",
       hardModel: (env) => env.OPENAI_MODEL_HARD || "gpt-4o",
+      vision: true,
     }),
   },
   groq: {
@@ -256,7 +257,10 @@ const PROVIDERS = {
 };
 
 function configuredProviders(env) {
-  const order = String(env.PROVIDER_ORDER || "workersai,groq,openrouter,sambanova,claude,openai,gemini")
+  // الأقوى أولاً ثم الأضعف بطلب خالد 2026-12-28: Claude وChatGPT إن وُجدت
+  // مفاتيحهما، ثم Gemini، ثم نماذج 120B عند Groq وSambaNova، ثم Gemma
+  // عند OpenRouter، وWorkers AI أخيراً احتياطياً فقط.
+  const order = String(env.PROVIDER_ORDER || "claude,openai,gemini,groq,sambanova,openrouter,workersai")
     .split(",").map((s) => s.trim()).filter(Boolean);
   const names = [...new Set([...order, ...Object.keys(PROVIDERS)])];
   return names.filter((name) => {
@@ -421,7 +425,7 @@ async function handleGrade(request, env) {
 // (فتح رياضيات وبقي سياق فيزياء) يُعتمد كود الدرس وحده.
 const LESSON_SUBJECTS = [
   ["physics-", "فيزياء"], ["math-", "رياضيات"], ["ahyaa-", "أحياء"],
-  ["kifayat-", "كفايات لغوية"], ["chem-", "كيمياء"], ["english-", "إنجليزي"],
+  ["kifayat-", "كفايات لغوية"], ["chemistry-", "كيمياء"], ["chem-", "كيمياء"], ["english-", "إنجليزي"],
 ];
 function subjectFromLesson(lessonId) {
   const hit = LESSON_SUBJECTS.find(([prefix]) => lessonId.startsWith(prefix));
@@ -453,6 +457,43 @@ function extractIndexEntry(context, n) {
     if (anyRe.test(lines[i]) || /^نص (الملف|الصفحة)/.test(lines[i]) || lines[i].startsWith("المادة:")) { end = i; break; }
   }
   return lines.slice(start, end).join("\n").trim();
+}
+
+// صورة الصفحة المفتوحة كاملة للتحليل البصري (بطلب خالد 2026-12-28):
+// الموقع يرسل image_url لرابط الصورة الأصلية على نطاق الموقع، أو
+// image_base64 مع image_type. تُمرَّر لموديلات الرؤية الأقوى أولاً
+// (Claude ثم ChatGPT ثم Gemini)، وإن فشلت كلها أجاب النصي من TXT.
+// الرابط مقيد بنطاقات الموقع حتى لا يصير الـWorker وسيط جلب عام.
+const IMAGE_MIMES = ["image/png", "image/jpeg", "image/webp"];
+const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+async function resolveImage(env, body) {
+  const b64 = String(body.image_base64 || "").trim();
+  const mime = String(body.image_type || "").trim().toLowerCase();
+  if (b64 && IMAGE_MIMES.includes(mime) && b64.length <= MAX_IMAGE_BYTES * 1.4) {
+    return { base64: b64, mime };
+  }
+  const raw = String(body.image_url || "").trim();
+  if (!raw) return null;
+  let u;
+  try { u = new URL(raw); } catch { return null; }
+  const hosts = String(env.IMAGE_HOSTS || "khaliddev99.github.io")
+    .split(",").map((h) => h.trim()).filter(Boolean);
+  if (u.protocol !== "https:" || !hosts.includes(u.hostname)) return null;
+  try {
+    const res = await fetch(u.toString(), { signal: AbortSignal.timeout(15000) });
+    if (!res.ok) return null;
+    const type = String(res.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+    if (!IMAGE_MIMES.includes(type)) return null;
+    const buf = new Uint8Array(await res.arrayBuffer());
+    if (!buf.length || buf.length > MAX_IMAGE_BYTES) return null;
+    let bin = "";
+    for (let i = 0; i < buf.length; i += 32768) {
+      bin += String.fromCharCode(...buf.subarray(i, i + 32768));
+    }
+    return { base64: btoa(bin), mime: type };
+  } catch {
+    return null;
+  }
 }
 
 export default {
@@ -524,6 +565,7 @@ export default {
       context = numberedEntry;
     }
 
+    const image = await resolveImage(env, body);
     const level = classify(question, subject);
     const maxTokens = level === "hard" ? 700 : level === "simple" ? 250 : 400;
     const prompt = [
@@ -552,19 +594,21 @@ export default {
       context ? "" : SITE_MAP,
       subject ? `المادة الحالية التي يتصفحها الطالب: ${subject}` : "",
       section ? `القسم الحالي الذي يتصفحه الطالب: ${section}` : "",
+      image ? "مرفقة صورة الصفحة المفتوحة كاملة: حلّلها بصرياً واقرأ أسئلتها وأجوبتها ورسومها منها مباشرة، وفهرس TXT المرفق مرجعك لترقيم الأسئلة وإجاباتها المعتمدة عند التعارض." : "",
       context ? `ملخص الدرس أو الصورة التي يفتحها الطالب حالياً (سياق داخلي لا تذكره ولا تقل إنك استلمته):\n${context}` : "",
       `سؤال الطالب:\n${question}`,
     ].filter(Boolean).join("\n\n");
 
-    // انتقال احتياطي بين المزودين: إذا نفدت حصة واحد أو تعطل، جرّب التالي
+    // انتقال احتياطي بين المزودين من الأقوى للأضعف: دائماً النموذج الأقوى
+    // عند كل مزود (hard) مهما كان مستوى السؤال، والمستوى يضبط طول الجواب
+    // فقط. أي فشل عند مزود (حصة أو عطل أو رفض) ينقل للتالي ولا يوقف الكل.
     let lastStatus = 503;
     for (const name of activeProviders) {
       try {
-        const { text, model, key_slot } = await PROVIDERS[name].ask(env, level, prompt, maxTokens);
+        const { text, model, key_slot } = await PROVIDERS[name].ask(env, "hard", prompt, maxTokens, undefined, image);
         return json(env, { answer: normalizeAnswer(text), level, provider: name, model, ...(key_slot ? { key_slot } : {}) });
       } catch (err) {
         lastStatus = err.status || 503;
-        if (lastStatus !== 429 && lastStatus < 500) break;
       }
     }
     if (lastStatus === 429) {

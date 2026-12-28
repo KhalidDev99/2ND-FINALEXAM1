@@ -217,7 +217,7 @@ if(initialView){loadQuizFor(initialView.id);loadReadyFor(initialView.id);loadEng
 // صورة أو تكبيرها، ثم تُعاد الضغطة نفسها بعد وصوله.
 var aiLoaded=false;
 function ensureAI(){
-  return loadScript('assets/js/ai.js?v=20261228-chem-summary2').then(function(){aiLoaded=true;});
+  return loadScript('assets/js/ai.js?v=20261228-fullimage1').then(function(){aiLoaded=true;});
 }
 document.addEventListener('click',function(e){
   if(aiLoaded||!e.target.closest)return;
