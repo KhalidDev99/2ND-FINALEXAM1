@@ -23,7 +23,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/css/site.css?v=20261228-fab-circle1">
+<link rel="stylesheet" href="assets/css/site.css?v=20261229-fixall1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M6 10l6 6 6-6"/><path d="M4 21h16"/></symbol><symbol id="i-go" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol></svg>
@@ -33,13 +33,20 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
   <!-- أيقونة الموقع هي نفسها favicon التبويب: كتاب مفتوح على خلفية ملوّنة كاملة،
        والضغط عليها أو على كلمة «الاختبار النهائي» يفتح قائمة المواد، جوال وكمبيوتر -->
   <button class="brand brand-menu" id="menuBtn" type="button" aria-label="فتح قائمة المواد" aria-haspopup="true" aria-expanded="false" aria-controls="menuDrawer">
+    <span class="brand-hamburger" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
     <span class="logo" aria-hidden="true"><img src="assets/favicon.svg?v=20261226-book2" alt="" width="54" height="54"></span>
     <span class="brand-text">
       <b>الاختبار النهائي</b>
       <span>ثاني ثانوي</span>
     </span>
   </button>
-  <button class="theme" id="themeBtn" type="button">☀ الوضع الفاتح</button>
+  <div class="header-actions">
+    <button class="account-avatar-btn" id="accountBtn" type="button" aria-label="الحساب" title="الحساب">
+      <span class="account-avatar-empty" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span>
+      <img id="accountAvatarImg" alt="" hidden>
+    </button>
+    <button class="theme" id="themeBtn" type="button" aria-label="الوضع الفاتح" title="الوضع الفاتح">☀</button>
+  </div>
 </header>
   <!-- درج المواد خارج الترويسة حتى لا يقصّه backdrop-filter على الجوال -->
   <div class="menu-overlay" id="menuOverlay" hidden></div>
@@ -58,6 +65,8 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
     <button class="menu-link" type="button" data-go="subject-math"><span class="menu-sym" aria-hidden="true">∑</span><span>رياضيات (شعبة 4)</span></button>
     <button class="menu-link" type="button" data-go="subject-qudrat"><span class="menu-sym" aria-hidden="true">ع</span><span>كفايات لغوية</span></button>
     <button class="menu-link" type="button" data-go="tests"><span class="menu-sym" aria-hidden="true">✎</span><span>اختبارات</span></button>
+    <button class="menu-link" type="button" data-go="important"><span class="menu-sym" aria-hidden="true">✓</span><span>المهمة</span></button>
+    <button class="menu-link" type="button" id="menuAccountBtn"><span class="menu-sym" aria-hidden="true">◉</span><span>إعدادات الحساب</span></button>
   </nav>
 
 <main>
@@ -225,7 +234,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <button class="nav-card" type="button" data-go="subject-physics-lessons" style="--c:#9d8cff">
         <span class="card-text">
           <strong>دروس</strong>
-          <small>ستة دروس بأسمائها · ١٧ صورة · وزر الذهاب للمعادلات آخر كل درس · اضغط للفتح</small>
+          <small>ستة دروس بأسمائها ومعادلاتها تحت أسئلتها · وزر الذهاب للمعادلات آخر كل درس · اضغط للفتح</small>
         </span>
         <span class="card-side">
           <span class="symbol" aria-hidden="true">▤</span>
@@ -1045,6 +1054,8 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
         <button class="ready-tool" type="button" data-ready-tool="text" aria-pressed="false">T نص</button>
         <button class="ready-tool" type="button" data-ready-tool="eraser" aria-pressed="false">⌫ ممحاة</button>
         <button class="ready-tool" type="button" data-ready-tool="hand" aria-pressed="false">⇕ تمرير</button>
+        <button class="ready-tool" type="button" data-ready-tool="mark" aria-pressed="false">★ علامة</button>
+        <button class="ready-tool" type="button" data-ready-tool="note" aria-pressed="false">✎ ملاحظة</button>
       </div>
       <div class="ready-tool-group ready-colors" role="group" aria-label="لون القلم">
         <button class="ready-color is-active" type="button" data-ready-color="#1d4ed8" style="--pen:#1d4ed8" aria-label="قلم أزرق" aria-pressed="true"></button>
@@ -1057,6 +1068,10 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       </div>
       <button class="ready-tool ready-ask" type="button" id="readyAskAi">اسأل المساعد عن هذا النموذج</button>
       <button class="ready-show-answers" type="button" id="readyToggleAnswers" aria-expanded="false" aria-controls="readyAnswersPane">إظهار الإجابات</button>
+    </div>
+    <div class="ready-account-bar">
+      <span id="readyAccountStatus">بدون حساب الحل ما ينحفظ.</span>
+      <button class="ready-tool" type="button" id="readyAccountBtn">الحساب</button>
     </div>
     <p class="ready-hint" id="readyHint">القلم مفعّل: اكتب وعلّم على الأسئلة، وبإصبعين كبّر وصغّر وحرّك الصفحة مباشرة دون ما تبدّل الأداة. الصفحات متصلة: مرّر بأداة «تمرير» أو بعجلة الفأرة وتكمل اللي بعدها.</p>
 
@@ -1096,6 +1111,27 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
         </div>
         <p class="ready-status" id="readyAStatus" aria-live="polite"></p>
       </section>
+    </div>
+  </div>
+
+  <div class="view" id="view-important" data-title="المهمة · الاختبار النهائي">
+    <div class="topbar">
+      <button class="back-btn" type="button" data-go="home"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للرئيسية</button>
+      <nav class="crumbs" aria-label="مسار التنقل">
+        <button class="crumb-btn" type="button" data-go="home">الرئيسية</button>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">المهمة</span>
+      </nav>
+    </div>
+    <div class="view-head">
+      <span class="symbol" aria-hidden="true">✓</span>
+      <div>
+        <h1 tabindex="-1">المهمة</h1>
+        <p>الصور اللي علّمت عليها بصح.</p>
+      </div>
+    </div>
+    <div id="importantList" class="important-list">
+      <p class="important-empty">سجّل دخولك عشان تشوف صورك المهمة.</p>
     </div>
   </div>
 
@@ -2052,7 +2088,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <button class="nav-card" type="button" data-go="subject-english-grammar" style="--c:#5aa9e6">
         <span class="card-text">
           <strong><span dir="ltr" lang="en">Grammar</span></strong>
-          <small>كل الـ <span dir="ltr" lang="en">Grammar</span> وتحته أسئلته · اضغط للفتح</small>
+          <small>اضغط للفتح</small>
         </span>
         <span class="card-side">
           <span class="symbol" dir="ltr" aria-hidden="true">G</span>
@@ -2063,7 +2099,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <button class="nav-card" type="button" data-go="subject-english-real-talk" style="--c:#5aa9e6">
         <span class="card-text">
           <strong><span dir="ltr" lang="en">Real Talk</span></strong>
-          <small>محادثات <span dir="ltr" lang="en">Real Talk</span> توصيل عمود أ بعمود ب · اضغط للفتح</small>
+          <small>اضغط للفتح</small>
         </span>
         <span class="card-side">
           <span class="symbol" aria-hidden="true">❝</span>
@@ -2074,7 +2110,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <button class="nav-card" type="button" data-go="subject-english-writing" style="--c:#5aa9e6">
         <span class="card-text">
           <strong>التعبير (<span dir="ltr" lang="en">Writing</span>)</strong>
-          <small>تعبير نموذجي عن <span dir="ltr" lang="en">My City</span> واختباره · اضغط للفتح</small>
+          <small>اضغط للفتح</small>
         </span>
         <span class="card-side">
           <span class="symbol" aria-hidden="true">✎</span>
@@ -2765,10 +2801,8 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <span class="symbol" dir="ltr" aria-hidden="true">G</span>
       <div>
         <h1 tabindex="-1"><span dir="ltr" lang="en">Grammar</span></h1>
-        <p>كل القواعد وتحتها أسئلتها · ثاني ثانوي</p>
       </div>
     </div>
-    <div id="engGrammar"></div>
   </div>
 
   <div class="view" id="view-subject-english-real-talk" data-title="Real Talk · إنجليزي · الاختبار النهائي">
@@ -2786,10 +2820,8 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <span class="symbol" aria-hidden="true">❝</span>
       <div>
         <h1 tabindex="-1"><span dir="ltr" lang="en">Real Talk</span></h1>
-        <p>قسم من مادة الإنجليزي · ثاني ثانوي</p>
       </div>
     </div>
-    <div id="engRealTalk"></div>
   </div>
 
   <div class="view" id="view-subject-english-writing" data-title="التعبير (Writing) · إنجليزي · الاختبار النهائي">
@@ -2807,10 +2839,8 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <span class="symbol" aria-hidden="true">✎</span>
       <div>
         <h1 tabindex="-1">التعبير (<span dir="ltr" lang="en">Writing</span>)</h1>
-        <p>تعبير نموذجي عن مدينتي · ثاني ثانوي</p>
       </div>
     </div>
-    <div id="engWritingTest"></div>
   </div>
 
   <div class="view" id="view-subject-math-solved" data-title="محلول · رياضيات · الاختبار النهائي" style="--c:#f0a04b">
@@ -3095,6 +3125,22 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
+
+      <figure class="lesson-image" data-lesson-id="physics-eq-1" data-lesson-subject="فيزياء · الجاذبية · معادلات" data-lesson-title="معادلة الجاذبية · بعد السؤال ٢١٠">
+        <figcaption>
+          <span class="lesson-num">معادلة</span>
+          <strong>معادلة الجاذبية · بعد السؤال ٢١٠</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الجاذبية">
+          <img data-src="assets/physics/display/physics-eq-1.webp" data-srcset="assets/physics/display/physics-eq-1-sm.webp 720w, assets/physics/display/physics-eq-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-1.png" alt="ملخص فيزياء: معادلات الجاذبية" width="1654" height="549" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/physics/physics-eq-1.png" download="معادلات الجاذبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
     </div>
     <button class="nav-card go-equations" type="button" data-go="subject-physics-equations" data-scroll-to="physics-eq-group-1" style="--c:#9d8cff">
       <span class="card-text">
@@ -3160,6 +3206,22 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
         </div>
       </figure>
 
+      <figure class="lesson-image" data-lesson-id="physics-eq-2" data-lesson-subject="فيزياء · الحركة الدورانية · معادلات" data-lesson-title="معادلة السؤال ٢٢١ · السرعة الزاوية">
+        <figcaption>
+          <span class="lesson-num">معادلة ٢٢١</span>
+          <strong>معادلة السؤال ٢٢١ · السرعة الزاوية</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الحركة الدورانية - السرعة الزاوية">
+          <img data-src="assets/physics/display/physics-eq-2.webp" data-srcset="assets/physics/display/physics-eq-2-sm.webp 720w, assets/physics/display/physics-eq-2.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-2.png" alt="ملخص فيزياء: معادلات الحركة الدورانية - السرعة الزاوية" width="1654" height="327" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/physics/physics-eq-2.png" download="معادلات الحركة الدورانية - السرعة الزاوية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+
       <figure class="lesson-image" data-lesson-id="physics-rotation-3" data-lesson-subject="فيزياء · الحركة الدورانية" data-lesson-title="خيارات الحركة الدورانية الثانية">
         <figcaption>
           <span class="lesson-num">الصورة ٣</span>
@@ -3172,6 +3234,37 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
         </button>
         <div class="lesson-actions">
           <a class="lesson-download" href="assets/physics/physics-rotation-3.png" download="خيارات الحركة الدورانية الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+
+      <figure class="lesson-image" data-lesson-id="physics-eq-3" data-lesson-subject="فيزياء · الحركة الدورانية · معادلات" data-lesson-title="معادلة السؤال ٢٣٨ · العزم">
+        <figcaption>
+          <span class="lesson-num">معادلة ٢٣٨</span>
+          <strong>معادلة السؤال ٢٣٨ · العزم</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الحركة الدورانية - العزم">
+          <img data-src="assets/physics/display/physics-eq-3.webp" data-srcset="assets/physics/display/physics-eq-3-sm.webp 720w, assets/physics/display/physics-eq-3.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-3.png" alt="ملخص فيزياء: معادلات الحركة الدورانية - العزم" width="1654" height="152" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/physics/physics-eq-3.png" download="معادلات الحركة الدورانية - العزم.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="physics-eq-4" data-lesson-subject="فيزياء · الحركة الدورانية · معادلات" data-lesson-title="مسألتا العزم وقطر الإطار · بعد السؤال ٢٤٩">
+        <figcaption>
+          <span class="lesson-num">معادلتان</span>
+          <strong>مسألتا العزم وقطر الإطار · بعد السؤال ٢٤٩</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الحركة الدورانية - العزم وقطر الإطار">
+          <img data-src="assets/physics/display/physics-eq-4.webp" data-srcset="assets/physics/display/physics-eq-4-sm.webp 720w, assets/physics/display/physics-eq-4.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-4.png" alt="ملخص فيزياء: معادلات الحركة الدورانية - العزم وقطر الإطار" width="1654" height="2339" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/physics/physics-eq-4.png" download="معادلات الحركة الدورانية - العزم وقطر الإطار.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3255,6 +3348,37 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
+
+      <figure class="lesson-image" data-lesson-id="physics-eq-5" data-lesson-subject="فيزياء · الزخم وحفظه · معادلات" data-lesson-title="مسألة قرص الهوكي · بعد السؤال ٢٧٦">
+        <figcaption>
+          <span class="lesson-num">معادلة</span>
+          <strong>مسألة قرص الهوكي · بعد السؤال ٢٧٦</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الزخم وحفظه - قرص الهوكي">
+          <img data-src="assets/physics/display/physics-eq-5.webp" data-srcset="assets/physics/display/physics-eq-5-sm.webp 720w, assets/physics/display/physics-eq-5.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-5.png" alt="ملخص فيزياء: معادلات الزخم وحفظه - قرص الهوكي" width="1654" height="667" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/physics/physics-eq-5.png" download="معادلات الزخم وحفظه - قرص الهوكي.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+      <figure class="lesson-image" data-lesson-id="physics-eq-6" data-lesson-subject="فيزياء · الزخم وحفظه · معادلات" data-lesson-title="مسألة السيارة · أ وب">
+        <figcaption>
+          <span class="lesson-num">معادلتان</span>
+          <strong>مسألة السيارة · أ وب</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الزخم وحفظه - السيارة">
+          <img data-src="assets/physics/display/physics-eq-6.webp" data-srcset="assets/physics/display/physics-eq-6-sm.webp 720w, assets/physics/display/physics-eq-6.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-6.png" alt="ملخص فيزياء: معادلات الزخم وحفظه - السيارة" width="1654" height="2339" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/physics/physics-eq-6.png" download="معادلات الزخم وحفظه - السيارة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
     </div>
     <button class="nav-card go-equations" type="button" data-go="subject-physics-equations" data-scroll-to="physics-eq-group-3" style="--c:#9d8cff">
       <span class="card-text">
@@ -3335,6 +3459,22 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
+
+      <figure class="lesson-image" data-lesson-id="physics-eq-7" data-lesson-subject="فيزياء · الشغل والطاقة والآلات البسيطة · معادلات" data-lesson-title="مسألتا الشغل والقدرة · بعد السؤال ٣١١">
+        <figcaption>
+          <span class="lesson-num">معادلتان</span>
+          <strong>مسألتا الشغل والقدرة · بعد السؤال ٣١١</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الشغل والطاقة والآلات البسيطة">
+          <img data-src="assets/physics/display/physics-eq-7.webp" data-srcset="assets/physics/display/physics-eq-7-sm.webp 720w, assets/physics/display/physics-eq-7.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-7.png" alt="ملخص فيزياء: معادلات الشغل والطاقة والآلات البسيطة" width="1654" height="2339" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/physics/physics-eq-7.png" download="معادلات الشغل والطاقة والآلات البسيطة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
     </div>
     <button class="nav-card go-equations" type="button" data-go="subject-physics-equations" data-scroll-to="physics-eq-group-4" style="--c:#9d8cff">
       <span class="card-text">
@@ -3412,6 +3552,22 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
         </button>
         <div class="lesson-actions">
           <a class="lesson-download" href="assets/physics/physics-energy-3.png" download="خيارات الطاقة وحفظها الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
+        </div>
+      </figure>
+
+      <figure class="lesson-image" data-lesson-id="physics-eq-8" data-lesson-subject="فيزياء · الطاقة وحفظها · معادلات" data-lesson-title="مسألة طاقة الحركة والشغل · بعد السؤال ٣٣٩">
+        <figcaption>
+          <span class="lesson-num">معادلة</span>
+          <strong>مسألة طاقة الحركة والشغل · بعد السؤال ٣٣٩</strong>
+          <span class="lesson-current-label">يسأل المساعد عنها</span>
+        </figcaption>
+        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الطاقة وحفظها">
+          <img data-src="assets/physics/display/physics-eq-8.webp" data-srcset="assets/physics/display/physics-eq-8-sm.webp 720w, assets/physics/display/physics-eq-8.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-8.png" alt="ملخص فيزياء: معادلات الطاقة وحفظها" width="1654" height="2339" loading="lazy" decoding="async">
+          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
+        </button>
+        <div class="lesson-actions">
+          <a class="lesson-download" href="assets/physics/physics-eq-8.png" download="معادلات الطاقة وحفظها.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -4127,16 +4283,6 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
         </span>
       </button>
 
-      <button class="nav-card" type="button" data-go="test-english" style="--c:#5aa9e6">
-        <span class="card-text">
-          <strong>اختبار إنجليزي</strong>
-          <small>اختبار كامل: <span dir="ltr" lang="en">Grammar</span> و<span dir="ltr" lang="en">Real Talk</span> توصيل والتعبير · اضغط للفتح</small>
-        </span>
-        <span class="card-side">
-          <span class="symbol small" dir="ltr" aria-hidden="true">Aa</span>
-          <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
-        </span>
-      </button>
 
       <button class="nav-card" type="button" data-go="test-math" data-quiz-for="mathQuiz" data-quiz-origin="tests" data-quiz-origin-label="اختبارات" data-quiz-back-label="رجوع للاختبارات" style="--c:#f0a04b">
         <span class="card-text">
@@ -4540,27 +4686,6 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
     </div>
   </div>
 
-  <div class="view" id="view-test-english" data-title="اختبار إنجليزي · الاختبار النهائي">
-    <div class="topbar">
-      <button class="back-btn" type="button" data-go="tests"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للاختبارات</button>
-      <nav class="crumbs" aria-label="مسار التنقل">
-        <button class="crumb-btn" type="button" data-go="home">الرئيسية</button>
-        <span aria-hidden="true">/</span>
-        <button class="crumb-btn" type="button" data-go="tests">اختبارات</button>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">اختبار إنجليزي</span>
-      </nav>
-    </div>
-    <div class="view-head" style="--c:#5aa9e6">
-      <span class="symbol small" dir="ltr" aria-hidden="true">Aa</span>
-      <div>
-        <h1 tabindex="-1">اختبار إنجليزي</h1>
-        <p>٥ <span dir="ltr" lang="en">Grammar</span> + ٥ <span dir="ltr" lang="en">Grammar</span> ثانٍ + <span dir="ltr" lang="en">Real Talk</span> توصيل + التعبير · ثاني ثانوي</p>
-      </div>
-    </div>
-    <div id="engTest"><p class="eng-hint">جارٍ تحميل اختبار الإنجليزي…</p></div>
-  </div>
-
   <div class="view" id="view-test-math" data-title="اختبار رياضيات · الاختبار النهائي">
     <div class="topbar">
       <button class="back-btn" id="mathQuizBackBtn" type="button" data-go="tests"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للاختبارات</button>
@@ -4827,6 +4952,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
 <div class="image-lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
   <div class="lightbox-bar">
     <strong id="lightboxTitle"></strong>
+    <span class="lightbox-zoom-controls"><button type="button" id="lightboxZoomOut" aria-label="تصغير الصورة">−</button><button type="button" id="lightboxZoomReset" aria-label="إعادة حجم الصورة">١٠٠٪</button><button type="button" id="lightboxZoomIn" aria-label="تكبير الصورة">+</button></span>
     <button class="lightbox-close" id="lightboxClose" type="button">✕ إغلاق</button>
   </div>
   <div class="lightbox-scroll" id="lightboxScroll" dir="ltr">
@@ -4834,7 +4960,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <img id="lightboxImage" alt="" decoding="async">
     </button>
   </div>
-  <p class="lightbox-hint">اضغط الصورة للتكبير أكثر، واضغطها مرة ثانية للتصغير</p>
+  <p class="lightbox-hint">قرّب بإصبعين أو عجلة الماوس، واسحب للتحريك، واضغط مرتين للتكبير أو الإعادة</p>
 </div>
 
 <!-- مساعد الذكاء الاصطناعي: زر عائم ولوحة محادثة -->
@@ -4868,6 +4994,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
     <p class="ai-count" dir="ltr"><span id="aiCount">0</span> / 1000</p>
   </form>
 </section>
-<script src="assets/js/main.js?v=20261229-ready-fix2"></script>
+
+<script src="assets/js/main.js?v=20261229-fixall1"></script>
 </body>
 </html>

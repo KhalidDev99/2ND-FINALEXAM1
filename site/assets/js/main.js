@@ -106,12 +106,12 @@ function toggleTheme(){
   var light=document.documentElement.classList.toggle('light');
   document.documentElement.style.background=light?'#eef2e6':'#070e1a';
   try{localStorage.setItem('finalExamTheme',light?'light':'dark')}catch(e){}
-  document.getElementById('themeBtn').textContent=light?'☾ الوضع الداكن':'☀ الوضع الفاتح';
+  var tb=document.getElementById('themeBtn');tb.textContent=light?'☾':'☀';tb.setAttribute('aria-label',light?'الوضع الداكن':'الوضع الفاتح');tb.title=light?'الوضع الداكن':'الوضع الفاتح';
 }
 try{
   if(localStorage.getItem('finalExamTheme')==='light'){
     document.documentElement.classList.add('light');
-    document.getElementById('themeBtn').textContent='☾ الوضع الداكن';
+    var tb=document.getElementById('themeBtn');tb.textContent='☾';tb.setAttribute('aria-label','الوضع الداكن');tb.title='الوضع الداكن';
   }
 }catch(e){}
 
@@ -120,7 +120,23 @@ try{
 // ملفات مستقلة بأسمائها الكاملة هنا، تُطلب عند الحاجة فقط فتفتح الصفحة
 // الأولى بأقل وزن ممكن حتى على نت ضعيف، وكل جزء يصل شوي شوي عند طلبه.
 var scriptPromises={};
-function loadScript(src){if(!scriptPromises[src]){scriptPromises[src]=new Promise(function(resolve,reject){var key=String(src).split('?')[0];var code=window.__SCRIPTS&&window.__SCRIPTS[key];if(code==null){delete scriptPromises[src];reject(new Error(src));return;}try{var s=document.createElement('script');s.textContent=code;document.head.appendChild(s);resolve();}catch(e){delete scriptPromises[src];reject(e);}});}return scriptPromises[src];}
+function loadScript(src){
+  if(!scriptPromises[src]){
+    scriptPromises[src]=new Promise(function(resolve,reject){
+      var script=document.createElement('script');
+      script.src=src;
+      script.async=true;
+      script.onload=function(){resolve();};
+      script.onerror=function(){
+        delete scriptPromises[src];
+        script.remove();
+        reject(new Error(src));
+      };
+      document.head.appendChild(script);
+    });
+  }
+  return scriptPromises[src];
+}
 window.__loadScript=loadScript;
 
 // بنك كل اختبار باسمه الحرفي الكامل، ويُحمّل مع محرك الاختبارات
@@ -143,7 +159,7 @@ function loadQuizFor(viewId){
   var bank=TEST_BANKS[viewId];
   if(!bank)return;
   loadScript(bank).catch(function(){});
-  loadScript('assets/js/quiz.js?v=20261229-grade8s').catch(function(){
+  loadScript('assets/js/quiz.js?v=20261229-fixall1').catch(function(){
     var avail=document.getElementById(TEST_AVAIL[viewId]);
     if(avail)avail.textContent=
       'ما قدرنا نحمّل الاختبار، تأكد من النت وارجع ادخل الصفحة مرة ثانية.';
@@ -169,39 +185,29 @@ viewShownHooks.push(loadQuizFor);
 // النماذج أو صفحة حلّها، وصور الإجابات لا تُطلب إلا بعد إظهارها.
 function loadReadyFor(viewId){
   if(viewId==='view-subject-chemistry-ready-all'||viewId==='view-subject-chemistry-ready-choice'||viewId==='view-subject-chemistry-ready-solve'){
-    loadScript('assets/js/ready.js?v=20261229-ready-fix2').catch(function(){});
+    loadScript('assets/js/ready.js?v=20261229-fixall1').catch(function(){});
   }
 }
 viewShownHooks.push(loadReadyFor);
-// الإنجليزي: قواعد Grammar وأسئلتها وReal Talk والتعبير واختباره الكامل
-// في ملف واحد يُطلب فقط عند دخول أي صفحة إنجليزي، لا قبلها.
-var ENGLISH_VIEWS={'view-subject-english-grammar':1,'view-subject-english-real-talk':1,
-  'view-subject-english-writing':1,'view-test-english':1};
-function loadEnglishFor(viewId){
-  if(ENGLISH_VIEWS[viewId]){
-    /* English content removed */
-  }
-}
-viewShownHooks.push(loadEnglishFor);
 document.addEventListener('click',function(e){
   if(window.__readyExamInit||!e.target.closest)return;
   var btn=e.target.closest('[data-ready-model]');
   if(!btn)return;
   e.preventDefault();e.stopPropagation();
   btn.setAttribute('aria-busy','true');
-  loadScript('assets/js/ready.js?v=20261229-ready-fix2').then(function(){
+  loadScript('assets/js/ready.js?v=20261229-fixall1').then(function(){
     btn.removeAttribute('aria-busy');btn.click();
   }).catch(function(){btn.removeAttribute('aria-busy');});
 },true);
 var initialView=document.querySelector('.view.active');
-if(initialView){loadQuizFor(initialView.id);loadReadyFor(initialView.id);loadEnglishFor(initialView.id);} loadScript('assets/js/ready.js?v=20261229-ready-fix2').catch(function(){});
+if(initialView){loadQuizFor(initialView.id);loadReadyFor(initialView.id);}
 
 // المساعد: لا يُحمّل أبداً من نفسه حتى يبقى الموقع خفيفاً على كل
 // اتصال؛ يُطلب فقط عند أول ضغطة فعلية على زر المساعد أو زر سؤال
 // صورة أو تكبيرها، ثم تُعاد الضغطة نفسها بعد وصوله.
 var aiLoaded=false;
 function ensureAI(){
-  return loadScript('assets/js/ai.js?v=20261229-ready-choice1').then(function(){aiLoaded=true;});
+  return loadScript('assets/js/ai.js?v=20261229-fixall1').then(function(){aiLoaded=true;});
 }
 document.addEventListener('click',function(e){
   if(aiLoaded||!e.target.closest)return;
@@ -305,4 +311,61 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
   window.addEventListener('resize',sync,{passive:true});
   document.addEventListener('focusin',sync);
   document.addEventListener('focusout',function(){setTimeout(sync,60);});
+})();
+
+
+// ---------- الحساب والمهمة: كود كسول لا يُطلب إلا عند الحاجة ----------
+// زر الحساب وصورة الحساب و«الحساب» في الدرج وصح «المهمة» على كل
+// صورة تحديد/ملخص. بدون جلسة محفوظة لا يُطلب كود الحساب أبداً.
+(function(){
+  var accountPromise=null;
+  window.__ensureAccount=function(){
+    if(!accountPromise){
+      accountPromise=loadScript('assets/js/account.js?v=20261229-fixall1')
+        .catch(function(e){accountPromise=null;throw e;});
+    }
+    return accountPromise;
+  };
+  function openAccount(){
+    window.__ensureAccount().then(function(){
+      if(window.__accountOpen)window.__accountOpen();
+    }).catch(function(){});
+  }
+  ['accountBtn','menuAccountBtn','readyAccountBtn'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el)el.addEventListener('click',openAccount);
+  });
+  // صح صغيرة على كل صورة: إضافتها إلى «المهمة» أو إزالتها منها
+  document.querySelectorAll('.lesson-image[data-lesson-id]').forEach(function(fig){
+    if(fig.querySelector('.fav-check'))return;
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='fav-check';
+    btn.textContent='✓';
+    btn.setAttribute('aria-pressed','false');
+    btn.setAttribute('aria-label','أضف هذه الصورة إلى المهمة');
+    btn.title='المهمة';
+    btn.addEventListener('click',function(e){
+      e.preventDefault();e.stopPropagation();
+      window.__ensureAccount().then(function(){
+        if(window.__toggleFavorite)window.__toggleFavorite(fig,btn);
+      }).catch(function(){});
+    });
+    fig.appendChild(btn);
+  });
+  function accountViewHook(viewId){
+    if(viewId==='view-important'){
+      window.__ensureAccount().then(function(){
+        if(window.__renderImportant)window.__renderImportant();
+      }).catch(function(){});
+    }
+  }
+  viewShownHooks.push(accountViewHook);
+  var hasSession=false;
+  try{hasSession=!!localStorage.getItem('finalExamAccountToken');}catch(e){}
+  if(hasSession){
+    // جلسة محفوظة: حمّل الحساب بعد أول رسم لعرض الصورة والصحات
+    if(window.requestIdleCallback)requestIdleCallback(function(){window.__ensureAccount().catch(function(){});},{timeout:1500});
+    else setTimeout(function(){window.__ensureAccount().catch(function(){});},400);
+  }
+  if(initialView)accountViewHook(initialView.id);
 })();

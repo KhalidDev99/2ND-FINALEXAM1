@@ -33,7 +33,7 @@
 // الأسئلة حتى المتشابهة» لأن لا متشابه فيه، وخياراته
 // وترتيب أسئلته كما هي دون خلط، ونطاقه شامل أو صفحة أو أكثر أو سؤال بعينه.
 // بنك أسئلة الكيمياء: ٢٣ موضوعاً في ست وحدات (الخامسة غير موجودة في
-// التحديد)، ٢٠٤ أسئلة (٦٧ صح وخطأ و٧٠ اختيارات و٦٧ كتابة) على ١٧٤
+// التحديد)، ٢٢٣ سؤالاً (٦٧ صح وخطأ و٧٠ اختيارات و٨٦ كتابة) على ١٧٤
 // معلومة بنفس صيغة بنك الكفايات والأحياء، كلها من ملخص الكيمياء
 // بالتحديد فقط وكل معلومة فيه لها سؤالها برقمها وحده دون استثناء،
 // ونطاقها شامل أو وحدة أو موضوع.
@@ -1301,6 +1301,15 @@
     $(p+'ResultText').innerHTML='أصبت في <b class="ok">'+toAr(quiz.correct)+
       '</b> وأخطأت في <b class="no">'+toAr(quiz.wrong)+'</b> من '+toAr(total)+' سؤالاً.';
     renderWeakPoints();
+    try{
+      var acctToken=localStorage.getItem('finalExamAccountToken');
+      if(acctToken&&total>0&&typeof AI_WORKER_URL!=='undefined'){
+        fetch(AI_WORKER_URL+'/api/account/quiz-results',{method:'POST',
+          headers:{'Content-Type':'application/json',Authorization:'Bearer '+acctToken},
+          body:JSON.stringify({subject:cfg.subjectName||'',correct:quiz.correct,total:total})
+        }).catch(function(){});
+      }
+    }catch(e){}
     var review=$(p+'Review'),list=$(p+'ReviewList');
     list.innerHTML='';
     review.hidden=quiz.mistakes.length===0;

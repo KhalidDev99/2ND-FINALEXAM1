@@ -1360,12 +1360,13 @@
     }
   });
 
-  // زر «اسأل المساعد عن هذه الصورة» تحت كل صورة يثبّت كودها ويفتح المساعد
-  document.querySelectorAll('[data-ask-lesson]').forEach(function(btn){
-    btn.addEventListener('click',function(){
-      setSelectedLesson(btn.closest('[data-lesson-id]'),true);
-      openPanel();
-    });
+  // زر «اسأل المساعد عن هذه الصورة» تحت كل صورة يثبّت كودها ويفتح المساعد.
+  // تفويض على الصفحة كلها حتى تعمل نسخ الصور في «المهمة» أيضاً.
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest?e.target.closest('[data-ask-lesson]'):null;
+    if(!btn)return;
+    setSelectedLesson(btn.closest('[data-lesson-id]'),true);
+    openPanel();
   });
 
   // زر «اسأل المساعد عن هذا النموذج» في صفحة حل اختبار جاهز
@@ -1388,11 +1389,15 @@
   function closeLightbox(){
     lightbox.hidden=true;
     lightbox.classList.remove('zoomed');
+    if(window.__lightboxResetZoom)window.__lightboxResetZoom();
     document.body.classList.remove('lightbox-open');
     if(lightboxReturnFocus)lightboxReturnFocus.focus();
   }
-  document.querySelectorAll('[data-zoom-image]').forEach(function(btn){
-    btn.addEventListener('click',function(){
+  // تفويض حتى تعمل نسخ الصور في «المهمة» مثل الأصلية تماماً
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest?e.target.closest('[data-zoom-image]'):null;
+    if(!btn||lightbox.contains(btn))return;
+    {
       var figure=btn.closest('[data-lesson-id]');
       var img=btn.querySelector('img');
       setSelectedLesson(figure,false);
@@ -1407,34 +1412,124 @@
       lightboxToken++;
       lightboxImage.alt=img.alt;
       lightbox.classList.remove('zoomed');
+      if(window.__lightboxResetZoom)window.__lightboxResetZoom();
       lightbox.hidden=false;
       document.body.classList.add('lightbox-open');
       lightboxReturnFocus=btn;
       lightboxClose.focus();
-    });
+    }
   });
-  lightboxImageBtn.addEventListener('click',function(){
-    var zoomed=lightbox.classList.toggle('zoomed');
-    if(zoomed&&lightboxFull&&lightboxImage.src!==lightboxFull){
-      var token=lightboxToken,full=lightboxFull;
-      var pre=new Image();
-      pre.onload=function(){
-        if(token===lightboxToken)lightboxImage.src=full;
-      };
+  // تكبير عام: قرص إصبعين، عجلة ماوس، سحب للتحريك، نقر مزدوج، وأزرار +/−
+  var lbScale=1,lbX=0,lbY=0,lbPointers=new Map(),lbGesture=null,lbSuppressClick=false;
+  var lbLastTap=null; // نقر مزدوج باللمس: سفاري الجوال لا يضمن dblclick
+  function lbClamp(v,a,b){return Math.max(a,Math.min(b,v));}
+  function lbApply(){
+    lbScale=lbClamp(lbScale,1,5);
+    if(lbScale===1){lbX=0;lbY=0;}
+    var maxX=(lightboxImageBtn.offsetWidth*(lbScale-1))/2+40;
+    var maxY=(lightboxImageBtn.offsetHeight*(lbScale-1))/2+40;
+    lbX=lbClamp(lbX,-maxX,maxX);lbY=lbClamp(lbY,-maxY,maxY);
+    lightboxImageBtn.style.transform='translate('+lbX+'px,'+lbY+'px) scale('+lbScale+')';
+    lightbox.classList.toggle('zoomed',lbScale>1.01);
+    var reset=document.getElementById('lightboxZoomReset');
+    if(reset)reset.textContent=Math.round(lbScale*100).toLocaleString('ar-EG')+'٪';
+    if(lbScale>1.01&&lightboxFull&&lightboxImage.src!==lightboxFull){
+      var token=lightboxToken,full=lightboxFull,pre=new Image();
+      pre.onload=function(){if(token===lightboxToken)lightboxImage.src=full;};
       pre.src=full;
     }
-    if(zoomed){
-      requestAnimationFrame(function(){
-        lightboxScroll.scrollLeft=(lightboxScroll.scrollWidth-lightboxScroll.clientWidth)/2;
-        lightboxScroll.scrollTop=Math.max(0,(lightboxScroll.scrollHeight-lightboxScroll.clientHeight)/4);
-      });
+  }
+  function lbReset(){lbScale=1;lbX=0;lbY=0;lbApply();}
+  function lbZoomAt(factor,cx,cy){
+    var old=lbScale,next=lbClamp(old*factor,1,5);
+    if(next===old)return;
+    var rect=lightboxScroll.getBoundingClientRect();
+    var px=(cx==null?rect.left+rect.width/2:cx)-(rect.left+rect.width/2);
+    var py=(cy==null?rect.top+rect.height/2:cy)-(rect.top+rect.height/2);
+    lbX=px-(px-lbX)*(next/old);
+    lbY=py-(py-lbY)*(next/old);
+    lbScale=next;lbApply();
+  }
+  window.__lightboxResetZoom=lbReset;
+  lightboxImageBtn.addEventListener('click',function(e){
+    if(lbSuppressClick){lbSuppressClick=false;e.preventDefault();return;}
+  });
+  lightboxImageBtn.addEventListener('dblclick',function(e){
+    e.preventDefault();
+    if(lbScale>1.01)lbReset();else lbZoomAt(2.2,e.clientX,e.clientY);
+  });
+  lightboxScroll.addEventListener('wheel',function(e){
+    e.preventDefault();
+    lbZoomAt(Math.exp(-e.deltaY*0.0015),e.clientX,e.clientY);
+  },{passive:false});
+  ['gesturestart','gesturechange'].forEach(function(name){
+    lightboxScroll.addEventListener(name,function(e){e.preventDefault();},{passive:false});
+  });
+  lightboxScroll.addEventListener('pointerdown',function(e){
+    if(e.target.closest&&e.target.closest('.lightbox-bar'))return;
+    lightboxScroll.setPointerCapture(e.pointerId);
+    lbPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(lbPointers.size===2){
+      var pts=Array.from(lbPointers.values());
+      lbGesture={type:'pinch',dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),
+        midX:(pts[0].x+pts[1].x)/2,midY:(pts[0].y+pts[1].y)/2,scale:lbScale,x:lbX,y:lbY};
     }else{
-      lightboxScroll.scrollLeft=0;
-      lightboxScroll.scrollTop=0;
+      lbGesture={type:'pan',x:e.clientX,y:e.clientY,lbX:lbX,lbY:lbY,moved:false};
     }
   });
+  lightboxScroll.addEventListener('pointermove',function(e){
+    if(!lbPointers.has(e.pointerId)||!lbGesture)return;
+    lbPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(lbGesture.type==='pinch'&&lbPointers.size>=2){
+      var pts=Array.from(lbPointers.values());
+      var dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+      var midX=(pts[0].x+pts[1].x)/2,midY=(pts[0].y+pts[1].y)/2;
+      lbScale=lbGesture.scale;lbX=lbGesture.x;lbY=lbGesture.y;
+      lbZoomAt(dist/Math.max(1,lbGesture.dist),midX,midY);
+      lbX+=midX-lbGesture.midX;lbY+=midY-lbGesture.midY;lbApply();
+      lbSuppressClick=true;
+    }else if(lbGesture.type==='pan'&&lbScale>1.01){
+      var dx=e.clientX-lbGesture.x,dy=e.clientY-lbGesture.y;
+      if(Math.hypot(dx,dy)>4)lbGesture.moved=true;
+      lbX=lbGesture.lbX+dx;lbY=lbGesture.lbY+dy;lbApply();
+      if(lbGesture.moved)lbSuppressClick=true;
+    }
+  });
+  function lbEndPointer(e){
+    var wasPan=lbGesture&&lbGesture.type==='pan'&&!lbGesture.moved;
+    lbPointers.delete(e.pointerId);
+    if(e.type==='pointerup'&&wasPan&&e.pointerType!=='mouse'&&lbPointers.size===0){
+      var now=performance.now();
+      if(lbLastTap&&now-lbLastTap.t<380&&
+         Math.hypot(e.clientX-lbLastTap.x,e.clientY-lbLastTap.y)<44){
+        lbLastTap=null;lbSuppressClick=true;
+        if(lbScale>1.01)lbReset();else lbZoomAt(2.2,e.clientX,e.clientY);
+      }else{
+        lbLastTap={t:now,x:e.clientX,y:e.clientY};
+      }
+    }
+    if(lbPointers.size===1){
+      var p=Array.from(lbPointers.values())[0];
+      lbGesture={type:'pan',x:p.x,y:p.y,lbX:lbX,lbY:lbY,moved:true};
+    }else if(lbPointers.size===0)lbGesture=null;
+  }
+  lightboxScroll.addEventListener('pointerup',lbEndPointer);
+  lightboxScroll.addEventListener('pointercancel',lbEndPointer);
+  var lbIn=document.getElementById('lightboxZoomIn');
+  var lbOut=document.getElementById('lightboxZoomOut');
+  var lbResetBtn=document.getElementById('lightboxZoomReset');
+  if(lbIn)lbIn.addEventListener('click',function(){lbZoomAt(1.35);});
+  if(lbOut)lbOut.addEventListener('click',function(){lbZoomAt(1/1.35);});
+  if(lbResetBtn)lbResetBtn.addEventListener('click',lbReset);
   lightboxClose.addEventListener('click',closeLightbox);
+  // التقاط المؤشر على منطقة التمرير يعيد توجيه click إليها، فلا نغلق
+  // إذا بدأت الضغطة على الصورة نفسها (تكبير/سحب)، فقط على الفراغ حولها
+  var lbDownOnImage=false;
+  lightboxScroll.addEventListener('pointerdown',function(e){
+    lbDownOnImage=!!(e.target.closest&&e.target.closest('#lightboxImageBtn'));
+  },true);
   lightbox.addEventListener('click',function(e){
+    if(lbDownOnImage){lbDownOnImage=false;return;}
     if(e.target===lightbox||e.target===lightboxScroll)closeLightbox();
   });
   document.addEventListener('keydown',function(e){

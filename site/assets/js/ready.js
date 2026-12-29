@@ -149,7 +149,7 @@
     lastLabel[kind]=null;
     setStackWidth(kind);
     measure(kind);
-    if(kind==='q')resizeStrokedCanvases();
+    if(kind==='q'){resizeStrokedCanvases();if(typeof renderAllPins==='function')renderAllPins();}
     updatePageLabel(kind);
     idleDecode(laterImgs);
   }
@@ -328,6 +328,7 @@
       redrawPage(ed.page);
     }
     updateUndoClear();
+    if(typeof notifyChanged==='function')notifyChanged();
   }
   function placeTextEditor(ed,ensure){
     ed.wrap.style.left=(ed.bx*100)+'%';
@@ -870,7 +871,7 @@
         return;
       }
       var canvas=e.target.closest?e.target.closest('[data-ready-canvas]'):null;
-      if(kind==='q'&&state.tool==='text'&&canvas&&!suppressTap){
+      if(kind==='q'&&(state.tool==='text'||state.tool==='mark'||state.tool==='note')&&canvas&&!suppressTap){
         mode='texttap';
         textTap={x:e.clientX,y:e.clientY,t:performance.now(),
           page:parseInt(canvas.getAttribute('data-ready-canvas'),10),
@@ -940,7 +941,8 @@
       if(mode==='texttap'){
         var tap=textTap;textTap=null;mode=null;
         if(!cancelled&&tap&&performance.now()-tap.t<700){
-          openTextEditor(tap.page,tap.pt);
+          if(state.tool==='mark'||state.tool==='note')placePin(tap.page,tap.pt);
+          else openTextEditor(tap.page,tap.pt);
         }
         return;
       }
@@ -953,7 +955,7 @@
         return;
       }
       if(pointers.size>0)return;
-      if(mode==='draw'){drawing=null;mode=null;updateUndoClear();}
+      if(mode==='draw'){drawing=null;mode=null;updateUndoClear();notifyChanged();}
       else if(mode==='pan'&&pan){
         mode=null;
         if(cancelled)commitPan();else releasePan(e.pointerType);
@@ -994,6 +996,235 @@
     openTextEditor(parseInt(canvas.getAttribute('data-ready-canvas'),10),[0.85,0.25]);
   });
 
+
+  // ---------- حفظ الحساب: رسومات وعلامات وملاحظات النموذج ----------
+  var pins={}; // model -> {marks:[],notes:[]}
+  var syncedModels={},dirtyModels={},saveTimer=null,syncBusy=false;
+  function modelPins(model){
+    if(!pins[model])pins[model]={marks:[],notes:[]};
+    return pins[model];
+  }
+  function accountToken(){
+    try{return localStorage.getItem('finalExamAccountToken')||'';}catch(e){return '';}
+  }
+  function accountName(){
+    try{return localStorage.getItem('finalExamAccountUser')||'';}catch(e){return '';}
+  }
+  function setAccountStatus(text){
+    var el=$('readyAccountStatus');if(el)el.textContent=text;
+    var btn=$('readyAccountBtn');
+    if(btn)btn.textContent=accountToken()?('حساب '+accountName()):'الحساب';
+  }
+  function serializeModel(model){
+    var out={version:1,strokes:{},marks:modelPins(model).marks,notes:modelPins(model).notes,updatedAt:Date.now()};
+    Object.keys(strokes).forEach(function(k){
+      var parts=k.split(':');
+      if(parseInt(parts[0],10)===model&&strokes[k].length)out.strokes[parts[1]]=strokes[k];
+    });
+    return out;
+  }
+  function strokeSig(s){try{return JSON.stringify(s);}catch(e){return '';}}
+  function applyModelData(model,data,merge){
+    if(!data)return;
+    var incoming=data.strokes||{};
+    Object.keys(incoming).forEach(function(page){
+      var key=model+':'+page;
+      if(!merge||!strokes[key]||!strokes[key].length){
+        strokes[key]=incoming[page]||[];
+      }else{
+        var seen={};
+        strokes[key].forEach(function(s){seen[strokeSig(s)]=1;});
+        (incoming[page]||[]).forEach(function(s){
+          if(!seen[strokeSig(s)])strokes[key].push(s);
+        });
+      }
+    });
+    ['marks','notes'].forEach(function(kind){
+      var list=data[kind]||[];
+      if(!merge||!modelPins(model)[kind].length){
+        modelPins(model)[kind]=list;
+      }else{
+        var byId={};
+        modelPins(model)[kind].forEach(function(x){byId[x.id]=x;});
+        list.forEach(function(x){if(!byId[x.id])modelPins(model)[kind].push(x);});
+      }
+    });
+    // سجل التراجع من المحفوظ بترتيب الصفحات
+    strokeOrder=strokeOrder.filter(function(e){return e.key.indexOf(model+':')!==0;});
+    Object.keys(strokes).filter(function(k){return k.indexOf(model+':')===0;})
+      .sort().forEach(function(k){
+        strokes[k].forEach(function(s){strokeOrder.push({key:k,stroke:s});});
+      });
+    if(model===state.model){
+      for(var p=1;p<=MODELS[model].q;p++){redrawPage(p);renderPins(p);}
+      updateUndoClear();
+    }
+  }
+  function apiReady(path,method,body){
+    return fetch(AI_WORKER_URL+path,{
+      method:method||'GET',
+      headers:Object.assign({'Content-Type':'application/json'},
+        accountToken()?{Authorization:'Bearer '+accountToken()}:{}),
+      body:body?JSON.stringify(body):undefined
+    }).then(function(r){
+      return r.json().catch(function(){return {};}).then(function(data){
+        if(!r.ok)throw new Error(data.error||'ما ضبط الحفظ');
+        return data;
+      });
+    });
+  }
+  function saveModel(model){
+    if(!accountToken()){setAccountStatus('بدون حساب الحل ما ينحفظ.');return Promise.resolve();}
+    if(syncBusy){dirtyModels[model]=true;return Promise.resolve();}
+    syncBusy=true;
+    setAccountStatus('يُحفظ في حسابك…');
+    return apiReady('/api/account/ready/'+model,'PUT',{data:serializeModel(model)})
+      .then(function(){
+        dirtyModels[model]=false;syncedModels[model]=true;
+        setAccountStatus('محفوظ في حسابك ✓');
+      })
+      .catch(function(){
+        dirtyModels[model]=true;
+        setAccountStatus('ما انحفظ، تأكد من النت وبيُعاد الحفظ.');
+      })
+      .then(function(){
+        syncBusy=false;
+        if(dirtyModels[model])scheduleSave(model);
+      });
+  }
+  function scheduleSave(model){
+    if(!accountToken())return;
+    dirtyModels[model]=true;
+    if(saveTimer)clearTimeout(saveTimer);
+    saveTimer=setTimeout(function(){saveModel(model);},800);
+  }
+  function notifyChanged(){
+    if(accountToken())scheduleSave(state.model);
+    else setAccountStatus('بدون حساب الحل ما ينحفظ.');
+  }
+  function loadModelFromAccount(model){
+    if(!accountToken()){setAccountStatus('بدون حساب الحل ما ينحفظ.');return;}
+    setAccountStatus('يُجلب حفظك…');
+    apiReady('/api/account/ready/'+model).then(function(res){
+      var hadLocal=Object.keys(strokes).some(function(k){
+        return k.indexOf(model+':')===0&&strokes[k].length;
+      })||modelPins(model).marks.length||modelPins(model).notes.length;
+      applyModelData(model,res.data,hadLocal&&!syncedModels[model]);
+      syncedModels[model]=true;
+      setAccountStatus('محفوظ في حسابك ✓');
+      if(hadLocal&&res.data)scheduleSave(model);
+    }).catch(function(){
+      setAccountStatus('ما قدرنا نجلب حفظك، تأكد من النت.');
+    });
+  }
+  function renderPins(page){
+    var fig=qStack.querySelector('[data-ready-page="'+page+'"]');
+    if(!fig)return;
+    fig.querySelectorAll('.ready-pin').forEach(function(el){el.remove();});
+    var data=modelPins(state.model);
+    [['mark',data.marks],['note',data.notes]].forEach(function(pair){
+      pair[1].filter(function(x){return x.page===page;}).forEach(function(pin){
+        var btn=document.createElement('button');
+        btn.type='button';
+        btn.className='ready-pin ready-pin-'+pair[0];
+        btn.style.left=(pin.x*100)+'%';
+        btn.style.top=(pin.y*100)+'%';
+        btn.textContent=pair[0]==='mark'?'★':'✎';
+        btn.title=pair[0]==='mark'?'علامة مهمة، اضغط لحذفها':(pin.text||'ملاحظة');
+        btn.setAttribute('aria-label',btn.title);
+        btn.addEventListener('pointerdown',function(e){e.stopPropagation();});
+        btn.addEventListener('click',function(e){
+          e.preventDefault();e.stopPropagation();
+          if(pair[0]==='mark'){
+            modelPins(state.model).marks=modelPins(state.model).marks.filter(function(x){return x.id!==pin.id;});
+            renderPins(page);notifyChanged();
+          }else openNoteEditor(page,pin);
+        });
+        fig.appendChild(btn);
+      });
+    });
+  }
+  function renderAllPins(){
+    for(var p=1;p<=MODELS[state.model].q;p++)renderPins(p);
+  }
+  function openNoteEditor(page,existing,pt){
+    closeNoteEditor();
+    var wrap=document.createElement('div');
+    wrap.className='ready-note-editor';
+    wrap.innerHTML='<label>ملاحظة<textarea rows="3" maxlength="500" placeholder="اكتب ملاحظتك"></textarea></label>'+
+      '<div class="ready-note-actions"><button type="button" class="is-done">حفظ</button>'+
+      (existing?'<button type="button" class="is-delete">حذف</button>':'')+
+      '<button type="button" class="is-cancel">إلغاء</button></div>';
+    document.body.appendChild(wrap);
+    var area=wrap.querySelector('textarea');
+    if(existing)area.value=existing.text||'';
+    area.focus();
+    wrap.querySelector('.is-done').addEventListener('click',function(){
+      var text=area.value.trim();
+      if(!text){closeNoteEditor();return;}
+      if(existing){existing.text=text;existing.updatedAt=Date.now();}
+      else modelPins(state.model).notes.push({
+        id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+        page:page,x:pt[0],y:pt[1],text:text,createdAt:Date.now(),updatedAt:Date.now()
+      });
+      closeNoteEditor();renderPins(page);notifyChanged();
+    });
+    var del=wrap.querySelector('.is-delete');
+    if(del)del.addEventListener('click',function(){
+      modelPins(state.model).notes=modelPins(state.model).notes.filter(function(x){return x.id!==existing.id;});
+      closeNoteEditor();renderPins(page);notifyChanged();
+    });
+    wrap.querySelector('.is-cancel').addEventListener('click',closeNoteEditor);
+    wrap.addEventListener('pointerdown',function(e){e.stopPropagation();});
+  }
+  function closeNoteEditor(){
+    var old=document.querySelector('.ready-note-editor');
+    if(old)old.remove();
+  }
+  function placePin(page,pt){
+    if(!accountToken()){
+      setAccountStatus('سجّل دخولك عشان تحفظ العلامات والملاحظات.');
+      if(window.__ensureAccount)window.__ensureAccount().then(function(){
+        if(window.__accountOpen)window.__accountOpen();
+      }).catch(function(){});
+      return;
+    }
+    if(state.tool==='mark'){
+      modelPins(state.model).marks.push({
+        id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+        page:page,x:pt[0],y:pt[1],createdAt:Date.now(),updatedAt:Date.now()
+      });
+      renderPins(page);notifyChanged();
+    }else if(state.tool==='note'){
+      openNoteEditor(page,null,pt);
+    }
+  }
+  window.addEventListener('account-changed',function(e){
+    if(e.detail&&e.detail.loggedIn){
+      syncedModels={};
+      loadModelFromAccount(state.model);
+    }else{
+      strokes={};strokeOrder=[];pins={};syncedModels={};dirtyModels={};
+      buildStack('q');updateUndoClear();
+      setAccountStatus('بدون حساب الحل ما ينحفظ.');
+    }
+  });
+  window.addEventListener('online',function(){
+    Object.keys(dirtyModels).forEach(function(m){if(dirtyModels[m])saveModel(parseInt(m,10));});
+  });
+  window.__readyAccount={
+    openModelAt:function(model,page){
+      openModel(model,true);
+      setTimeout(function(){
+        var fig=qStack.querySelector('[data-ready-page="'+page+'"]');
+        if(fig)qViewport.scrollTop=Math.max(0,fig.offsetTop-8);
+      },160);
+    },
+    currentModel:function(){return state.model;},
+    serialize:serializeModel,
+    load:loadModelFromAccount
+  };
+
   // ---------- فتح نموذج والأدوات ----------
   function openModel(model,goToSolve){
     closeTextEditor(true);
@@ -1021,6 +1252,7 @@
     qViewport.scrollTop=0;qViewport.scrollLeft=0;
     updateUndoClear();
     publishState();
+    loadModelFromAccount(model);
     if(goToSolve){
       if(location.hash==='#subject-chemistry-ready-solve'){
         if(typeof showView==='function')showView('subject-chemistry-ready-solve',true);
@@ -1055,7 +1287,10 @@
     qStack.classList.toggle('tool-hand',tool==='hand');
     qStack.classList.toggle('tool-eraser',tool==='eraser');
     qStack.classList.toggle('tool-text',tool==='text');
-    $('readyHint').textContent=tool==='hand'
+    qStack.classList.toggle('tool-pin',tool==='mark'||tool==='note');
+    $('readyHint').textContent=tool==='mark'?'العلامة مفعّلة: اضغط مكان المهم، واضغط العلامة لحذفها. تنحفظ بحسابك.'
+      :tool==='note'?'الملاحظة مفعّلة: اضغط مكانها واكتب، واضغط علامتها لتعديلها أو حذفها. تنحفظ بحسابك.'
+      :tool==='hand'
       ?'التمرير مفعّل: مرّر بإصبع واحد بين الصفحات المتصلة، وبإصبعين كبّر وصغّر وحرّك مباشرة.'
       :tool==='text'
         ?'النص مفعّل: اضغط مكان الإجابة واكتب، والمساحة تتمدد مع كلامك ولا ينزل سطر إلا إذا امتلأ عرض الصفحة. اسحب زوايا الصندوق للتمديد بنفسك، و«حرّك» للتحريك، وA−/A+ لحجم الخط، والألوان و«حذف» من الشريط، واضغط نصاً مكتوباً لتعديله. السحب على الصفحة يمرّرها، وبإصبعين كبّر وصغّر.'
@@ -1094,14 +1329,14 @@
       redrawPage(page);
       break;
     }
-    updateUndoClear();
+    updateUndoClear();notifyChanged();
   });
   $('readyClear').addEventListener('click',function(){
     var page=state.qPage;
     strokes[strokeKey(page)]=[];
     strokeOrder=strokeOrder.filter(function(e){return e.key!==strokeKey(page);});
     redrawPage(page);
-    updateUndoClear();
+    updateUndoClear();notifyChanged();
   });
 
   toggleBtn.addEventListener('click',function(){
