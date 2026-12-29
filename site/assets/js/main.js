@@ -146,7 +146,7 @@ var TEST_BANKS={
   'view-test-biology':'assets/banks/ahyaa.js?v=20261228-ahyaa1',
   'view-test-physics':'assets/banks/physics.js',
   'view-test-math':'assets/banks/math.js',
-  'view-test-chemistry':'assets/banks/chemistry.js?v=20261228-chem-summary2'
+  'view-test-chemistry':'assets/banks/chemistry.js?v=20261229-define1'
 };
 var TEST_AVAIL={
   'view-test-qudrat':'quizAvail',

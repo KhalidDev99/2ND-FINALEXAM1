@@ -1552,7 +1552,7 @@
   });
 
   registerQuiz({
-    prefix:'chemQuiz',subjectName:'كيمياء',bankKey:'chemistry',bankSrc:'assets/banks/chemistry.js?v=20261228-chem-summary2',viewId:'view-test-chemistry',
+    prefix:'chemQuiz',subjectName:'كيمياء',bankKey:'chemistry',bankSrc:'assets/banks/chemistry.js?v=20261229-define1',viewId:'view-test-chemistry',
     classify:function(item){return{point:item.picture,sub:''};},
     sourceText:function(item){return item.group+' · '+item.picture;},
     reviewSource:function(item,info){
