@@ -321,7 +321,7 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
   var accountPromise=null;
   window.__ensureAccount=function(){
     if(!accountPromise){
-      accountPromise=loadScript('assets/js/account.js?v=20261229-groups2')
+      accountPromise=loadScript('assets/js/account.js?v=20261229-groups3')
         .catch(function(e){accountPromise=null;throw e;});
     }
     return accountPromise;
@@ -369,7 +369,16 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
     });
     fig.appendChild(btn);
     var actions=fig.querySelector('.lesson-actions');
-    if(actions&&!actions.querySelector('.lesson-save-group')){
+    if(!actions){
+      // صور الكفايات بلا حاوية أزرار: أنشئها وانقل زر المساعد إليها
+      // حتى يظهر «احفظ لمجموعة» عليها مثل بقية المواد.
+      actions=document.createElement('div');
+      actions.className='lesson-actions';
+      var ask=fig.querySelector('[data-ask-lesson]');
+      if(ask)actions.appendChild(ask);
+      fig.appendChild(actions);
+    }
+    if(!actions.querySelector('.lesson-save-group')){
       var saveBtn=document.createElement('button');
       saveBtn.type='button';saveBtn.className='lesson-ask lesson-save-group';
       saveBtn.textContent='احفظ لمجموعة';

@@ -445,11 +445,26 @@
           renameList.type='button';renameList.className='my-list-act';
           renameList.textContent='غيّر اسم المجموعة';
           renameList.addEventListener('click',function(){
-            var name=window.prompt('اسم المجموعة',list.name);
-            if(!name||!name.trim()||name.trim()===list.name)return;
-            list.name=name.trim().slice(0,60);
-            saveList(list).then(function(){renderListsInto(wrap,subjectFilter);})
-              .catch(function(){});
+            // تغيير الاسم داخل الصفحة نفسها، لا نافذة متصفح.
+            var form=document.createElement('form');
+            form.className='my-list-create';
+            form.innerHTML='<input name="name" maxlength="60" aria-label="اسم المجموعة الجديد">'+
+              '<button type="submit" class="account-primary">احفظ الاسم</button>'+
+              '<button type="button" class="my-list-act">إلغاء</button>';
+            form.name.value=list.name;
+            form.querySelector('[type="button"]').addEventListener('click',function(){
+              renderListsInto(wrap,subjectFilter);
+            });
+            form.addEventListener('submit',function(e){
+              e.preventDefault();
+              var name=form.name.value.trim();
+              if(!name||name===list.name){renderListsInto(wrap,subjectFilter);return;}
+              list.name=name.slice(0,60);
+              saveList(list).then(function(){renderListsInto(wrap,subjectFilter);})
+                .catch(function(){});
+            });
+            renameList.replaceWith(form);
+            form.name.focus();form.name.select();
           });
           sec.appendChild(renameList);
         }
@@ -458,9 +473,23 @@
           delList.type='button';delList.className='my-list-act is-delete';
           delList.textContent='احذف المجموعة';
           delList.addEventListener('click',function(){
-            if(!window.confirm('تحذف مجموعة «'+list.name+'»؟'))return;
-            api('/api/account/lists/'+list.id,'DELETE')
-              .then(function(){renderListsInto(wrap,subjectFilter);}).catch(function(){});
+            // تأكيد الحذف داخل الصفحة نفسها، لا نافذة متصفح.
+            var box=document.createElement('div');
+            box.className='my-list-create';
+            var msg=document.createElement('span');
+            msg.textContent='تحذف مجموعة «'+list.name+'»؟';
+            var yes=document.createElement('button');
+            yes.type='button';yes.className='my-list-act is-delete';
+            yes.textContent='إيه، احذفها';
+            yes.addEventListener('click',function(){
+              api('/api/account/lists/'+list.id,'DELETE')
+                .then(function(){renderListsInto(wrap,subjectFilter);}).catch(function(){});
+            });
+            var no=document.createElement('button');
+            no.type='button';no.className='my-list-act';no.textContent='إلغاء';
+            no.addEventListener('click',function(){renderListsInto(wrap,subjectFilter);});
+            box.appendChild(msg);box.appendChild(yes);box.appendChild(no);
+            delList.replaceWith(box);
           });
           sec.appendChild(delList);
         }
@@ -524,14 +553,24 @@
           }).catch(function(){done('ما انحفظت، تأكد من النت');});
         });
       });
-      addBtn('مجموعة جديدة…',function(){
-        var name=window.prompt('اسم المجموعة الجديدة');
-        if(!name||!name.trim())return;
-        api('/api/account/lists','POST',{name:name.trim(),subject:subjectBase(item.subject)}).then(function(res){
-          return window.__listsAdd(res.list.id,[item]).then(function(){
-            done('انحفظت في '+res.list.name+' ✓');
-          });
-        }).catch(function(){done('ما انحفظت، تأكد من النت');});
+      addBtn('مجموعة جديدة…',function(btn){
+        // اسم المجموعة الجديدة داخل القائمة نفسها، لا نافذة متصفح.
+        var form=document.createElement('form');
+        form.className='my-list-create';
+        form.innerHTML='<input name="name" maxlength="60" placeholder="اسم المجموعة الجديدة" aria-label="اسم المجموعة الجديدة">'+
+          '<button type="submit" class="account-primary">أنشئ واحفظ</button>';
+        form.addEventListener('submit',function(e){
+          e.preventDefault();
+          var name=form.name.value.trim();
+          if(!name)return;
+          api('/api/account/lists','POST',{name:name,subject:subjectBase(item.subject)}).then(function(res){
+            return window.__listsAdd(res.list.id,[item]).then(function(){
+              done('انحفظت في '+res.list.name+' ✓');
+            });
+          }).catch(function(){done('ما انحفظت، تأكد من النت');});
+        });
+        btn.replaceWith(form);
+        form.name.focus();
       });
     }).catch(function(){box.innerHTML='<strong>ما قدرنا نجلب مجموعاتك</strong>';});
   };
