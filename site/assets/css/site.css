@@ -467,6 +467,10 @@ body:has(#view-subject-chemistry-ready-solve.active) .ai-fab{display:inline-flex
 .account-avatar-btn:hover{border-color:var(--accent);color:var(--accent)}
 .account-avatar-btn svg{width:24px;height:24px;display:block}
 .account-avatar-btn img{width:100%;height:100%;object-fit:cover;display:block}
+.account-avatar-btn img[hidden]{display:none}
+.account-avatar-status{color:var(--muted);margin:0;font-weight:bold;line-height:1.7}
+.account-avatar-status.is-ok{color:var(--accent)}
+.account-avatar-status.is-error{color:#dc2626}
 .account-avatar-btn.has-avatar .account-avatar-empty{display:none}
 .lesson-image{position:relative}
 .fav-check{position:absolute;top:10px;inset-inline-start:10px;z-index:5;width:38px;height:38px;padding:0;border-radius:50%;border:2px solid var(--line);background:color-mix(in srgb,var(--panel) 88%,transparent);color:var(--muted);opacity:.75;cursor:pointer;font-size:20px;font-weight:bold;line-height:1;display:grid;place-items:center;backdrop-filter:blur(6px)}
@@ -556,3 +560,20 @@ body:has(#view-subject-chemistry-ready-solve.active) .ai-fab{display:inline-flex
 .subject-saved-entry{width:100%;margin-top:26px;text-align:right;border:1px solid var(--line);border-radius:16px;background:linear-gradient(110deg,var(--panel2),var(--panel));color:var(--txt);cursor:pointer;padding:18px 20px;display:flex;flex-direction:column;gap:4px}
 .subject-saved-entry strong{font-size:19px}
 .subject-saved-entry span{color:var(--muted);line-height:1.7}
+
+/* مشاركة مجموعة برابط وواتساب، وعرض المجموعة المشتركة */
+.share-btn{margin-top:10px}
+.share-panel{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);padding:12px;display:flex;flex-direction:column;gap:10px}
+.share-panel[hidden]{display:none}
+.share-link{width:100%;font:inherit;font-size:14px;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px 12px;text-align:left}
+.share-link:focus{outline:2px solid var(--accent);outline-offset:1px}
+.share-actions{display:flex;flex-wrap:wrap;gap:8px}
+.share-actions .my-list-act{flex:1;justify-content:center;text-align:center;text-decoration:none;display:inline-flex;align-items:center}
+.share-note{margin:0;color:var(--muted);font-size:13px;line-height:1.7}
+.share-status{margin:0;font-weight:bold;color:var(--accent);line-height:1.7}
+.share-confirm{display:flex;flex-wrap:wrap;gap:8px;align-items:center;line-height:1.7}
+.shared-items{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.shared-item{width:100%}
+div.shared-item{cursor:default}
+.shared-copy{width:100%;margin-top:12px}
+.shared-account{display:block;margin-inline:auto}

@@ -11,6 +11,7 @@
   var user=null;
   var favorites=[];var favStatus={};
   var dialog=null;
+  var pendingShareToken=null;
 
   function token(){try{return localStorage.getItem(TOKEN_KEY)||'';}catch(e){return '';}}
   function setSession(newToken,newUser){
@@ -93,17 +94,113 @@
   function openDialog(){
     ensureDialog();
     dialog.hidden=false;
-    if(user)renderProfile();
+    if(pendingShareToken)renderShared(pendingShareToken);
+    else if(user)renderProfile();
     else renderAuth('login');
   }
   window.__accountOpen=openDialog;
+
+  // ---------- مشاركة مجموعة برابط ----------
+  // الرابط يعرض المجموعة فقط: لا اسم مالك ولا صورة ولا وصف.
+  function copyText(text){
+    function fallback(){
+      return new Promise(function(resolve,reject){
+        var ta=document.createElement('textarea');
+        ta.value=text;ta.setAttribute('readonly','');
+        ta.style.position='fixed';ta.style.opacity='0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok=false;
+        try{ok=document.execCommand('copy');}catch(e){}
+        ta.remove();
+        if(ok)resolve();else reject(new Error('copy'));
+      });
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText&&window.isSecureContext)
+      return navigator.clipboard.writeText(text).catch(fallback);
+    return fallback();
+  }
+  function renderShared(shareToken){
+    ensureDialog();
+    dialog.hidden=false;
+    var body=dialog.querySelector('.account-body');
+    body.innerHTML='<h2>مجموعة مشتركة</h2><p class="account-note">يُجلب…</p>';
+    api('/api/share/'+encodeURIComponent(shareToken)).then(function(res){
+      var list=(res&&res.list)||{};
+      var items=list.items||[];
+      body.innerHTML=
+        '<h2>'+escapeHtml(list.name||'مجموعة مشتركة')+'</h2>'+
+        '<p class="account-note">'+items.length+' عنصر'+
+          (list.subject?' · '+escapeHtml(list.subject):'')+'</p>'+
+        '<div class="shared-items"></div>'+
+        '<p class="account-error" role="alert" hidden></p>'+
+        '<p class="account-ok" role="status" hidden></p>'+
+        '<button type="button" class="account-primary shared-copy">انسخها لحسابي</button>'+
+        (token()?'<button type="button" class="account-switch shared-account">حسابي</button>':'');
+      var wrap=body.querySelector('.shared-items');
+      items.forEach(function(item){
+        var navigable=!!(item.lessonId||(item.model&&item.page));
+        var el=document.createElement(navigable?'button':'div');
+        if(navigable)el.type='button';
+        el.className='account-saved-item shared-item';
+        var place=item.place||item.subject||'';
+        el.innerHTML='<strong>'+escapeHtml(item.title||place||'محفوظة')+'</strong>'+
+          (place?'<span>'+escapeHtml(place)+'</span>':'')+
+          (item.answer?'<span>الإجابة: '+escapeHtml(item.answer)+'</span>':'');
+        if(navigable)el.addEventListener('click',function(){
+          closeDialog();openListItem(item);
+        });
+        wrap.appendChild(el);
+      });
+      var accountBtn=body.querySelector('.shared-account');
+      if(accountBtn)accountBtn.addEventListener('click',function(){
+        pendingShareToken=null;
+        if(user)renderProfile();else renderAuth('login');
+      });
+      var copyBtn=body.querySelector('.shared-copy');
+      copyBtn.addEventListener('click',function(){
+        if(!token()){
+          pendingShareToken=shareToken;
+          renderAuth('login');
+          return;
+        }
+        var err=body.querySelector('.account-error');
+        var ok=body.querySelector('.account-ok');
+        err.hidden=true;ok.hidden=true;
+        copyBtn.disabled=true;copyBtn.textContent='لحظة…';
+        api('/api/share/'+encodeURIComponent(shareToken)+'/copy','POST',{})
+          .then(function(){
+            pendingShareToken=null;
+            ok.textContent='اننسخت لحسابك ✓';ok.hidden=false;
+            copyBtn.textContent='اننسخت ✓';
+          })
+          .catch(function(ex){
+            err.textContent=ex.message;err.hidden=false;
+            copyBtn.disabled=false;copyBtn.textContent='انسخها لحسابي';
+          });
+      });
+    }).catch(function(){
+      body.innerHTML='<h2>مجموعة مشتركة</h2>'+
+        '<p class="account-error" role="alert">هذا الرابط ملغي أو غير موجود</p>'+
+        '<button type="button" class="account-primary shared-copy">تمام</button>';
+      body.querySelector('.shared-copy').addEventListener('click',function(){
+        pendingShareToken=null;closeDialog();
+      });
+    });
+  }
+  window.__openShare=function(shareToken){
+    pendingShareToken=shareToken;
+    renderShared(shareToken);
+  };
 
   function renderAuth(mode){
     var body=dialog.querySelector('.account-body');
     var isRegister=mode==='register';
     body.innerHTML=
       '<h2>'+(isRegister?'إنشاء حساب':'تسجيل الدخول')+'</h2>'+
-      '<p class="account-note">الحساب والمزامنة يحتاجان نت.</p>'+
+      '<p class="account-note">'+(pendingShareToken?
+        'سجّل دخولك عشان تنسخ المجموعة المشتركة لحسابك.':
+        'الحساب والمزامنة يحتاجان نت.')+'</p>'+
       '<form class="account-form">'+
         '<label>اسم المستخدم<input name="username" autocomplete="username" maxlength="24" required></label>'+
         '<label>كلمة المرور<input name="password" type="password" autocomplete="'+
@@ -135,7 +232,8 @@
         .then(function(res){
           setSession(res.token,res.user);
           loadFavorites();
-          renderProfile();
+          if(pendingShareToken)renderShared(pendingShareToken);
+          else renderProfile();
         })
         .catch(function(ex){
           err.textContent=ex.message;err.hidden=false;
@@ -148,28 +246,51 @@
 
   function resizeAvatar(file){
     return new Promise(function(resolve,reject){
-      if(!/^image\/(jpeg|png|webp)$/.test(file.type)){
-        reject(new Error('اختر صورة JPG أو PNG أو WebP'));return;
+      // صور الجوال بأي صيغة (HEIC وغيرها) وبأحجامها الكبيرة مقبولة؛
+      // تُصغّر هنا إلى مربع صغير قبل الحفظ.
+      if(file.type&&!/^image\//.test(file.type)){
+        reject(new Error('اختر صورة'));return;
       }
-      if(file.size>8*1024*1024){
-        reject(new Error('الصورة كبيرة، اختر أصغر منها'));return;
+      if(file.size>30*1024*1024){
+        reject(new Error('الصورة كبيرة مرة، اختر أصغر منها'));return;
       }
-      var url=URL.createObjectURL(file);
-      var img=new Image();
-      img.onload=function(){
-        URL.revokeObjectURL(url);
+      function draw(source,width,height){
         var size=256;
         var canvas=document.createElement('canvas');
         canvas.width=size;canvas.height=size;
         var ctx=canvas.getContext('2d');
-        var side=Math.min(img.naturalWidth,img.naturalHeight);
-        ctx.drawImage(img,(img.naturalWidth-side)/2,(img.naturalHeight-side)/2,side,side,0,0,size,size);
+        var side=Math.min(width,height);
+        ctx.drawImage(source,(width-side)/2,(height-side)/2,side,side,0,0,size,size);
         var out=canvas.toDataURL('image/jpeg',0.82);
         if(out.length>180000)out=canvas.toDataURL('image/jpeg',0.62);
         resolve(out);
-      };
-      img.onerror=function(){URL.revokeObjectURL(url);reject(new Error('ما قدرنا نقرأ الصورة'));};
-      img.src=url;
+      }
+      function viaImage(){
+        var url=URL.createObjectURL(file);
+        var img=new Image();
+        img.onload=function(){
+          URL.revokeObjectURL(url);
+          draw(img,img.naturalWidth,img.naturalHeight);
+        };
+        img.onerror=function(){
+          URL.revokeObjectURL(url);
+          reject(new Error('ما قدرنا نقرأ هالصورة، جرّب صورة ثانية'));
+        };
+        img.src=url;
+      }
+      if(window.createImageBitmap){
+        var bitmapPromise;
+        try{bitmapPromise=createImageBitmap(file,{imageOrientation:'from-image'});}
+        catch(e){bitmapPromise=null;}
+        if(bitmapPromise&&bitmapPromise.then){
+          bitmapPromise.then(function(bitmap){
+            draw(bitmap,bitmap.width,bitmap.height);
+            if(bitmap.close)bitmap.close();
+          }).catch(viaImage);
+          return;
+        }
+      }
+      viaImage();
     });
   }
 
@@ -185,7 +306,8 @@
         '<p class="account-note">صورتك ووصفك خاصان فيك.</p></div>'+
       '</div>'+
       '<form class="account-form">'+
-        '<label>الصورة الشخصية<input name="avatar" type="file" accept="image/jpeg,image/png,image/webp"></label>'+
+        '<label>الصورة الشخصية<input name="avatar" type="file" accept="image/*"></label>'+
+        '<p class="account-avatar-status" role="status" aria-live="polite" hidden></p>'+
         '<label>وصف<textarea name="bio" rows="3" maxlength="160" placeholder="اكتب وصفك">'+
           escapeHtml(user.bio||'')+'</textarea></label>'+
         '<p class="account-error" role="alert" hidden></p>'+
@@ -196,27 +318,57 @@
       '<div class="account-saved"><h3>علاماتك وملاحظاتك</h3><div class="account-saved-list">يُجلب…</div></div>'+
       '<button type="button" class="account-logout">تسجيل الخروج</button>';
     var form=body.querySelector('form');
+    // اختيار الصورة يعاينها فوراً داخل الحساب وفي الزاوية ويحفظها
+    // تلقائياً، دون انتظار زر حفظ (الزر للوصف).
+    form.avatar.addEventListener('change',function(){
+      var file=form.avatar.files&&form.avatar.files[0];
+      if(!file)return;
+      var status=body.querySelector('.account-avatar-status');
+      var previous=user.avatar||'';
+      function setStatus(text,kind){
+        status.textContent=text;
+        status.className='account-avatar-status'+(kind?' is-'+kind:'');
+        status.hidden=!text;
+      }
+      function preview(dataUrl){
+        var slot=body.querySelector('.account-profile-avatar');
+        if(slot)slot.innerHTML=dataUrl?'<img alt="" src="'+dataUrl+'">':
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>';
+        user.avatar=dataUrl;renderHeader();
+      }
+      form.avatar.disabled=true;
+      setStatus('جارٍ تجهيز الصورة…');
+      resizeAvatar(file).then(function(avatar){
+        preview(avatar);
+        setStatus('جارٍ الحفظ…');
+        return api('/api/auth/profile','PUT',
+          {bio:form.bio.value.trim(),avatar:avatar});
+      }).then(function(res){
+        user=res.user;renderHeader();
+        preview(safeAvatar(user.avatar));
+        form.avatar.value='';
+        setStatus('انحفظت الصورة ✓','ok');
+      }).catch(function(ex){
+        preview(safeAvatar(previous));
+        setStatus(ex.message||'ما انحفظت الصورة، حاول مرة ثانية','error');
+      }).then(function(){form.avatar.disabled=false;});
+    });
     form.addEventListener('submit',function(e){
       e.preventDefault();
       var err=body.querySelector('.account-error');
       var ok=body.querySelector('.account-ok');
       var btn=form.querySelector('[type=submit]');
       err.hidden=true;ok.hidden=true;btn.disabled=true;
-      var file=form.avatar.files&&form.avatar.files[0];
-      var avatarPromise=file?resizeAvatar(file):Promise.resolve(undefined);
-      avatarPromise.then(function(avatar){
-        var payload={bio:form.bio.value.trim()};
-        if(avatar!==undefined)payload.avatar=avatar;
-        return api('/api/auth/profile','PUT',payload);
-      }).then(function(res){
-        user=res.user;renderHeader();ok.hidden=false;btn.disabled=false;
-        setTimeout(renderProfile,500);
-      }).catch(function(ex){
-        err.textContent=ex.message;err.hidden=false;btn.disabled=false;
-      });
+      api('/api/auth/profile','PUT',{bio:form.bio.value.trim()})
+        .then(function(res){
+          user=res.user;renderHeader();ok.hidden=false;btn.disabled=false;
+        }).catch(function(ex){
+          err.textContent=ex.message;err.hidden=false;btn.disabled=false;
+        });
     });
     body.querySelector('.account-logout').addEventListener('click',function(){
       api('/api/auth/logout','POST',{}).catch(function(){}).then(function(){
+        pendingShareToken=null;
         favorites=[];favStatus={};updateFavButtons();renderImportant();
         setSession(null,null);
         closeDialog();
@@ -361,6 +513,88 @@
     if(b.indexOf('الكفاية')===0)return 'الكفايات اللغوية';
     return b;
   }
+  // زر «شارك المجموعة» ولوحته داخل قسم المجموعة نفسها.
+  function attachShare(sec,list){
+    var shareBtn=document.createElement('button');
+    shareBtn.type='button';shareBtn.className='my-list-act share-btn';
+    shareBtn.textContent='شارك المجموعة';
+    var panel=document.createElement('div');
+    panel.className='share-panel';panel.hidden=true;
+    sec.appendChild(shareBtn);
+    sec.appendChild(panel);
+    function renderPanel(url){
+      panel.hidden=false;
+      panel.innerHTML=
+        '<input class="share-link" readonly dir="ltr" aria-label="رابط المشاركة">'+
+        '<div class="share-actions">'+
+          '<button type="button" class="my-list-act share-copy">نسخ الرابط</button>'+
+          '<a class="my-list-act share-wa" target="_blank" rel="noopener noreferrer">واتساب</a>'+
+          '<button type="button" class="my-list-act is-delete share-revoke">إلغاء الرابط</button>'+
+        '</div>'+
+        '<p class="share-note">إنشاء رابط جديد يلغي الرابط القديم.</p>'+
+        '<p class="share-status" role="status" aria-live="polite" hidden></p>';
+      var input=panel.querySelector('.share-link');
+      input.value=url;
+      input.addEventListener('click',function(){input.select();});
+      var wa=panel.querySelector('.share-wa');
+      wa.href='https://wa.me/?text='+encodeURIComponent(
+        'شاركتك مجموعة «'+list.name+'» من موقع الاختبار النهائي:\n'+url);
+      var status=panel.querySelector('.share-status');
+      var copyBtn=panel.querySelector('.share-copy');
+      copyBtn.addEventListener('click',function(){
+        copyText(url).then(function(){
+          copyBtn.textContent='اننسخ ✓';
+          setTimeout(function(){copyBtn.textContent='نسخ الرابط';},2000);
+        }).catch(function(){
+          input.focus();input.select();
+          status.textContent='ما اننسخ، انسخه من الحقل فوق.';
+          status.hidden=false;
+        });
+      });
+      panel.querySelector('.share-revoke').addEventListener('click',function(){
+        // تأكيد الإلغاء داخل اللوحة نفسها، لا نافذة متصفح.
+        panel.innerHTML=
+          '<div class="share-confirm">'+
+            '<span>تلغي الرابط؟ ما عاد أحد يقدر يفتحه.</span>'+
+            '<button type="button" class="my-list-act is-delete share-revoke-yes">إيه، ألغِه</button>'+
+            '<button type="button" class="my-list-act share-revoke-no">تراجع</button>'+
+          '</div>';
+        panel.querySelector('.share-revoke-no').addEventListener('click',function(){
+          renderPanel(url);
+        });
+        var yes=panel.querySelector('.share-revoke-yes');
+        yes.addEventListener('click',function(){
+          yes.disabled=true;yes.textContent='لحظة…';
+          api('/api/account/lists/'+encodeURIComponent(list.id)+'/share','DELETE')
+            .then(function(){
+              panel.innerHTML='<p class="share-status">انلغى الرابط ✓</p>';
+            })
+            .catch(function(ex){
+              renderPanel(url);
+              var st=panel.querySelector('.share-status');
+              st.textContent=ex.message;st.hidden=false;
+            });
+        });
+      });
+    }
+    shareBtn.addEventListener('click',function(){
+      shareBtn.disabled=true;shareBtn.textContent='لحظة…';
+      api('/api/account/lists/'+encodeURIComponent(list.id)+'/share','POST',{})
+        .then(function(res){
+          var url=location.origin+location.pathname+
+            '?share='+encodeURIComponent(res.token);
+          renderPanel(url);
+        })
+        .catch(function(ex){
+          panel.hidden=false;
+          panel.innerHTML='<p class="account-error" role="alert"></p>';
+          panel.querySelector('.account-error').textContent=ex.message;
+        })
+        .then(function(){
+          shareBtn.disabled=false;shareBtn.textContent='شارك المجموعة';
+        });
+    });
+  }
   function renderListsInto(wrap,subjectFilter){
     wrap.innerHTML='<p class="important-empty">يُجلب…</p>';
     loadLists().then(function(lists){
@@ -440,6 +674,7 @@
           row.appendChild(del);
           sec.appendChild(row);
         });
+        attachShare(sec,list);
         if(list.id!=='review'&&list.id!=='notes'){
           var renameList=document.createElement('button');
           renameList.type='button';renameList.className='my-list-act';

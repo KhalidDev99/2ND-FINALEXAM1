@@ -321,7 +321,7 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
   var accountPromise=null;
   window.__ensureAccount=function(){
     if(!accountPromise){
-      accountPromise=loadScript('assets/js/account.js?v=20261229-groups3')
+      accountPromise=loadScript('assets/js/account.js?v=20261229-share1')
         .catch(function(e){accountPromise=null;throw e;});
     }
     return accountPromise;
@@ -408,9 +408,18 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
   var hasSession=false;
   try{hasSession=!!localStorage.getItem('finalExamAccountToken');}catch(e){}
   if(hasSession){
-    // جلسة محفوظة: حمّل الحساب بعد أول رسم لعرض الصورة والصحات
-    if(window.requestIdleCallback)requestIdleCallback(function(){window.__ensureAccount().catch(function(){});},{timeout:1500});
-    else setTimeout(function(){window.__ensureAccount().catch(function(){});},400);
+    // جلسة محفوظة: حمّل الحساب فوراً حتى تظهر صورة الزاوية والصحات
+    // بعد تحديث الصفحة دون انتظار ضغط زر الحساب.
+    window.__ensureAccount().catch(function(){});
+  }
+  // رابط مشاركة مجموعة (?share=TOKEN): حمّل الحساب حتى بلا جلسة
+  // وافتح المجموعة المشتركة مباشرة.
+  var shareToken=null;
+  try{shareToken=new URLSearchParams(location.search).get('share');}catch(e){}
+  if(shareToken){
+    window.__ensureAccount().then(function(){
+      if(window.__openShare)window.__openShare(shareToken);
+    }).catch(function(){});
   }
   if(initialView)accountViewHook(initialView.id);
 })();
