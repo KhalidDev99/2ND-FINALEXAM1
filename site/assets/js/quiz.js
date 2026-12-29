@@ -1076,7 +1076,7 @@
   // - إذا حكم الذكاء بالصحة: حكمه وكلامه فقط، بلا إجابة نموذجية وبلا
   //   سؤال أصبت/أخطأت، ثم يمشي للي بعده (زراً أو تلقائياً بعد ثوانٍ).
   // - إذا الإجابة مختلفة: الإجابة النموذجية وكلام الذكاء، وبلا تقييم ذاتي.
-  // - إذا تأخر أكثر من ٥ ثوانٍ يُلغى الطلب فعلياً (AbortController)
+  // - إذا تأخر أكثر من ٨ ثوانٍ يُلغى الطلب فعلياً (AbortController)
   //   وتظهر الإجابة النموذجية والتقييم الذاتي، ولا يظهر حكم متأخر بعدها.
   function gradePayload(item){
     var info=pictureInfo[item.group+'|'+item.picture];
@@ -1146,7 +1146,7 @@
     var timer=setTimeout(function(){
       if(controller)controller.abort();
       fallback();
-    },5000);
+    },8000);
     fetch(AI_WORKER_URL.replace(/\/+$/,'')+'/api/grade',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
