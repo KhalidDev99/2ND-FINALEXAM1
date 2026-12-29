@@ -179,7 +179,7 @@ var ENGLISH_VIEWS={'view-subject-english-grammar':1,'view-subject-english-real-t
   'view-subject-english-writing':1,'view-test-english':1};
 function loadEnglishFor(viewId){
   if(ENGLISH_VIEWS[viewId]){
-    loadScript('assets/js/english.js?v=20261228-english1').catch(function(){});
+    /* English content removed */
   }
 }
 viewShownHooks.push(loadEnglishFor);
