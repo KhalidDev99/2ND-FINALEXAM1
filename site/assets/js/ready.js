@@ -22,7 +22,9 @@
     4:{name:'النموذج الرابع',q:6,a:6},
     5:{name:'النموذج الخامس',q:4,a:5},
     6:{name:'النموذج السادس',q:1,a:2},
-    7:{name:'النموذج السابع',q:2,a:2}
+    7:{name:'النموذج السابع',q:2,a:2},
+    8:{name:'اختيارات وصح وخطأ فقط · النموذج الأول',shortName:'النموذج الأول',category:'subject-chemistry-ready-choice',categoryName:'اختيارات وصح وخطأ فقط',q:4,a:4},
+    9:{name:'اختيارات وصح وخطأ فقط · النموذج الثاني',shortName:'النموذج الثاني',category:'subject-chemistry-ready-choice',categoryName:'اختيارات وصح وخطأ فقط',q:2,a:2}
   };
   var state={
     model:1,qPage:1,aPage:1,tool:'pen',color:'#1d4ed8',
@@ -1007,8 +1009,13 @@
     toggleBtn.setAttribute('aria-expanded','false');
     $('readyAStatus').textContent='';
     $('readyQStatus').textContent='';
-    $('readySolveTitle').textContent=MODELS[model].name;
-    $('readyCrumbModel').textContent=MODELS[model].name;
+    $('readySolveTitle').textContent=MODELS[model].shortName||MODELS[model].name;
+    $('readyCrumbModel').textContent=MODELS[model].shortName||MODELS[model].name;
+    var category=MODELS[model].category||'subject-chemistry-ready-all';
+    var categoryName=MODELS[model].categoryName||'اختبارات بكل الأنواع';
+    var backBtn=$('readyBackBtn');if(backBtn)backBtn.setAttribute('data-go',category);
+    var crumbCategory=$('readyCrumbCategory');
+    if(crumbCategory){crumbCategory.setAttribute('data-go',category);crumbCategory.textContent=categoryName;}
     document.title=MODELS[model].name+' · اختبار جاهز · كيمياء · الاختبار النهائي';
     buildStack('q');
     qViewport.scrollTop=0;qViewport.scrollLeft=0;

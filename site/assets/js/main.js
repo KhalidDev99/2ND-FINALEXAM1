@@ -120,23 +120,7 @@ try{
 // ملفات مستقلة بأسمائها الكاملة هنا، تُطلب عند الحاجة فقط فتفتح الصفحة
 // الأولى بأقل وزن ممكن حتى على نت ضعيف، وكل جزء يصل شوي شوي عند طلبه.
 var scriptPromises={};
-function loadScript(src){
-  if(!scriptPromises[src]){
-    scriptPromises[src]=new Promise(function(resolve,reject){
-      var script=document.createElement('script');
-      script.src=src;
-      script.async=true;
-      script.onload=function(){resolve();};
-      script.onerror=function(){
-        delete scriptPromises[src];
-        script.remove();
-        reject(new Error(src));
-      };
-      document.head.appendChild(script);
-    });
-  }
-  return scriptPromises[src];
-}
+function loadScript(src){if(!scriptPromises[src]){scriptPromises[src]=new Promise(function(resolve,reject){var key=String(src).split('?')[0];var code=window.__SCRIPTS&&window.__SCRIPTS[key];if(code==null){delete scriptPromises[src];reject(new Error(src));return;}try{var s=document.createElement('script');s.textContent=code;document.head.appendChild(s);resolve();}catch(e){delete scriptPromises[src];reject(e);}});}return scriptPromises[src];}
 window.__loadScript=loadScript;
 
 // بنك كل اختبار باسمه الحرفي الكامل، ويُحمّل مع محرك الاختبارات
@@ -184,8 +168,8 @@ viewShownHooks.push(loadQuizFor);
 // اختبار جاهز: كود الحل بالقلم والمقارنة يُطلب فقط عند دخول قائمة
 // النماذج أو صفحة حلّها، وصور الإجابات لا تُطلب إلا بعد إظهارها.
 function loadReadyFor(viewId){
-  if(viewId==='view-subject-chemistry-ready'||viewId==='view-subject-chemistry-ready-solve'){
-    loadScript('assets/js/ready.js?v=20261228-chem-summary2').catch(function(){});
+  if(viewId==='view-subject-chemistry-ready-all'||viewId==='view-subject-chemistry-ready-choice'||viewId==='view-subject-chemistry-ready-solve'){
+    loadScript('assets/js/ready.js?v=20261229-ready-choice1').catch(function(){});
   }
 }
 viewShownHooks.push(loadReadyFor);
@@ -205,7 +189,7 @@ document.addEventListener('click',function(e){
   if(!btn)return;
   e.preventDefault();e.stopPropagation();
   btn.setAttribute('aria-busy','true');
-  loadScript('assets/js/ready.js?v=20261228-chem-summary2').then(function(){
+  loadScript('assets/js/ready.js?v=20261229-ready-choice1').then(function(){
     btn.removeAttribute('aria-busy');btn.click();
   }).catch(function(){btn.removeAttribute('aria-busy');});
 },true);
@@ -217,7 +201,7 @@ if(initialView){loadQuizFor(initialView.id);loadReadyFor(initialView.id);loadEng
 // صورة أو تكبيرها، ثم تُعاد الضغطة نفسها بعد وصوله.
 var aiLoaded=false;
 function ensureAI(){
-  return loadScript('assets/js/ai.js?v=20261228-fullimage1').then(function(){aiLoaded=true;});
+  return loadScript('assets/js/ai.js?v=20261229-ready-choice1').then(function(){aiLoaded=true;});
 }
 document.addEventListener('click',function(e){
   if(aiLoaded||!e.target.closest)return;
