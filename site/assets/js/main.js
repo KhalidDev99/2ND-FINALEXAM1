@@ -169,7 +169,7 @@ viewShownHooks.push(loadQuizFor);
 // النماذج أو صفحة حلّها، وصور الإجابات لا تُطلب إلا بعد إظهارها.
 function loadReadyFor(viewId){
   if(viewId==='view-subject-chemistry-ready-all'||viewId==='view-subject-chemistry-ready-choice'||viewId==='view-subject-chemistry-ready-solve'){
-    loadScript('assets/js/ready.js?v=20261229-ready-fix1').catch(function(){});
+    loadScript('assets/js/ready.js?v=20261229-ready-fix2').catch(function(){});
   }
 }
 viewShownHooks.push(loadReadyFor);
@@ -189,12 +189,12 @@ document.addEventListener('click',function(e){
   if(!btn)return;
   e.preventDefault();e.stopPropagation();
   btn.setAttribute('aria-busy','true');
-  loadScript('assets/js/ready.js?v=20261229-ready-fix1').then(function(){
+  loadScript('assets/js/ready.js?v=20261229-ready-fix2').then(function(){
     btn.removeAttribute('aria-busy');btn.click();
   }).catch(function(){btn.removeAttribute('aria-busy');});
 },true);
 var initialView=document.querySelector('.view.active');
-if(initialView){loadQuizFor(initialView.id);loadReadyFor(initialView.id);loadEnglishFor(initialView.id);}
+if(initialView){loadQuizFor(initialView.id);loadReadyFor(initialView.id);loadEnglishFor(initialView.id);} loadScript('assets/js/ready.js?v=20261229-ready-fix2').catch(function(){});
 
 // المساعد: لا يُحمّل أبداً من نفسه حتى يبقى الموقع خفيفاً على كل
 // اتصال؛ يُطلب فقط عند أول ضغطة فعلية على زر المساعد أو زر سؤال
