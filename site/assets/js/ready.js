@@ -112,6 +112,7 @@
     stack.classList.toggle('tool-hand',kind==='q'&&state.tool==='hand');
     stack.classList.toggle('tool-eraser',kind==='q'&&state.tool==='eraser');
     stack.classList.toggle('tool-text',kind==='q'&&state.tool==='text');
+    stack.classList.toggle('tool-pin',kind==='q'&&(state.tool==='mark'||state.tool==='note'));
     if(kind==='q'&&textEditor)closeTextEditor(true); // يُثبّت قبل إعادة البناء
     var laterImgs=[];
     for(var page=1;page<=total;page++){
@@ -738,7 +739,14 @@
     var pointers=new Map();
     var mode=null; // draw | pan | pinch
     var drawing=null,drawPage=0,drawCanvas=null;
-    var textTap=null,suppressTap=false;
+    var textTap=null,suppressTap=false,pendingMark=null;
+    function cancelPendingMark(){
+      if(!pendingMark)return;
+      modelPins(state.model).marks=modelPins(state.model).marks.filter(function(x){return x.id!==pendingMark.id;});
+      renderPins(pendingMark.page);
+      pendingMark=null;
+      notifyChanged();
+    }
     var pan=null,pinch=null,momentumId=0,frameId=0;
 
     function cancelDrawing(){
@@ -865,13 +873,28 @@
       try{vp.setPointerCapture(e.pointerId);}catch(err){}
       if(pointers.size===2){
         textTap=null;
+        cancelPendingMark();
         cancelDrawing();
         if(mode==='pan')commitPan();
         if(startPinch())e.preventDefault();
         return;
       }
       var canvas=e.target.closest?e.target.closest('[data-ready-canvas]'):null;
-      if(kind==='q'&&(state.tool==='text'||state.tool==='mark'||state.tool==='note')&&canvas&&!suppressTap){
+      if(!canvas&&kind==='q'&&e.target.closest){
+        var fig=e.target.closest('[data-ready-page]');
+        if(fig)canvas=fig.querySelector('[data-ready-canvas]');
+      }
+      if(kind==='q'&&state.tool==='mark'&&canvas&&!suppressTap){
+        // العلامة تنحط مباشرة عند الضغط بأي تكبير، ولا تنتظر رفع
+        // الإصبع ولا تسجيل الدخول. إن تحوّلت الحركة لتمرير أو قرص
+        // بإصبعين تُلغى هذه العلامة المؤقتة قبل تثبيتها.
+        mode='texttap';
+        var markPage=parseInt(canvas.getAttribute('data-ready-canvas'),10);
+        var markPt=pointOnCanvas(canvas,e);
+        textTap={x:e.clientX,y:e.clientY,t:performance.now(),page:markPage,pt:markPt};
+        pendingMark=placePin(markPage,markPt);
+        e.preventDefault();
+      }else if(kind==='q'&&(state.tool==='text'||state.tool==='note')&&canvas&&!suppressTap){
         mode='texttap';
         textTap={x:e.clientX,y:e.clientY,t:performance.now(),
           page:parseInt(canvas.getAttribute('data-ready-canvas'),10),
@@ -903,6 +926,7 @@
         // سحب بأداة النص يمرّر الصفحات، والضغطة الثابتة تفتح الكتابة
         if(Math.hypot(e.clientX-textTap.x,e.clientY-textTap.y)>12){
           var start=textTap;textTap=null;
+          cancelPendingMark();
           startPan({x:start.x,y:start.y});
           applyPan();
         }
@@ -940,8 +964,12 @@
       if(pointers.size===0)suppressTap=false;
       if(mode==='texttap'){
         var tap=textTap;textTap=null;mode=null;
-        if(!cancelled&&tap&&performance.now()-tap.t<700){
-          if(state.tool==='mark'||state.tool==='note')placePin(tap.page,tap.pt);
+        if(state.tool==='mark'){
+          // انحطت عند الضغط؛ الرفع يثبّتها مهما طالت الضغطة
+          if(cancelled)cancelPendingMark();
+          else if(pendingMark){pendingMark=null;notifyChanged();}
+        }else if(!cancelled&&tap&&performance.now()-tap.t<700){
+          if(state.tool==='note')placePin(tap.page,tap.pt);
           else openTextEditor(tap.page,tap.pt);
         }
         return;
@@ -1182,22 +1210,28 @@
     if(old)old.remove();
   }
   function placePin(page,pt){
+    if(state.tool==='mark'){
+      // تنحط مباشرة ولو بدون حساب؛ الحساب لحفظها ومزامنتها فقط،
+      // وبدونه تبقى ظاهرة في هذه الجلسة بدل ما تختفي الضغطة.
+      var pin={
+        id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+        page:page,x:pt[0],y:pt[1],createdAt:Date.now(),updatedAt:Date.now()
+      };
+      modelPins(state.model).marks.push(pin);
+      renderPins(page);
+      if(accountToken())notifyChanged();
+      else setAccountStatus('انحطت العلامة. سجّل دخولك عشان تنحفظ بحسابك.');
+      return pin;
+    }
     if(!accountToken()){
-      setAccountStatus('سجّل دخولك عشان تحفظ العلامات والملاحظات.');
+      setAccountStatus('سجّل دخولك عشان تحفظ الملاحظات.');
       if(window.__ensureAccount)window.__ensureAccount().then(function(){
         if(window.__accountOpen)window.__accountOpen();
       }).catch(function(){});
-      return;
+      return null;
     }
-    if(state.tool==='mark'){
-      modelPins(state.model).marks.push({
-        id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
-        page:page,x:pt[0],y:pt[1],createdAt:Date.now(),updatedAt:Date.now()
-      });
-      renderPins(page);notifyChanged();
-    }else if(state.tool==='note'){
-      openNoteEditor(page,null,pt);
-    }
+    if(state.tool==='note')openNoteEditor(page,null,pt);
+    return null;
   }
   window.addEventListener('account-changed',function(e){
     if(e.detail&&e.detail.loggedIn){
@@ -1288,7 +1322,7 @@
     qStack.classList.toggle('tool-eraser',tool==='eraser');
     qStack.classList.toggle('tool-text',tool==='text');
     qStack.classList.toggle('tool-pin',tool==='mark'||tool==='note');
-    $('readyHint').textContent=tool==='mark'?'العلامة مفعّلة: اضغط مكان المهم، واضغط العلامة لحذفها. تنحفظ بحسابك.'
+    $('readyHint').textContent=tool==='mark'?'العلامة مفعّلة: اضغط مكان المهم وتنحط مباشرة بأي تكبير، واضغط العلامة لحذفها. بحسابك تنحفظ وتتزامن.'
       :tool==='note'?'الملاحظة مفعّلة: اضغط مكانها واكتب، واضغط علامتها لتعديلها أو حذفها. تنحفظ بحسابك.'
       :tool==='hand'
       ?'التمرير مفعّل: مرّر بإصبع واحد بين الصفحات المتصلة، وبإصبعين كبّر وصغّر وحرّك مباشرة.'
