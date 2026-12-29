@@ -159,7 +159,7 @@ function loadQuizFor(viewId){
   var bank=TEST_BANKS[viewId];
   if(!bank)return;
   loadScript(bank).catch(function(){});
-  loadScript('assets/js/quiz.js?v=20261229-fixall1').catch(function(){
+  loadScript('assets/js/quiz.js?v=20261229-groups2').catch(function(){
     var avail=document.getElementById(TEST_AVAIL[viewId]);
     if(avail)avail.textContent=
       'ما قدرنا نحمّل الاختبار، تأكد من النت وارجع ادخل الصفحة مرة ثانية.';
@@ -321,7 +321,7 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
   var accountPromise=null;
   window.__ensureAccount=function(){
     if(!accountPromise){
-      accountPromise=loadScript('assets/js/account.js?v=20261229-fixall1')
+      accountPromise=loadScript('assets/js/account.js?v=20261229-groups2')
         .catch(function(e){accountPromise=null;throw e;});
     }
     return accountPromise;
@@ -331,6 +331,23 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
       if(window.__accountOpen)window.__accountOpen();
     }).catch(function(){});
   }
+  // آخر صفحة كل مادة: «الملاحظات المسجلة» بمحفوظات المادة نفسها.
+  [['view-subject-chemistry','كيمياء'],['view-subject-physics','فيزياء'],
+   ['view-subject-math','رياضيات'],['view-subject-biology','أحياء'],
+   ['view-subject-qudrat','الكفايات اللغوية'],['view-subject-english','إنجليزي']]
+  .forEach(function(pair){
+    var view=document.getElementById(pair[0]);
+    if(!view||view.querySelector('.subject-saved-entry'))return;
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='subject-saved-entry';
+    btn.innerHTML='<strong>الملاحظات المسجلة</strong><span>علاماتك ومراجعاتك ومجموعات '+pair[1]+'</span>';
+    btn.addEventListener('click',function(){
+      window.__ensureAccount().then(function(){
+        if(window.__openSubjectSaved)window.__openSubjectSaved(pair[1]);
+      }).catch(function(){});
+    });
+    view.appendChild(btn);
+  });
   ['accountBtn','menuAccountBtn','readyAccountBtn'].forEach(function(id){
     var el=document.getElementById(id);
     if(el)el.addEventListener('click',openAccount);
@@ -351,6 +368,25 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
       }).catch(function(){});
     });
     fig.appendChild(btn);
+    var actions=fig.querySelector('.lesson-actions');
+    if(actions&&!actions.querySelector('.lesson-save-group')){
+      var saveBtn=document.createElement('button');
+      saveBtn.type='button';saveBtn.className='lesson-ask lesson-save-group';
+      saveBtn.textContent='احفظ لمجموعة';
+      saveBtn.addEventListener('click',function(e){
+        e.preventDefault();e.stopPropagation();
+        window.__ensureAccount().then(function(){
+          if(window.__saveToListChooser)window.__saveToListChooser({
+            key:'lesson:'+fig.getAttribute('data-lesson-id'),kind:'saved',
+            title:fig.getAttribute('data-lesson-title')||'صورة',
+            place:fig.getAttribute('data-lesson-subject')||'',
+            subject:fig.getAttribute('data-lesson-subject')||'',
+            lessonId:fig.getAttribute('data-lesson-id'),
+            status:'todo',at:Date.now()},saveBtn);
+        }).catch(function(){});
+      });
+      actions.appendChild(saveBtn);
+    }
   });
   function accountViewHook(viewId){
     if(viewId==='view-important'){

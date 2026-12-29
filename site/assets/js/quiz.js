@@ -993,6 +993,15 @@
     renderScore();
     $(p+'TypeBadge').textContent=item.copyKind||item.typeName||typeNames[item.type];
     $(p+'Source').textContent=cfg.sourceText(item);
+    var meta=$(p+'Source').parentNode;
+    var saveBtn=meta.querySelector('.quiz-save-q');
+    if(!saveBtn){
+      saveBtn=document.createElement('button');
+      saveBtn.type='button';saveBtn.className='quiz-save-q';
+      saveBtn.textContent='احفظ السؤال';
+      meta.appendChild(saveBtn);
+    }
+    saveBtn.onclick=function(){saveQuestionChooser(item,saveBtn);};
     $(p+'Story').hidden=!item.story;
     if(item.story)$(p+'StoryText').innerHTML=quizHtml(item.story);
     $(p+'Question').innerHTML=quizHtml(item.question);
@@ -1230,6 +1239,31 @@
     if(n<=10)return toAr(n)+' أخطاء';
     return toAr(n)+' خطأً';
   }
+
+  // حفظ أي سؤال (صح أو غلط) في قوائم الطالب أثناء الحل أو النتيجة.
+  function questionListItem(item){
+    var info=pictureInfo[item.group+'|'+item.picture];
+    var correct=(item.type===2||item.diagram)?item.answer:
+      (item.options?item.options[item.answer]:'');
+    var lessonId=info&&info.figure?info.figure.getAttribute('data-lesson-id')||'':'';
+    return {
+      key:'q:'+(cfg.subjectName||'')+'|'+item.group+'|'+item.picture+'|'+item.question,
+      kind:'mistake',title:item.question,
+      place:cfg.reviewSource?cfg.reviewSource(item,info):cfg.sourceText(item),
+      subject:cfg.subjectName||'',lessonId:lessonId,
+      answer:String(correct||''),status:'todo',at:Date.now()
+    };
+  }
+  function ensureAccountThen(fn){
+    if(window.__listsAdd){fn();return;}
+    if(window.__ensureAccount)window.__ensureAccount().then(fn).catch(function(){});
+  }
+  function saveQuestionChooser(item,anchor){
+    ensureAccountThen(function(){
+      if(window.__saveToListChooser)
+        window.__saveToListChooser(questionListItem(item),anchor);
+    });
+  }
   function renderWeakPoints(){
     var intro=$(p+'WeakIntro'),list=$(p+'WeakList');
     list.innerHTML='';
@@ -1313,6 +1347,26 @@
     var review=$(p+'Review'),list=$(p+'ReviewList');
     list.innerHTML='';
     review.hidden=quiz.mistakes.length===0;
+    if(quiz.mistakes.length){
+      var addAll=document.createElement('button');
+      addAll.type='button';addAll.className='quiz-save-all';
+      addAll.textContent='أضف أغلاطي للمراجعة';
+      addAll.addEventListener('click',function(){
+        addAll.disabled=true;
+        ensureAccountThen(function(){
+          if(!window.__listsAdd){addAll.disabled=false;return;}
+          window.__listsAdd('review',quiz.mistakes.map(questionListItem))
+            .then(function(n){
+              addAll.textContent=n?'انضافت أغلاطك للمراجعة ✓':'أغلاطك موجودة أصلاً في المراجعة';
+            })
+            .catch(function(){
+              addAll.disabled=false;
+              addAll.textContent='سجّل دخولك عشان تحفظ أغلاطك';
+            });
+        });
+      });
+      list.appendChild(addAll);
+    }
     quiz.mistakes.forEach(function(item){
       var correct=(item.type===2||item.diagram)?item.answer:item.options[item.answer];
       var info=pictureInfo[item.group+'|'+item.picture];
@@ -1323,6 +1377,11 @@
         '<p>'+quizHtml(item.question)+'</p>'+
         '<p class="quiz-model"><strong>الإجابة الصحيحة:</strong> '+quizHtml(correct)+'</p>'+
         '<p class="quiz-explain"><strong>الشرح:</strong> '+quizHtml(item.explain)+'</p>';
+      var saveOne=document.createElement('button');
+      saveOne.type='button';saveOne.className='quiz-save-q';
+      saveOne.textContent='احفظ لمجموعة';
+      saveOne.addEventListener('click',function(){saveQuestionChooser(item,saveOne);});
+      div.appendChild(saveOne);
       list.appendChild(div);
     });
   }

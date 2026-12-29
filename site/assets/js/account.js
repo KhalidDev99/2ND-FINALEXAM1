@@ -243,39 +243,336 @@
     5:'بكل الأنواع · النموذج الخامس',6:'بكل الأنواع · النموذج السادس',
     7:'بكل الأنواع · النموذج السابع',8:'اختيارات وصح وخطأ · النموذج الأول',
     9:'اختيارات وصح وخطأ · النموذج الثاني'};
+  // تجميع العلامات والملاحظات حسب مكان الصورة: مدخل واحد لكل
+  // صفحة نموذج مهما كثرت علاماتها، والضغط يفتحها مباشرة.
+  function groupSaved(res){
+    var groups={},order=[];
+    Object.keys(res.models||{}).forEach(function(model){
+      var data=res.models[model]||{};
+      function add(x,kind){
+        var page=+x.page||1,key=model+':'+page;
+        if(!groups[key]){
+          groups[key]={model:+model,page:page,marks:0,notes:0,at:0};
+          order.push(groups[key]);
+        }
+        groups[key][kind]++;
+        groups[key].at=Math.max(groups[key].at,x.updatedAt||x.createdAt||0);
+      }
+      (data.marks||[]).forEach(function(x){add(x,'marks');});
+      (data.notes||[]).forEach(function(x){add(x,'notes');});
+    });
+    order.sort(function(a,b){return b.at-a.at;});
+    return order;
+  }
+  function openReadyAt(model,page){
+    closeDialog();
+    var open=function(){
+      if(window.__readyAccount)window.__readyAccount.openModelAt(model,page);
+    };
+    if(window.__readyAccount)open();
+    else if(window.__loadScript)
+      window.__loadScript('assets/js/ready.js?v=20261229-markfix1').then(open).catch(function(){});
+  }
+  function savedGroupButton(g){
+    var row=document.createElement('div');row.className='my-list-row';
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='account-saved-item my-list-main';
+    var counts=[];
+    if(g.marks)counts.push(g.marks+' علامة');
+    if(g.notes)counts.push(g.notes+' ملاحظة');
+    var place=(MODEL_NAMES[g.model]||('نموذج '+g.model))+' · صفحة '+g.page;
+    btn.innerHTML='<strong>'+escapeHtml(place)+
+      '</strong><span>'+counts.join(' · ')+' · افتحها</span>';
+    btn.addEventListener('click',function(){openReadyAt(g.model,g.page);});
+    row.appendChild(btn);
+    var save=document.createElement('button');
+    save.type='button';save.className='my-list-act';save.textContent='احفظ لمجموعة';
+    save.addEventListener('click',function(){
+      window.__saveToListChooser({key:'markpage:'+g.model+':'+g.page,kind:'markpage',
+        title:place,place:place,subject:'كيمياء · اختبار جاهز',
+        model:g.model,page:g.page,status:'todo',at:Date.now()},save);
+    });
+    row.appendChild(save);
+    return row;
+  }
   function loadSavedList(el){
     if(!el)return;
     api('/api/account/ready').then(function(res){
-      var items=[];
-      Object.keys(res.models||{}).forEach(function(model){
-        var data=res.models[model]||{};
-        (data.marks||[]).forEach(function(x){
-          items.push({model:+model,page:x.page,kind:'علامة',text:'',at:x.createdAt||0});
-        });
-        (data.notes||[]).forEach(function(x){
-          items.push({model:+model,page:x.page,kind:'ملاحظة',text:x.text||'',at:x.updatedAt||x.createdAt||0});
-        });
-      });
-      items.sort(function(a,b){return b.at-a.at;});
-      if(!items.length){el.textContent='ما عندك علامات أو ملاحظات بعد.';return;}
+      var groups=groupSaved(res);
+      if(!groups.length){el.textContent='ما عندك علامات أو ملاحظات بعد.';return;}
       el.innerHTML='';
-      items.slice(0,80).forEach(function(item){
-        var btn=document.createElement('button');
-        btn.type='button';btn.className='account-saved-item';
-        btn.innerHTML='<strong>'+item.kind+' · '+escapeHtml(MODEL_NAMES[item.model]||('نموذج '+item.model))+
-          ' · صفحة '+item.page+'</strong>'+(item.text?'<span>'+escapeHtml(item.text)+'</span>':'');
-        btn.addEventListener('click',function(){
-          closeDialog();
-          var open=function(){
-            if(window.__readyAccount)window.__readyAccount.openModelAt(item.model,item.page);
-          };
-          if(window.__readyAccount)open();
-          else if(window.__loadScript)window.__loadScript('assets/js/ready.js?v=20261229-account3').then(open).catch(function(){});
-        });
-        el.appendChild(btn);
-      });
+      groups.forEach(function(g){el.appendChild(savedGroupButton(g));});
     }).catch(function(){el.textContent='ما قدرنا نجلبها، تأكد من النت.';});
   }
+
+  // ---------- قوائمي: المراجعة وقوائم باسمها ----------
+  var myLists=null;
+  function loadLists(){
+    return api('/api/account/lists').then(function(res){
+      myLists=res.lists||[];
+      return myLists;
+    });
+  }
+  function saveList(list){
+    return api('/api/account/lists/'+list.id,'PUT',
+      {name:list.name,items:list.items}).then(function(res){
+        if(myLists){
+          var i=myLists.findIndex(function(l){return l.id===list.id;});
+          if(i!==-1)myLists[i]=res.list;
+        }
+        return res.list;
+      });
+  }
+  // إضافة عناصر لقائمة دون تكرار نفس المفتاح. يرجع عدد الجديد.
+  window.__listsAdd=function(listId,items){
+    if(!token()){openDialog();return Promise.reject(new Error('login'));}
+    return loadLists().then(function(lists){
+      var list=lists.find(function(l){return l.id===listId;})||lists[0];
+      var seen={};list.items.forEach(function(x){seen[x.key]=1;});
+      var added=0;
+      (items||[]).forEach(function(x){
+        if(!x||!x.key||seen[x.key])return;
+        seen[x.key]=1;list.items.unshift(x);added++;
+      });
+      return saveList(list).then(function(){return added;});
+    });
+  };
+  function openListItem(item){
+    if(item.model&&item.page){openReadyAt(item.model,item.page);return;}
+    if(item.lessonId){
+      var original=document.querySelector(
+        '.lesson-image[data-lesson-id="'+item.lessonId+'"]:not(.important-clone)');
+      if(original){
+        var view=original.closest('.view');
+        var name=view?view.id.replace(/^view-/,''):'home';
+        if(location.hash==='#'+name&&typeof showView==='function')showView(name,true);
+        else location.hash=name;
+        setTimeout(function(){
+          original.scrollIntoView({block:'start',behavior:'smooth'});
+          var zoom=original.querySelector('[data-zoom-image]');
+          if(zoom)setTimeout(function(){zoom.click();},350);
+        },180);
+        return;
+      }
+    }
+  }
+  function subjectBase(v){
+    var b=String(v||'').split('·')[0].trim();
+    if(b.indexOf('الكفاية')===0)return 'الكفايات اللغوية';
+    return b;
+  }
+  function renderListsInto(wrap,subjectFilter){
+    wrap.innerHTML='<p class="important-empty">يُجلب…</p>';
+    loadLists().then(function(lists){
+      wrap.innerHTML='';
+      var create=document.createElement('form');
+      create.className='my-list-create';
+      create.innerHTML='<input name="name" maxlength="60" placeholder="اسم مجموعة جديدة" aria-label="اسم مجموعة جديدة">'+
+        '<button type="submit" class="account-primary">أنشئ مجموعة</button>';
+      create.addEventListener('submit',function(e){
+        e.preventDefault();
+        var name=create.name.value.trim();if(!name)return;
+        api('/api/account/lists','POST',{name:name,subject:subjectFilter||''})
+          .then(function(){renderListsInto(wrap,subjectFilter);}).catch(function(){});
+      });
+      wrap.appendChild(create);
+      var shown=lists.filter(function(list){
+        if(!subjectFilter)return true;
+        if(list.id==='review'||list.id==='notes')return true;
+        return subjectBase(list.subject)===subjectBase(subjectFilter);
+      }).map(function(list){
+        if(!subjectFilter||(list.id!=='review'&&list.id!=='notes'))return list;
+        var copy=Object.assign({},list);
+        copy.items=list.items.filter(function(x){
+          return subjectBase(x.subject)===subjectBase(subjectFilter);
+        });
+        return copy;
+      });
+      shown.forEach(function(list){
+        var sec=document.createElement('section');
+        sec.className='my-list';
+        var head=document.createElement('h2');
+        head.className='important-group';
+        head.textContent=list.name+' ('+list.items.length+')';
+        sec.appendChild(head);
+        if(!list.items.length){
+          var empty=document.createElement('p');
+          empty.className='important-empty';
+          empty.textContent=list.id==='review'?
+            'ما عندك أغلاط محفوظة. من نتيجة أي اختبار اضغط «أضف أغلاطي للمراجعة».':
+            'فاضية بعد.';
+          sec.appendChild(empty);
+        }
+        // تجميع بالمادة/المكان دون قرقر: عنوان صغير عند تغيّر المكان
+        var lastPlace=null;
+        list.items.forEach(function(item){
+          var place=item.subject||item.place||'';
+          if(place&&place!==lastPlace){
+            lastPlace=place;
+            var ph=document.createElement('p');
+            ph.className='my-list-place';ph.textContent=place;
+            sec.appendChild(ph);
+          }
+          var row=document.createElement('div');
+          row.className='my-list-row'+(item.status==='done'?' is-done':'');
+          var main=document.createElement('button');
+          main.type='button';main.className='account-saved-item my-list-main';
+          main.innerHTML='<strong>'+escapeHtml(item.title||item.place||'محفوظة')+'</strong>'+
+            (item.place&&item.place!==place?'<span>'+escapeHtml(item.place)+'</span>':'')+
+            (item.answer?'<span>الإجابة: '+escapeHtml(item.answer)+'</span>':'');
+          main.addEventListener('click',function(){openListItem(item);});
+          row.appendChild(main);
+          var done=document.createElement('button');
+          done.type='button';done.className='my-list-act';
+          done.textContent=item.status==='done'?'رجّعها':'راجعتها ✓';
+          done.addEventListener('click',function(){
+            item.status=item.status==='done'?'todo':'done';
+            saveList(list).then(function(){renderListsInto(wrap,subjectFilter);}).catch(function(){});
+          });
+          row.appendChild(done);
+          var del=document.createElement('button');
+          del.type='button';del.className='my-list-act is-delete';
+          del.textContent='احذف';
+          del.addEventListener('click',function(){
+            list.items=list.items.filter(function(x){return x.key!==item.key;});
+            saveList(list).then(function(){renderListsInto(wrap,subjectFilter);}).catch(function(){});
+          });
+          row.appendChild(del);
+          sec.appendChild(row);
+        });
+        if(list.id!=='review'&&list.id!=='notes'){
+          var renameList=document.createElement('button');
+          renameList.type='button';renameList.className='my-list-act';
+          renameList.textContent='غيّر اسم المجموعة';
+          renameList.addEventListener('click',function(){
+            var name=window.prompt('اسم المجموعة',list.name);
+            if(!name||!name.trim()||name.trim()===list.name)return;
+            list.name=name.trim().slice(0,60);
+            saveList(list).then(function(){renderListsInto(wrap,subjectFilter);})
+              .catch(function(){});
+          });
+          sec.appendChild(renameList);
+        }
+        if(list.id!=='review'){
+          var delList=document.createElement('button');
+          delList.type='button';delList.className='my-list-act is-delete';
+          delList.textContent='احذف المجموعة';
+          delList.addEventListener('click',function(){
+            if(!window.confirm('تحذف مجموعة «'+list.name+'»؟'))return;
+            api('/api/account/lists/'+list.id,'DELETE')
+              .then(function(){renderListsInto(wrap,subjectFilter);}).catch(function(){});
+          });
+          sec.appendChild(delList);
+        }
+        wrap.appendChild(sec);
+      });
+    }).catch(function(){
+      wrap.innerHTML='<p class="important-empty">ما قدرنا نجلب مجموعاتك، تأكد من النت.</p>';
+    });
+  }
+
+  // اختيار قائمة سريع لأي شيء قابل للإضافة: المهمة أو المراجعة أو
+  // ملاحظات أو قائمة عنده أو قائمة جديدة، دون تعطيل الحل.
+  window.__saveToListChooser=function(item,anchor){
+    if(!token()){openDialog();return;}
+    document.querySelectorAll('.list-chooser').forEach(function(x){x.remove();});
+    var box=document.createElement('div');
+    box.className='list-chooser';
+    box.innerHTML='<strong>احفظ في…</strong><div class="list-chooser-btns">يُجلب…</div>';
+    document.body.appendChild(box);
+    var r=anchor&&anchor.getBoundingClientRect?anchor.getBoundingClientRect():null;
+    if(r){
+      box.style.top=(r.bottom+window.scrollY+6)+'px';
+      box.style.insetInlineStart=Math.max(8,Math.min(window.innerWidth-248,
+        document.documentElement.dir==='rtl'?window.innerWidth-r.right:r.left))+'px';
+    }
+    function close(){box.remove();}
+    setTimeout(function(){
+      document.addEventListener('pointerdown',function h(e){
+        if(!box.contains(e.target)){close();document.removeEventListener('pointerdown',h);}
+      });
+    },0);
+    function done(msg){
+      box.innerHTML='<strong>'+escapeHtml(msg)+'</strong>';
+      setTimeout(close,1400);
+      if(document.getElementById('view-important')&&
+         document.getElementById('view-important').classList.contains('active'))
+        renderImportant();
+    }
+    loadLists().then(function(lists){
+      var btns=box.querySelector('.list-chooser-btns');
+      btns.innerHTML='';
+      function addBtn(label,fn){
+        var b=document.createElement('button');
+        b.type='button';b.textContent=label;
+        b.addEventListener('click',function(){fn(b);});
+        btns.appendChild(b);
+      }
+      if(item.lessonId)addBtn('المهمة ✓',function(){
+        api('/api/account/favorites','PUT',
+          {lessonId:item.lessonId,favorite:true,status:'todo'})
+          .then(function(){loadFavorites();done('انحفظت في المهمة ✓');})
+          .catch(function(){done('ما انحفظت، تأكد من النت');});
+      });
+      lists.filter(function(list){
+        return list.id==='review'||list.id==='notes'||!list.subject||
+          subjectBase(list.subject)===subjectBase(item.subject);
+      }).forEach(function(list){
+        addBtn(list.name,function(){
+          window.__listsAdd(list.id,[item]).then(function(n){
+            done(n?'انحفظت في '+list.name+' ✓':'موجودة أصلاً في '+list.name);
+          }).catch(function(){done('ما انحفظت، تأكد من النت');});
+        });
+      });
+      addBtn('مجموعة جديدة…',function(){
+        var name=window.prompt('اسم المجموعة الجديدة');
+        if(!name||!name.trim())return;
+        api('/api/account/lists','POST',{name:name.trim(),subject:subjectBase(item.subject)}).then(function(res){
+          return window.__listsAdd(res.list.id,[item]).then(function(){
+            done('انحفظت في '+res.list.name+' ✓');
+          });
+        }).catch(function(){done('ما انحفظت، تأكد من النت');});
+      });
+    }).catch(function(){box.innerHTML='<strong>ما قدرنا نجلب مجموعاتك</strong>';});
+  };
+
+  // «الملاحظات المسجلة» داخل المادة: كل محفوظاتها مجمعة بمكانها.
+  window.__openSubjectSaved=function(subject){
+    ensureDialog();dialog.hidden=false;
+    if(!user){renderAuth('login');return;}
+    var body=dialog.querySelector('.account-body');
+    body.innerHTML='<h2>الملاحظات المسجلة · '+escapeHtml(subject)+'</h2>'+
+      '<div class="subject-saved-fav"></div>'+
+      (subjectBase(subject)==='كيمياء'?
+        '<div class="account-saved"><h3>علامات النماذج وملاحظاتها</h3>'+
+        '<div class="account-saved-list subject-saved-marks">يُجلب…</div></div>':'')+
+      '<div class="account-saved"><h3>مجموعات '+escapeHtml(subject)+'</h3>'+
+      '<div class="subject-saved-lists"></div></div>';
+    var favWrap=body.querySelector('.subject-saved-fav');
+    var favs=favorites.filter(function(id){
+      var fig=document.querySelector('.lesson-image[data-lesson-id="'+id+'"]');
+      return fig&&subjectBase(fig.getAttribute('data-lesson-subject'))===subjectBase(subject);
+    });
+    if(favs.length){
+      favWrap.innerHTML='<div class="account-saved"><h3>صور المهمة</h3>'+
+        '<div class="account-saved-list"></div></div>';
+      var fl=favWrap.querySelector('.account-saved-list');
+      favs.forEach(function(id){
+        var fig=document.querySelector('.lesson-image[data-lesson-id="'+id+'"]');
+        var b=document.createElement('button');
+        b.type='button';b.className='account-saved-item';
+        b.innerHTML='<strong>'+escapeHtml(fig.getAttribute('data-lesson-title')||id)+'</strong>'+
+          '<span>'+escapeHtml(fig.getAttribute('data-lesson-subject')||'')+' · افتحها</span>';
+        b.addEventListener('click',function(){
+          closeDialog();openListItem({lessonId:id});
+        });
+        fl.appendChild(b);
+      });
+    }
+    var marks=body.querySelector('.subject-saved-marks');
+    if(marks)loadSavedList(marks);
+    renderListsInto(body.querySelector('.subject-saved-lists'),subject);
+  };
 
   // ---------- المهمة ----------
   function updateFavButtons(){
@@ -319,11 +616,10 @@
       list.querySelector('.important-login').addEventListener('click',openDialog);
       return;
     }
+    list.innerHTML='';
     if(!favorites.length){
       list.innerHTML='<p class="important-empty">ما علّمت على شيء بعد. اضغط ✓ على أي صورة.</p>';
-      return;
     }
-    list.innerHTML='';
     var ordered=favorites.slice().sort(function(x,y){
       return (favStatus[x]==='done'?1:0)-(favStatus[y]==='done'?1:0);});
     var lastGroup=null;
@@ -377,6 +673,22 @@
       }
       list.appendChild(clone);
     });
+    var marksHead=document.createElement('h2');
+    marksHead.className='important-group';
+    marksHead.textContent='علاماتك وملاحظاتك';
+    list.appendChild(marksHead);
+    var marksWrap=document.createElement('div');
+    marksWrap.className='account-saved-list';
+    marksWrap.textContent='يُجلب…';
+    list.appendChild(marksWrap);
+    loadSavedList(marksWrap);
+    var listsHead=document.createElement('h2');
+    listsHead.className='important-group';
+    listsHead.textContent='مجموعاتي';
+    list.appendChild(listsHead);
+    var listsWrap=document.createElement('div');
+    list.appendChild(listsWrap);
+    renderListsInto(listsWrap);
     if(typeof loadViewImages==='function'){
       loadViewImages(document.getElementById('view-important'));
     }
