@@ -24,7 +24,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"></noscript>
 <meta name="site-version" content="20261230-physterm3">
-<link rel="stylesheet" href="assets/css/site.css?v=20261230-phylaws1">
+<link rel="stylesheet" href="assets/css/site.css?v=20261230-phylaws2">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M6 10l6 6 6-6"/><path d="M4 21h16"/></symbol><symbol id="i-go" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol></svg>
@@ -231,7 +231,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <button class="nav-card quiz-launch" type="button" data-go="test-physics" data-quiz-for="physQuiz" data-quiz-origin="subject-physics" data-quiz-origin-label="فيزياء" data-quiz-back-label="رجوع للفيزياء" style="--c:#9d8cff">
         <span class="card-text">
           <strong>اختبار الفيزياء</strong>
-          <small><b>٣٤ مصطلحاً تفاعلياً</b> دفعة واحدة في شاشة واحدة أول الاختبار ثم خيارات ومسائل معادلات من الصور الخمس والعشرين · شامل أو فصل أو الوحدات فقط أو صورة · نسخ لصق أو صح وخطأ أو اختيارات أو كتابة / فراغات أو جميع أنواع الأسئلة أو جميع الأسئلة حتى المتشابهة · اضغط للفتح</small>
+          <small><b>٣٤ مصطلحاً تفاعلياً</b> دفعة واحدة في شاشة واحدة أول الاختبار ثم خيارات ومسائل معادلات من الصور الخمس والعشرين · شامل أو فصل أو الوحدات فقط أو صورة أو القوانين · نسخ لصق أو صح وخطأ أو اختيارات أو كتابة / فراغات أو جميع أنواع الأسئلة أو جميع الأسئلة حتى المتشابهة · اضغط للفتح</small>
         </span>
         <span class="card-side">
           <span class="symbol" aria-hidden="true">✓</span>
@@ -4342,6 +4342,10 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
             <label class="quiz-chip"><input type="radio" name="physQuizScope" value="group"><span>فصل أو أكثر</span></label>
             <label class="quiz-chip"><input type="radio" name="physQuizScope" value="units"><span>الوحدات فقط</span></label>
             <label class="quiz-chip"><input type="radio" name="physQuizScope" value="picture"><span>صورة واحدة</span></label>
+            <label class="quiz-chip"><input type="radio" name="physQuizScope" value="laws"><span>القوانين</span></label>
+          </div>
+          <div class="quiz-subpanel" id="physQuizLawsPanel" hidden>
+            <p class="quiz-hint">القوانين: ١١ مسألة معادلات من الملخص نفسه. حط القانون أولاً، وإذا صح عوّض القيم فيه، وإذا خطأ تعيد المحاولة بنفس السؤال.</p>
           </div>
           <div class="quiz-subpanel" id="physQuizGroupPanel" hidden>
             <p class="quiz-hint">اختر فصلاً واحداً أو أكثر، وكل فصل بدرسه ومعادلاته معاً. الوحدات لحالها، ما تتجمع مع فصل ثاني:</p>
@@ -4353,7 +4357,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           </div>
         </fieldset>
 
-        <fieldset class="quiz-group">
+        <fieldset class="quiz-group" id="physQuizTypeGroup">
           <legend>نوع الأسئلة — اختر نوعاً أو أكثر</legend>
           <p class="quiz-hint">صح وخطأ واختيارات وكتابة / فراغات تجتمع اثنين أو ثلاثة معاً، و«جميع أنواع الأسئلة» و«جميع الأسئلة حتى المتشابهة» و«نسخ لصق» كل وحدة لحالها ما تجتمع مع نوع محدد لأنها تشمله.</p>
           <div class="quiz-chips" id="physQuizTypeChips">
@@ -5038,7 +5042,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
   </form>
 </section>
 
-<script src="assets/js/main.js?v=20261230-phylaws1"></script>
+<script src="assets/js/main.js?v=20261230-phylaws2"></script>
 <script src="assets/js/offline.js?v=20261230-offlinedl2" defer></script>
 </body>
 </html>

@@ -689,6 +689,7 @@
     // الشامل لا يدخل المجموعة المنفردة (الوحدات)، ولها نطاقها وحده.
     if(scope==='all')return BANK.map(function(f,i){return i;})
       .filter(function(i){return BANK[i].k!==cfg.exclusiveGroup;});
+    if(scope==='laws')return[];
     if(scope==='units')return BANK.map(function(f,i){return i;})
       .filter(function(i){return BANK[i].k===cfg.exclusiveGroup;});
     if(scope==='question'&&questionSelect)return [selectedQuestion().fi];
@@ -989,6 +990,20 @@
     $(p+'GroupPanel').hidden=scope!=='group';
     if($(p+'PicturePanel'))$(p+'PicturePanel').hidden=scope!=='picture';
     if($(p+'QuestionPanel'))$(p+'QuestionPanel').hidden=scope!=='question';
+    if($(p+'LawsPanel'))$(p+'LawsPanel').hidden=scope!=='laws';
+    if($(p+'TypeGroup'))$(p+'TypeGroup').hidden=scope==='laws';
+    $(p+'Start').textContent=scope==='laws'?'ابدأ القوانين':'ابدأ الاختبار';
+    // «القوانين» خيار نطاق في إعداد اختبار الفيزياء نفسه: لا نوع ولا
+    // عدد ولا مصطلحات معه، والبدء يفتح مسائل القوانين (قانون ثم تعويض).
+    if(scope==='laws'){
+      if($(p+'CountGroup'))$(p+'CountGroup').hidden=true;
+      if($(p+'SplitPanel'))$(p+'SplitPanel').hidden=true;
+      var lawsCopyPanel=$(p+'CopyPanel');
+      if(lawsCopyPanel)lawsCopyPanel.hidden=true;
+      $(p+'Avail').innerHTML='المتاح بهذا الاختيار <b>١١</b> مسألة قوانين من مسائل المعادلات الأصلية.';
+      $(p+'Start').disabled=false;
+      return;
+    }
     // اختبار نسخ لصق عدده ثابت بخطته، فتُخفى خانة العدد، وخيار النص
     // بالنص أو الورقتين يظهر فقط عند اختيار درسين بالضبط.
     var copyPanel=$(p+'CopyPanel');
@@ -1862,6 +1877,13 @@
     if(head)window.scrollTo(0,Math.max(0,head.offsetTop-16));
   }
   function startQuiz(){
+    if(radioValue(p+'Scope')==='laws'){
+      if(window.__physLawsReset)window.__physLawsReset();
+      if(location.hash==='#subject-physics-laws'&&window.showView)
+        window.showView('subject-physics-laws',true);
+      else location.hash='subject-physics-laws';
+      return;
+    }
     quiz={items:buildQuizWithExtra(),index:0,correct:0,wrong:0,mistakes:[]};
     if(!quiz.items.length)return;
     showPanel(p+'Play');
@@ -2712,6 +2734,7 @@ nextBtn.addEventListener('click',function(){
   idx++; if(idx>=items.length){idx=0;done=0;}
   show();inEl.focus();
 });
+window.__physLawsReset=function(){if(collect()&&items.length===LAWS.length){idx=0;done=0;show();}};
 function start(){
   if(collect()&&items.length===LAWS.length){show();return;}
   if(collect()){qEl.textContent='مسائل القوانين غير مكتملة، حدّث الصفحة وحاول مرة ثانية.';return;}
