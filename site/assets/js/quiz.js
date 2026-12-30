@@ -2596,3 +2596,127 @@
   var activeView=document.querySelector('.view.active');
   if(activeView)ensureQuiz(activeView.id);
 })();
+
+/* خانة «القوانين» في الفيزياء: مسائل المعادلات الأصلية من بنك
+   الفيزياء نفسه (مجموعات «معادلات …»، صيغة الكتابة)، والقانون لكل
+   مسألة مأخوذ من شرحها الأصلي في البنك كما هو. مرحلتان: كتابة
+   القانون وتصحيحه (الخطأ يبقى بنفس المسألة ويعيد)، ثم التعويض
+   بالقيم من نفس المسألة وتصحيح الناتج ووحدته. */
+(function(){
+'use strict';
+var root=document.getElementById('physLaws');
+if(!root||window.__physLawsInit)return;
+window.__physLawsInit=true;
+var el=function(id){return document.getElementById(id);};
+var qEl=el('physLawsQuestion'),inEl=el('physLawsInput'),fb=el('physLawsFeedback'),
+    exEl=el('physLawsExplain'),stageEl=el('physLawsStage'),srcEl=el('physLawsSource'),
+    progEl=el('physLawsProgress'),scoreEl=el('physLawsScore'),labelEl=el('physLawsLabel'),
+    checkBtn=el('physLawsCheck'),nextBtn=el('physLawsNext');
+/* القانون المقبول لكل مسألة بترتيب مسائل المعادلات في البنك،
+   وناتج التعويض بوحدته كما في جواب المسألة الأصلي. */
+var LAWS=[
+ {law:'F = G × (m1m2 ÷ r²)',accept:['F=G(m1m2/r^2)','F=G*m1*m2/r^2'],ans:['1.22×10⁻⁷ N','1.22e-7','0.000000122']},
+ {law:'V = rω',accept:['V=rω','ω=V/r'],ans:['100 rad/s','100']},
+ {law:'τ = F l',accept:['τ=Fl','τ=F*l'],ans:['N.m','N·m'],sub:'اكتب وحدة العزم'},
+ {law:'τ = F L',accept:['τ=FL','τ=F*L','l=τ/F','L=τ/F'],ans:['0.42 m','0.42']},
+ {law:'a = rα',accept:['a=rα','r=a/α'],ans:['0.7 m','0.7']},
+ {law:'m1v1 + m2v2 = (m1+m2) v\'1,2',accept:["m1v1+m2v2=(m1+m2)v'1,2","m1v1=(m1+m2)v'1,2"],ans:['0.03 m/s','0.03']},
+ {law:'P = m v',accept:['P=mv'],ans:['23200 Kg.m/s','23200']},
+ {law:'P = m v',accept:['P=mv','v=P/m'],ans:['10.6 m/s','10.6']},
+ {law:'W = F d',accept:['W=Fd'],ans:['28875 J','28875']},
+ {law:'P = W ÷ t',accept:['P=W/t','P=Fd/t'],ans:['1150 W','1.15 kW','1150','1.15']},
+ {law:'KE = ½ m v²',accept:['KE=½mv^2','KE=0.5mv^2','KE=(1/2)mv^2'],ans:['211750','847000','635250'],all:true}
+];
+function norm(s){
+  return String(s||'').toLowerCase()
+    .replace(/[٠-٩]/g,function(d){return '٠١٢٣٤٥٦٧٨٩'.indexOf(d);})
+    .replace(/²/g,'^2').replace(/³/g,'^3').replace(/⁻⁷/g,'^-7').replace(/½/g,'½')
+    .replace(/[×*·]/g,'').replace(/÷/g,'/').replace(/\s+/g,'')
+    .replace(/[()]/g,'').replace(/,/g,'.').replace(/ω/g,'ω').replace(/τ/g,'τ');
+}
+function lawOk(input,accept){
+  var a=norm(input); if(!a)return false;
+  return accept.some(function(x){
+    var b=norm(x);
+    if(a===b)return true;
+    var pa=a.split('='),pb=b.split('=');
+    return pa.length===2&&pb.length===2&&pa[0]===pb[1]&&pa[1]===pb[0];
+  });
+}
+function ansOk(input,item){
+  var a=norm(input).replace(/×10\^-7/g,'e-7');
+  if(!a)return false;
+  if(item.all)return item.ans.every(function(x){return a.indexOf(norm(x))>=0;});
+  return item.ans.some(function(x){return a===norm(x).replace(/×10\^-7/g,'e-7');});
+}
+var items=[],idx=0,stage=1,done=0,tries=0;
+function collect(){
+  var bank=(window.__EXAM_BANKS||{}).physics;
+  if(!bank)return false;
+  items=[];
+  bank.forEach(function(g){
+    if(g.p.indexOf('معادلات')!==0)return;
+    g.q.forEach(function(q){ if(q[1]===2)items.push({src:g.k+' · '+g.p,q:q[2],answer:q[4],explain:q[5]}); });
+  });
+  return items.length>0;
+}
+function show(){
+  var it=items[idx],law=LAWS[idx];
+  stage=1;tries=0;
+  progEl.textContent='المسألة '+(idx+1)+' من '+items.length;
+  scoreEl.textContent='أنجزت '+done+' من '+items.length;
+  srcEl.textContent=it.src;
+  qEl.textContent=it.q;
+  stageEl.textContent='المرحلة الأولى: حط القانون';
+  labelEl.textContent='اكتب القانون المناسب لهذه المسألة';
+  inEl.value='';inEl.disabled=false;inEl.placeholder='اكتب القانون هنا';
+  fb.textContent='';fb.className='laws-feedback';
+  exEl.hidden=true;checkBtn.hidden=false;nextBtn.hidden=true;
+  nextBtn.textContent=idx+1<items.length?'المسألة التالية':'إعادة من الأول';
+}
+function check(){
+  var it=items[idx],law=LAWS[idx];
+  if(stage===1){
+    if(lawOk(inEl.value,law.accept)){
+      stage=2;
+      stageEl.textContent='المرحلة الثانية: عوّض القيم';
+      labelEl.textContent=law.sub||'عوّض القيم في القانون واكتب الناتج بوحدته';
+      fb.textContent='القانون صح ✓ '+law.law+' — الحين عوّض القيم في القانون.';
+      fb.className='laws-feedback ok';
+      inEl.value='';inEl.placeholder='اكتب الناتج بوحدته';inEl.focus();
+    }else{
+      tries++;
+      fb.textContent='خطأ ✕ القانون ما هو هذا. ارجع حاول مرة ثانية بنفس المسألة.';
+      fb.className='laws-feedback no';
+      inEl.select();
+    }
+    return;
+  }
+  if(ansOk(inEl.value,law)){
+    done++;
+    fb.textContent='صح ✓ الناتج: '+it.answer;
+    fb.className='laws-feedback ok';
+    exEl.textContent=it.explain;exEl.hidden=false;
+    inEl.disabled=true;checkBtn.hidden=true;nextBtn.hidden=false;
+    scoreEl.textContent='أنجزت '+done+' من '+items.length;
+  }else{
+    tries++;
+    fb.textContent='خطأ ✕ التعويض أو الناتج ما ضبط. ارجع حاول مرة ثانية بنفس المسألة.';
+    fb.className='laws-feedback no';
+    inEl.select();
+  }
+}
+checkBtn.addEventListener('click',check);
+inEl.addEventListener('keydown',function(e){if(e.key==='Enter')check();});
+nextBtn.addEventListener('click',function(){
+  idx++; if(idx>=items.length){idx=0;done=0;}
+  show();inEl.focus();
+});
+function start(){
+  if(collect()&&items.length===LAWS.length){show();return;}
+  if(collect()){qEl.textContent='مسائل القوانين غير مكتملة، حدّث الصفحة وحاول مرة ثانية.';return;}
+  qEl.textContent='جارٍ تجهيز مسائل القوانين…';
+  setTimeout(start,300);
+}
+start();
+})();

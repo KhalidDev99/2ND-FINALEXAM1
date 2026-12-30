@@ -24,7 +24,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"></noscript>
 <meta name="site-version" content="20261230-physterm3">
-<link rel="stylesheet" href="assets/css/site.css?v=20261230-physterm3">
+<link rel="stylesheet" href="assets/css/site.css?v=20261230-phylaws1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M6 10l6 6 6-6"/><path d="M4 21h16"/></symbol><symbol id="i-go" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol></svg>
@@ -238,6 +238,16 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
         </span>
       </button>
+      <button class="nav-card" type="button" data-go="subject-physics-laws" style="--c:#9d8cff">
+        <span class="card-text">
+          <strong>القوانين</strong>
+          <small>مسائل المعادلات من الملخص نفسه: حط القانون أولاً، وإذا صح عوّض القيم فيه · اضغط للفتح</small>
+        </span>
+        <span class="card-side">
+          <span class="symbol" aria-hidden="true">ƒ</span>
+          <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
+        </span>
+      </button>
       <button class="nav-card" type="button" data-go="subject-physics-lessons" style="--c:#9d8cff">
         <span class="card-text">
           <strong>دروس</strong>
@@ -269,6 +279,44 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="go" aria-hidden="true"><svg class="ic thick" aria-hidden="true"><use href="#i-go"/></svg></span>
         </span>
       </button>
+    </div>
+  </div>
+
+  <div class="view" id="view-subject-physics-laws" data-title="القوانين · فيزياء · الاختبار النهائي" style="--c:#9d8cff">
+    <div class="topbar">
+      <button class="back-btn" type="button" data-go="subject-physics"><svg class="ic thick" aria-hidden="true"><use href="#i-back"/></svg>رجوع للفيزياء</button>
+      <nav class="crumbs" aria-label="مسار التنقل">
+        <button class="crumb-btn" type="button" data-go="home">الرئيسية</button>
+        <span aria-hidden="true">/</span>
+        <button class="crumb-btn" type="button" data-go="subject-physics">فيزياء</button>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">القوانين</span>
+      </nav>
+    </div>
+    <div class="view-head" style="--c:#9d8cff">
+      <span class="symbol" aria-hidden="true">ƒ</span>
+      <div>
+        <h1 tabindex="-1">القوانين</h1>
+        <p>مسائل المعادلات من الملخص نفسه: حط القانون أولاً، وإذا صح عوّض القيم فيه. إذا خطأ تعيد المحاولة بنفس السؤال.</p>
+      </div>
+    </div>
+    <div class="quiz quiz-phys" id="physLaws">
+      <div class="quiz-panel" id="physLawsPanel">
+        <div class="quiz-top">
+          <span class="quiz-progress-text" id="physLawsProgress"></span>
+          <span class="quiz-score" id="physLawsScore"></span>
+        </div>
+        <div class="quiz-meta"><span class="quiz-type" id="physLawsStage">حط القانون</span><span class="quiz-source" id="physLawsSource"></span></div>
+        <p class="quiz-question" id="physLawsQuestion">جارٍ تجهيز مسائل القوانين…</p>
+        <label class="laws-label" for="physLawsInput" id="physLawsLabel">اكتب القانون المناسب لهذه المسألة</label>
+        <input class="laws-input" id="physLawsInput" type="text" dir="ltr" autocomplete="off" placeholder="F = G × (m1m2 ÷ r²)">
+        <div class="quiz-actions" style="margin-top:14px">
+          <button class="quiz-reveal" id="physLawsCheck" type="button">صحّح</button>
+          <button class="quiz-next" id="physLawsNext" type="button" hidden>المسألة التالية</button>
+        </div>
+        <p class="laws-feedback" id="physLawsFeedback" aria-live="polite"></p>
+        <p class="quiz-explain" id="physLawsExplain" hidden></p>
+      </div>
     </div>
   </div>
 
@@ -4990,7 +5038,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
   </form>
 </section>
 
-<script src="assets/js/main.js?v=20261230-physterm3"></script>
+<script src="assets/js/main.js?v=20261230-phylaws1"></script>
 <script src="assets/js/offline.js?v=20261230-offlinedl2" defer></script>
 </body>
 </html>

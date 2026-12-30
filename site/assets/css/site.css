@@ -762,3 +762,9 @@ div.shared-item{cursor:default}
 :root #view-home:has(>.account-deleted-banner) .page-title{grid-row:2}
 :root #view-home:has(>.account-deleted-banner) .subtitle{grid-row:3}
 :root #view-home:has(>.account-deleted-banner) .sections{grid-row:2/span 2}
+
+.laws-label{display:block;font-weight:bold;margin:0 0 10px}
+.laws-input{width:100%;min-height:54px;border:1px solid var(--line);border-radius:14px;background:var(--panel2);color:var(--txt);padding:13px 16px;font-family:inherit;font-size:18px;text-align:left}
+.laws-input:focus{outline:2px solid var(--c,#9d8cff);outline-offset:2px}
+.laws-feedback{margin:16px 0 0;font-size:17px;font-weight:bold;line-height:1.9}
+.laws-feedback.ok{color:#3fae72}.laws-feedback.no{color:#e85d75}
