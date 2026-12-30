@@ -154,7 +154,7 @@ window.__loadScript=loadScript;
 var TEST_BANKS={
   'view-test-qudrat':'assets/banks/kifayat.js?v=20261228-kifayat-answers1',
   'view-test-biology':'assets/banks/ahyaa.js?v=20261228-ahyaa1',
-  'view-test-physics':'assets/banks/physics.js',
+  'view-test-physics':'assets/banks/physics.js?v=20261230-physterm2',
   'view-test-math':'assets/banks/math.js',
   'view-test-chemistry':'assets/banks/chemistry.js?v=20261229-define1'
 };
@@ -169,7 +169,7 @@ function loadQuizFor(viewId){
   var bank=TEST_BANKS[viewId];
   if(!bank)return;
   loadScript(bank).catch(function(){});
-  loadScript('assets/js/quiz.js?v=20261230-physterm1').catch(function(){
+  loadScript('assets/js/quiz.js?v=20261230-physterm2').catch(function(){
     var avail=document.getElementById(TEST_AVAIL[viewId]);
     if(avail)avail.textContent=
       'ما قدرنا نحمّل الاختبار، تأكد من النت وارجع ادخل الصفحة مرة ثانية.';
@@ -331,7 +331,7 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
   var accountPromise=null;
   window.__ensureAccount=function(){
     if(!accountPromise){
-      accountPromise=loadScript('assets/js/account.js?v=20261230-admin3')
+      accountPromise=loadScript('assets/js/account.js?v=20261230-marks1')
         .catch(function(e){accountPromise=null;throw e;});
     }
     return accountPromise;

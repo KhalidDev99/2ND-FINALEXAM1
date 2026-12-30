@@ -568,6 +568,73 @@
     });
   }
   function goView(name){closeDialog();if(location.hash==='#'+name&&typeof showView==='function')showView(name,true);else location.hash=name;}
+  // رسالة واضحة أعلى الرئيسية بعد حذف الحساب، تبقى حتى يغلقها.
+  function showAccountDeletedBanner(){
+    var home=document.getElementById('view-home');
+    if(!home)return;
+    var old=home.querySelector('.account-deleted-banner');
+    if(old)old.remove();
+    var banner=document.createElement('div');
+    banner.className='account-deleted-banner';
+    banner.setAttribute('role','status');
+    banner.innerHTML='<span>انحذف حسابك وكل بياناتك، وصار اسمك مستخدم سابق</span>'+
+      '<button type="button" aria-label="إغلاق الرسالة">تمام</button>';
+    banner.querySelector('button').addEventListener('click',function(){
+      banner.remove();
+    });
+    home.insertBefore(banner,home.firstChild);
+  }
+  // حذف الحساب آخر صفحة الإعدادات: تأكيد صريح وكلمة المرور الحالية.
+  // كلمة خاطئة تعرض خطأ الخادم ولا تحذف ولا تسجّل خروجاً؛ النجاح وحده
+  // يمسح الجلسة المحلية ويرجع للرئيسية برسالة الحذف.
+  function bindDeleteAccount(body){
+    var btn=body.querySelector('.account-delete-btn');
+    var form=body.querySelector('.account-delete-confirm');
+    if(!btn||!form)return;
+    var cancel=form.querySelector('.account-delete-cancel');
+    var confirm=form.querySelector('.account-delete-confirm-btn');
+    var err=form.querySelector('.account-error');
+    btn.addEventListener('click',function(){
+      form.hidden=false;
+      btn.setAttribute('aria-expanded','true');
+      form.scrollIntoView({block:'nearest'});
+      form.password.focus();
+    });
+    cancel.addEventListener('click',function(){
+      form.hidden=true;
+      btn.setAttribute('aria-expanded','false');
+      form.password.value='';
+      err.hidden=true;err.textContent='';
+      btn.focus();
+    });
+    form.addEventListener('submit',function(e){
+      e.preventDefault();
+      var password=form.password.value;
+      err.hidden=true;err.textContent='';
+      if(!password){
+        err.textContent='اكتب كلمة المرور الحالية عشان تأكد الحذف';
+        err.hidden=false;form.password.focus();return;
+      }
+      confirm.disabled=true;cancel.disabled=true;form.password.disabled=true;
+      confirm.textContent='جارٍ حذف الحساب…';
+      api('/api/auth/account','DELETE',{password:password}).then(function(){
+        pendingShareToken=null;favorites=[];favStatus={};myLists=null;
+        updateFavButtons();renderImportant();closeDialog();
+        setSession(null,null);
+        renderAccountPage();
+        showAccountDeletedBanner();
+        if(location.hash==='#home'&&typeof showView==='function')showView('home',true);
+        else location.hash='home';
+      }).catch(function(ex){
+        err.textContent=ex.message||'ما انحذف الحساب، تأكد من كلمة المرور وحاول مرة ثانية';
+        err.hidden=false;
+        confirm.disabled=false;cancel.disabled=false;form.password.disabled=false;
+        confirm.textContent='تأكيد حذف الحساب';
+        form.password.value='';
+        form.password.focus();
+      });
+    });
+  }
   // منبثقة صغيرة من صورة الزاوية: مداخل سريعة فقط.
   function renderProfile(bioOverride,avatarStatus){
     setDialogWide(false);
@@ -636,8 +703,20 @@
       '<section class="account-saved"><h3>مراجعة الاختبار والأغلاط والقوائم والمجموعات والملاحظات المسجلة</h3><div class="account-lists"></div></section>'+
       '<section class="account-saved"><h3>آخر نتائج اختباراتك</h3><div class="account-results-list">يُجلب…</div></section>'+
       '<section class="account-saved"><h3>الشروط والأحكام</h3><button type="button" class="account-menu-btn" data-account-go="terms">افتح الشروط والأحكام</button></section>'+
-      '<button type="button" class="account-logout">تسجيل الخروج</button>';
-    bindProfileForm(body);bindLogout(body);
+      '<button type="button" class="account-logout">تسجيل الخروج</button>'+
+      '<section class="account-delete-zone"><h3>حذف الحساب</h3>'+
+      '<button type="button" class="account-delete-btn" aria-expanded="false">حذف الحساب</button>'+
+      '<form class="account-form account-delete-confirm" hidden>'+
+      '<p class="account-delete-warning"><strong>متأكد؟ حذف حسابك نهائي وما يتراجع عنه.</strong> '+
+      'بينحذف كل شيء: صورتك ووصفك و«المهمة» ونقاط الحفظ والقوائم والمجموعات وروابط المشاركة '+
+      'والنتائج والتقدم وحل النماذج وجلساتك. وبعدها يختفي اسمك ويصير «مستخدم سابق».</p>'+
+      '<label>كلمة المرور الحالية<input name="password" type="password" autocomplete="current-password" maxlength="128" required></label>'+
+      '<p class="account-error" role="alert" hidden></p>'+
+      '<div class="account-delete-actions">'+
+      '<button type="submit" class="account-delete-confirm-btn">تأكيد حذف الحساب</button>'+
+      '<button type="button" class="account-delete-cancel">إلغاء</button>'+
+      '</div></form></section>';
+    bindProfileForm(body);bindLogout(body);bindDeleteAccount(body);
     body.querySelectorAll('[data-account-go]').forEach(function(b){
       b.addEventListener('click',function(){goView(b.getAttribute('data-account-go'));});
     });
@@ -729,17 +808,23 @@
 
   function adminTime(v){
     if(!v)return 'ما سُجّل بعد';
+    var d=(typeof v==='number'||/^\d+$/.test(String(v)))?
+      new Date(+v<1e12?+v*1000:+v):new Date(v);
+    if(isNaN(d.getTime()))return 'ما سُجّل بعد';
     try{return new Intl.DateTimeFormat('ar-SA',{timeZone:'Asia/Riyadh',
-      dateStyle:'medium',timeStyle:'short'}).format(new Date(v));}
-    catch(e){return new Date(v).toLocaleString('ar-SA');}
+      dateStyle:'medium',timeStyle:'short'}).format(d);}
+    catch(e){return d.toLocaleString('ar-SA');}
   }
-  // لوحة المدير: العدد وأسماء المستخدمين والأوقات فقط.
-  // لا كلمات مرور ولا محفوظات ولا أسرار ولا بريد ولا صورة ولا وصف.
+  // لوحة المدير: عدد الحاليين منفصلاً عن السابقين، وأسماء الحاليين
+  // وأوقاتهم فقط. السابق يظهر «مستخدم سابق» وتاريخ حذفه فقط، بلا اسم
+  // أصلي. لا كلمات مرور ولا محفوظات ولا أسرار ولا بريد ولا صورة ولا وصف.
   function loadAdminUsers(el){
     if(!el)return;
     api('/api/admin/users').then(function(res){
       var rows=res.users||[];
-      el.innerHTML='<p class="admin-total">عدد المستخدمين: <b>'+rows.length+'</b></p>'+
+      var former=res.former_users||[];
+      el.innerHTML='<p class="admin-total">عدد المستخدمين الحاليين: <b>'+rows.length+
+        '</b> · عدد السابقين: <b>'+former.length+'</b></p>'+
         rows.map(function(u){
           return '<div class="admin-user"><strong dir="auto">'+escapeHtml(u.username)+'</strong>'+
             '<span>'+(u.role==='admin'?'مدير':'طالب')+' · جلسات نشطة: '+(+u.active_sessions||0)+'</span>'+
@@ -747,7 +832,13 @@
             '<span>آخر دخول: '+adminTime(u.last_login_at)+'</span>'+
             '<span>آخر خروج: '+adminTime(u.last_logout_at)+'</span>'+
             '<span>آخر نشاط: '+adminTime(u.last_seen_at)+'</span></div>';
-        }).join('');
+        }).join('')+
+        '<h4 class="admin-former-head">المستخدمون السابقون</h4>'+
+        (former.length?former.map(function(u){
+          var deletedAt=u&&(u.deleted_at||u.deletedAt||u.deleted_on||u.date||u.created_at);
+          return '<div class="admin-user admin-former-user"><strong>مستخدم سابق</strong>'+
+            '<span>تاريخ الحذف: '+adminTime(deletedAt)+'</span></div>';
+        }).join(''):'<p class="account-note">ما فيه مستخدمون سابقون بعد.</p>');
     }).catch(function(){el.textContent='ما قدرنا نجلب قائمة المستخدمين، تأكد من النت.';});
   }
 
@@ -805,9 +896,16 @@
     var counts=[];
     if(g.marks)counts.push(g.marks+' علامة');
     if(g.notes)counts.push(g.notes+' ملاحظة');
+    if(!counts.length)counts.push('صفحة محفوظة');
+    // تصنيف الصفحة: أسماء مجموعاتها إن كانت داخل مجموعة، وإلا غير مصنفة
+    var groups=g.groups||[];
+    counts.push(groups.length
+      ?(groups.length===1?'في مجموعة «'+groups[0]+'»'
+        :'في مجموعات: '+groups.map(function(n){return '«'+n+'»';}).join('، '))
+      :'غير مصنفة');
     var place=(MODEL_NAMES[g.model]||('نموذج '+g.model))+' · صفحة '+g.page;
     btn.innerHTML='<strong>'+escapeHtml(place)+
-      '</strong><span>'+counts.join(' · ')+' · افتحها</span>';
+      '</strong><span>'+escapeHtml(counts.join(' · '))+' · افتحها</span>';
     btn.addEventListener('click',function(){openReadyAt(g.model,g.page);});
     row.appendChild(btn);
     var save=document.createElement('button');
@@ -820,10 +918,46 @@
     row.appendChild(save);
     return row;
   }
+  // قسم العلامات/الملاحظات العام يجمع كل الصفحات المعلّمة، ومنها
+  // التي داخل المجموعات (عناصر markpage في القوائم): مدخل واحد
+  // للصفحة الواحدة مهما تعددت مجموعاتها، مكتوب عليه اسم مجموعتها،
+  // والتي ليست في أي مجموعة تظهر بوصف «غير مصنفة». عرض فقط:
+  // لا حذف ولا نقل لأي بيانات، وصفحة محفوظة في مجموعة تظهر هنا
+  // حتى لو لم تعد عليها علامات في النموذج نفسه.
   function loadSavedList(el){
     if(!el)return;
-    api('/api/account/ready').then(function(res){
-      var groups=groupSaved(res);
+    Promise.all([
+      api('/api/account/ready'),
+      loadLists().catch(function(){return[];})
+    ]).then(function(results){
+      var groups=groupSaved(results[0]);
+      var byKey={};
+      groups.forEach(function(g){
+        g.groups=[];
+        byKey[g.model+':'+g.page]=g;
+      });
+      (results[1]||[]).forEach(function(list){
+        (list.items||[]).forEach(function(item){
+          if(!item||item.kind!=='markpage')return;
+          var model=+item.model,page=+item.page;
+          if(!model||!page){
+            var parts=String(item.key||'').split(':');
+            model=+parts[1];page=+parts[2];
+          }
+          if(!model||!page)return;
+          var key=model+':'+page,g=byKey[key];
+          if(!g){
+            g={model:model,page:page,marks:0,notes:0,
+              at:item.at||0,groups:[]};
+            byKey[key]=g;
+            groups.push(g);
+          }
+          if(list.name&&g.groups.indexOf(list.name)===-1)
+            g.groups.push(list.name);
+          g.at=Math.max(g.at,item.at||0);
+        });
+      });
+      groups.sort(function(a,b){return b.at-a.at;});
       if(!groups.length){el.textContent='ما عندك علامات أو ملاحظات بعد.';return;}
       el.innerHTML='';
       groups.forEach(function(g){el.appendChild(savedGroupButton(g));});

@@ -619,9 +619,9 @@ div.shared-item{cursor:default}
    الأصلية عالية الجودة بمقياس التكبير نفسه فتبقى حادة. */
 .lightbox-image-btn{will-change:auto}
 
-/* قسم «ضع المصطلح» التفاعلي أول اختبار الفيزياء (2026-12-30):
-   المصطلحات بطاقات فوق تُسحب بالماوس واللمس أو تُضغط ثم تُحط،
-   والتعريفات تحت ولكل تعريف مكان إسقاط، ثم «إرسال / صحّح». */
+/* «ضع المصطلح» أول اختبار الفيزياء (2026-12-30): سؤال واحد في كل
+   مرة بعمودين، ثلاثة مصطلحات فوق في العمود (أ) تُسحب بالماوس
+   واللمس أو تُضغط، والتعريف ومكانه في العمود (ب)، وتصحيح فوري. */
 .quiz-split-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
 .quiz-split-field{display:flex;flex-direction:column;gap:7px;font-weight:bold;font-size:15px;flex:1 1 120px;min-width:0}
 .quiz-split-field .quiz-count-input{width:100%}
@@ -666,6 +666,15 @@ div.shared-item{cursor:default}
   .quiz-split-plus,.quiz-split-total{padding-bottom:34px}
 }
 @media(prefers-reduced-motion:reduce){.quiz-term-chip{transition:none}}
+.quiz-term-columns{display:flex;flex-direction:column;gap:14px}
+.quiz-term-col-head{margin:0 0 8px;font-weight:bold;color:var(--c,var(--accent));font-size:15px}
+.quiz-term-choices{justify-content:center}
+.quiz-term-single{align-items:center}
+.quiz-term-chip.is-correct{background:#3fae72;border-color:#3fae72;color:#fff}
+.quiz-term-chip.is-wrong{background:#e85d75;border-color:#e85d75;color:#fff}
+.quiz-term-chip.is-placed{cursor:default}
+.quiz-term-slot.is-correct{border-color:#3fae72;border-style:solid}
+.quiz-term-slot.is-wrong{border-color:#e85d75;border-style:solid}
 
 /* إصلاحات واجهة (2026-12-30):
    ١) زر ✓ «المهمة» مطلق أعلى بطاقة الصورة، فتُحجز له مساحة ثابتة
@@ -724,3 +733,30 @@ div.shared-item{cursor:default}
 .admin-star-inline{border:0;background:none;color:#f5c518;font:inherit;cursor:pointer;padding:2px 4px;line-height:1}
 .account-dialog.is-wide{width:min(760px,100%)}
 .admin-cancel-edit{align-self:flex-start}
+
+/* حذف الحساب: أحمر واضح آخر صفحة الإعدادات، وتأكيده داخل الصفحة */
+.account-delete-zone{margin-top:28px;border-top:1px solid color-mix(in srgb,#dc2626 45%,var(--line));padding-top:18px}
+.account-delete-zone h3{margin:0 0 12px;color:#dc2626}
+.account-delete-btn{width:100%;border:0;border-radius:12px;background:#dc2626;color:#fff;padding:14px 18px;cursor:pointer;font:inherit;font-weight:bold;font-size:16px}
+.account-delete-btn:hover{background:#b91c1c}
+.account-delete-btn:focus-visible,.account-delete-confirm-btn:focus-visible,.account-delete-cancel:focus-visible{outline:2px solid #dc2626;outline-offset:2px}
+.account-delete-confirm{margin-top:14px;border:1px solid color-mix(in srgb,#dc2626 55%,var(--line));background:color-mix(in srgb,#dc2626 8%,var(--panel));border-radius:16px;padding:16px}
+.account-delete-confirm[hidden]{display:none}
+.account-delete-warning{margin:0;line-height:1.9;color:var(--txt)}
+.account-delete-warning strong{color:#dc2626}
+.account-delete-confirm input:focus{outline-color:#dc2626}
+.account-delete-actions{display:flex;gap:10px;flex-wrap:wrap}
+.account-delete-confirm-btn{flex:1 1 180px;border:0;border-radius:12px;background:#dc2626;color:#fff;padding:13px 18px;cursor:pointer;font:inherit;font-weight:bold;font-size:16px}
+.account-delete-confirm-btn:hover:not(:disabled){background:#b91c1c}
+.account-delete-cancel{flex:1 1 120px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--txt);padding:13px 18px;cursor:pointer;font:inherit;font-weight:bold;font-size:16px}
+.account-delete-confirm-btn:disabled,.account-delete-cancel:disabled{opacity:.6;cursor:wait}
+.account-deleted-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px;padding:14px 16px;border:1px solid var(--accent);border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,var(--panel));color:var(--txt);line-height:1.8;font-weight:bold}
+.account-deleted-banner button{flex:0 0 auto;border:0;border-radius:10px;background:var(--accent);color:var(--on-accent);padding:9px 16px;cursor:pointer;font:inherit;font-weight:bold}
+.admin-former-head{margin:18px 0 10px}
+/* رسالة الحذف أعلى الرئيسية: بالكمبيوتر الرئيسية شبكة عمودين،
+   فالرسالة صف كامل فوق العنوان والأقسام حتى لا يغطيها شيء */
+:root #view-home.active:has(>.account-deleted-banner){grid-template-rows:auto auto 1fr}
+:root #view-home .account-deleted-banner{grid-column:1/-1;grid-row:1}
+:root #view-home:has(>.account-deleted-banner) .page-title{grid-row:2}
+:root #view-home:has(>.account-deleted-banner) .subtitle{grid-row:3}
+:root #view-home:has(>.account-deleted-banner) .sections{grid-row:2/span 2}
