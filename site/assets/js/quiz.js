@@ -2623,7 +2623,8 @@
    الفيزياء نفسه (مجموعات «معادلات …»، صيغة الكتابة)، والقانون لكل
    مسألة مأخوذ من شرحها الأصلي في البنك كما هو. مرحلتان: كتابة
    القانون وتصحيحه (الخطأ يبقى بنفس المسألة ويعيد)، ثم التعويض
-   بالقيم من نفس المسألة وتصحيح الناتج ووحدته. */
+   بالقيم من نفس المسألة وتصحيح الناتج ووحدته. التصحيح بالذكاء
+   عبر /api/grade نفسه، والمحلي احتياطي عند تأخره أو تعذره. */
 (function(){
 'use strict';
 var root=document.getElementById('physLaws');
@@ -2673,7 +2674,30 @@ function ansOk(input,item){
   if(item.all)return item.ans.every(function(x){return a.indexOf(norm(x))>=0;});
   return item.ans.some(function(x){return a===norm(x).replace(/×10\^-7/g,'e-7');});
 }
-var items=[],idx=0,stage=1,done=0,tries=0;
+var items=[],idx=0,stage=1,done=0,tries=0,aiSeq=0,aiBusy=false,prepIds={};
+function lawsPayload(){
+  var it=items[idx],law=LAWS[idx];
+  if(stage===1)return{
+    question:('مسألة فيزياء: '+it.q+'\nالمطلوب في هذه المرحلة: كتابة القانون المناسب وحده دون تعويض. انتبه لحالة الحروف في الرموز كما في القانون النموذجي (مثل p الصغير للزخم وP الكبير للقدرة).').slice(0,2000),
+    model_answer:String(law.law).slice(0,2000),
+    explain:String(it.explain||'').slice(0,1000),
+    subject:'فيزياء — القوانين',source:it.src};
+  return{
+    question:('مسألة فيزياء: '+it.q+'\nالقانون: '+law.law+'\nالمطلوب في هذه المرحلة: '+(law.sub||'التعويض بالقيم في القانون وكتابة الناتج بوحدته')+'.').slice(0,2000),
+    model_answer:String(it.answer).slice(0,2000),
+    explain:String(it.explain||'').slice(0,1000),
+    subject:'فيزياء — القوانين',source:it.src};
+}
+function prepareLawsGrade(){
+  if(typeof AI_WORKER_URL==='undefined'||!AI_WORKER_URL)return;
+  var atStage=stage,atIdx=idx;
+  fetch(AI_WORKER_URL.replace(/\/+$/,'')+'/api/grade/prepare',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(lawsPayload())
+  }).then(function(res){return res.json().catch(function(){return null;});})
+  .then(function(data){if(data&&data.prep_id&&idx===atIdx)prepIds[atStage]=data.prep_id;})
+  .catch(function(){});
+}
 function collect(){
   var bank=(window.__EXAM_BANKS||{}).physics;
   if(!bank)return false;
@@ -2685,6 +2709,7 @@ function collect(){
   return items.length>0;
 }
 function show(){
+  aiSeq++;aiBusy=false;prepIds={};
   var it=items[idx],law=LAWS[idx];
   stage=1;tries=0;
   progEl.textContent='المسألة '+(idx+1)+' من '+items.length;
@@ -2695,45 +2720,102 @@ function show(){
   labelEl.textContent='اكتب القانون المناسب لهذه المسألة';
   inEl.value='';inEl.disabled=false;inEl.placeholder='اكتب القانون هنا';
   fb.textContent='';fb.className='laws-feedback';
-  exEl.hidden=true;checkBtn.hidden=false;nextBtn.hidden=true;
+  exEl.hidden=true;checkBtn.hidden=false;checkBtn.disabled=false;nextBtn.hidden=true;
   nextBtn.textContent=idx+1<items.length?'المسألة التالية':'إعادة من الأول';
+  prepareLawsGrade();
 }
-function check(){
+function applyVerdict(ok,note,byAI){
   var it=items[idx],law=LAWS[idx];
+  var suffix=note?(' '+note):'';
   if(stage===1){
-    if(lawOk(inEl.value,law.accept,law)){
+    if(ok){
       stage=2;
       stageEl.textContent='المرحلة الثانية: عوّض القيم';
       labelEl.textContent=law.sub||'عوّض القيم في القانون واكتب الناتج بوحدته';
-      fb.textContent='القانون صح ✓ '+law.law+' — الحين عوّض القيم في القانون.';
+      fb.textContent='القانون صح ✓ '+law.law+' — الحين عوّض القيم في القانون.'+suffix;
       fb.className='laws-feedback ok';
       inEl.value='';inEl.placeholder='اكتب الناتج بوحدته';inEl.focus();
+      prepareLawsGrade();
     }else{
       tries++;
-      fb.textContent='خطأ ✕ القانون ما هو هذا. ارجع حاول مرة ثانية بنفس المسألة.';
+      fb.textContent='خطأ ✕ القانون ما هو هذا. ارجع حاول مرة ثانية بنفس المسألة.'+suffix;
       fb.className='laws-feedback no';
       inEl.select();
     }
     return;
   }
-  if(ansOk(inEl.value,law)){
+  if(ok){
     done++;
-    fb.textContent='صح ✓ الناتج: '+it.answer;
+    fb.textContent='صح ✓ الناتج: '+it.answer+suffix;
     fb.className='laws-feedback ok';
     exEl.textContent=it.explain;exEl.hidden=false;
     inEl.disabled=true;checkBtn.hidden=true;nextBtn.hidden=false;
     scoreEl.textContent='أنجزت '+done+' من '+items.length;
   }else{
     tries++;
-    fb.textContent='خطأ ✕ التعويض أو الناتج ما ضبط. ارجع حاول مرة ثانية بنفس المسألة.';
+    fb.textContent='خطأ ✕ التعويض أو الناتج ما ضبط. ارجع حاول مرة ثانية بنفس المسألة.'+suffix;
     fb.className='laws-feedback no';
     inEl.select();
   }
 }
+function localCheck(){
+  var law=LAWS[idx];
+  applyVerdict(stage===1?lawOk(inEl.value,law.accept,law):ansOk(inEl.value,law),'',false);
+}
+function check(){
+  if(aiBusy)return;
+  if(!inEl.value.trim()){
+    fb.textContent=stage===1?'اكتب القانون أولاً.':'اكتب الناتج أولاً.';
+    fb.className='laws-feedback no';inEl.focus();return;
+  }
+  if(typeof AI_WORKER_URL==='undefined'||!AI_WORKER_URL){localCheck();return;}
+  aiBusy=true;
+  var seq=++aiSeq,settled=false;
+  var payload=lawsPayload();
+  payload.student_answer=inEl.value.trim().slice(0,2000);
+  if(prepIds[stage])payload.prep_id=prepIds[stage];
+  fb.textContent='الذكاء الاصطناعي يصحّح إجابتك…';
+  fb.className='laws-feedback';
+  inEl.disabled=true;checkBtn.disabled=true;
+  var controller=('AbortController' in window)?new AbortController():null;
+  function finish(){
+    aiBusy=false;inEl.disabled=false;checkBtn.disabled=false;
+  }
+  function fallback(){
+    if(settled||seq!==aiSeq)return;
+    settled=true;aiSeq++;
+    finish();
+    localCheck();
+  }
+  var timer=setTimeout(function(){
+    if(controller)controller.abort();
+    fallback();
+  },8000);
+  fetch(AI_WORKER_URL.replace(/\/+$/,'')+'/api/grade',{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload),
+    signal:controller?controller.signal:undefined
+  }).then(function(res){
+    return res.json().catch(function(){return null;}).then(function(data){
+      return{ok:res.ok,data:data};
+    });
+  }).then(function(result){
+    clearTimeout(timer);
+    if(settled||seq!==aiSeq)return;
+    var data=result.data||{};
+    if(!result.ok||(data.verdict!=='correct'&&data.verdict!=='wrong')){fallback();return;}
+    settled=true;finish();
+    applyVerdict(data.verdict==='correct',
+      (typeof data.note==='string'&&data.note.trim())?data.note.trim():'',true);
+  }).catch(function(){
+    clearTimeout(timer);
+    fallback();
+  });
+}
 checkBtn.addEventListener('click',check);
 inEl.addEventListener('keydown',function(e){if(e.key==='Enter')check();});
 nextBtn.addEventListener('click',function(){
-  idx++; if(idx>=items.length){idx=0;done=0;}
+  aiSeq++;idx++; if(idx>=items.length){idx=0;done=0;}
   show();inEl.focus();
 });
 window.__physLawsReset=function(){if(collect()&&items.length===LAWS.length){idx=0;done=0;show();}};
