@@ -51,7 +51,7 @@ function showStatus(extra){
     status.textContent=savedText(m);
     btn.textContent='نزّل الموقع على جهازك (ملف واحد بدون نت)';
   }else{
-    status.textContent='ما انحفظت نسخة بعد؛ أول ما يتوفر نت تنحفظ تلقائياً داخل التطبيق.'+
+    status.textContent='الحفظ بضغطك فقط: اضغط الزر وينزّل الموقع ملفاً واحداً على جهازك يفتح بدون نت.'+
       (latest&&latest.sizeMB?' الحفظ يشمل الدروس والاختبارات والنماذج (نحو '+latest.sizeMB+' ميجا).':'');
     btn.textContent='نزّل الموقع على جهازك (ملف واحد بدون نت)';
   }
@@ -520,18 +520,8 @@ function downloadSingle(){
 btn.addEventListener('click',function(){downloadSingle();});
 if(bannerBtn)bannerBtn.addEventListener('click',function(){
   if(bannerMode==='reload'){location.reload();return;}
-  save(false);
+  downloadSingle();
 });
 showStatus();
-if(window.__OFFLINE_SINGLE__)return;
-/* تسجيل فوري عند الفتح، والتحقق والحفظ بعد أول رسم حتى لا يعطّل البدء */
-registerSW().catch(function(){});
-function start(){checkAndUpdate(true);}
-if(document.readyState==='complete')setTimeout(start,800);
-else window.addEventListener('load',function(){setTimeout(start,800);});
-window.addEventListener('online',function(){swPromise=null;checkAndUpdate(true);});
-window.addEventListener('offline',function(){checkAndUpdate(true);});
-document.addEventListener('visibilitychange',function(){
-  if(document.visibilityState==='visible')checkAndUpdate(false);
-});
+/* الحفظ بإرادة الطالب فقط: لا حفظ ولا تحديث تلقائياً عند الفتح أو عودة النت. */
 })();
