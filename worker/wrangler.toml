@@ -2,11 +2,17 @@ name = "final-exam-ai"
 main = "src/index.js"
 compatibility_date = "2026-12-19"
 
-# المفاتيح لا تُكتب هنا أبداً. تُضاف كأسرار:
-# npx wrangler secret put GEMINI_API_KEY1
-# npx wrangler secret put GEMINI_API_KEY
 [vars]
 ALLOWED_ORIGIN = "*"
 
 [ai]
 binding = "AI"
+
+[[d1_databases]]
+binding = "ACCOUNTS"
+database_name = "final-exam-accounts"
+database_id = "ec08b20a-0910-458c-b4de-2f6e040773af"
+
+[[kv_namespaces]]
+binding = "SUMMARIES"
+id = "304ee7fda75646ffa54a1c9b10d685d8"

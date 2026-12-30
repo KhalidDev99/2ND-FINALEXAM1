@@ -20,17 +20,17 @@ const SITE_MAP = `هيكلة موقع «الاختبار النهائي» لثا
 - المواد الست: فيزياء، كيمياء، أحياء، إنجليزي، رياضيات، كفايات لغوية. كل مادة تفتح صفحتها الخاصة.
 - داخل فيزياء وكيمياء ورياضيات: قسمان «دروس» و«معادلات».
 - داخل أحياء: عنوان «أحياء» وتحته «نشاطات فصلية» والمحتوى في نفس الصفحة.
-- داخل إنجليزي: «Grammar» لوحده، و«Real Talk و Quick Check» مع بعض في قسم واحد.
+- داخل إنجليزي ثلاث خانات فقط: «Grammar» و«Real Talk» و«التعبير (Writing)»، وهي فاضية حالياً ما فيها محتوى ولا اختبارات.
 - كفايات لغوية: قائمة خمس كفايات بالترتيب: النحوية، الإملائية ومعها تنبيه مهم، القرائية، الرابعة، الخامسة ومعها عناصر التأثير الأربعة واستراتيجيات كشف الكذب والخداع، وكل كفاية تفتح صفحتها بصورها.
-- قسم «اختبارات» في آخر الرئيسية يفتح صفحة فيها اختبار فيزياء، اختبار كيمياء، اختبار أحياء، اختبار إنجليزي، اختبار رياضيات، اختبار كفايات لغوية، وكل اختبار له صفحته الخاصة.
+- قسم «اختبارات» في آخر الرئيسية يفتح صفحة فيها اختبار فيزياء، اختبار كيمياء، اختبار أحياء، اختبار رياضيات، اختبار كفايات لغوية، وكل اختبار له صفحته الخاصة.
 - جدول الاختبارات النهائية: الأربعاء 2026-12-30 كيمياء، الخميس 2026-12-31 فيزياء، الأحد 2027-01-03 رياضيات وكفايات لغوية، الاثنين 2027-01-04 أحياء، الثلاثاء 2027-01-05 إنجليزي، الأربعاء 2027-01-06 إجازة.
 - إذا سأل الطالب وين يلقى شيئاً في الموقع، دلّه على الطريق خطوة بخطوة بهذه الهيكلة.`;
 
 function corsHeaders(env) {
   return {
     "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN || "*",
-    "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Methods": "POST, GET, PUT, DELETE, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization",
   };
 }
 
@@ -406,7 +406,7 @@ async function handleGrade(request, env) {
     const result = await Promise.race([
       Promise.any(providers.map((name) => attempt(name, race.signal))),
       new Promise((_, reject) => {
-        raceTimer = setTimeout(() => { race.abort(); reject(providerError(503)); }, 3800);
+        raceTimer = setTimeout(() => { race.abort(); reject(providerError(503)); }, 6800);
       }),
     ]);
     clearTimeout(raceTimer);
@@ -451,7 +451,13 @@ function extractIndexEntry(context, n) {
   const anyRe = /^\s*(?:\[\d{1,2}\]|\d{1,2}\s*[-).])\s/;
   let start = -1;
   for (let i = 0; i < lines.length; i++) if (startRe.test(lines[i])) { start = i; break; }
-  if (start < 0) return "";
+  if (start < 0) {
+    // ملخصات بصيغة س/ج بلا فهرس مرقم (الكيمياء): البند رقم n هو
+    // سؤال «س:» رقم n بترتيب ظهوره مع جوابه حتى السؤال التالي.
+    const parts = String(context || "").split(/\n(?=س:)/);
+    const entries = parts.filter((part) => part.trimStart().startsWith("س:"));
+    return entries[n - 1] ? entries[n - 1].trim() : "";
+  }
   let end = lines.length;
   for (let i = start + 1; i < lines.length; i++) {
     if (anyRe.test(lines[i]) || /^نص (الملف|الصفحة)/.test(lines[i]) || lines[i].startsWith("المادة:")) { end = i; break; }
@@ -496,6 +502,578 @@ async function resolveImage(env, body) {
   }
 }
 
+// ---------- الحسابات الخاصة ومزامنة «اختبار جاهز» ----------
+// اسم مستخدم وكلمة مرور فقط، بلا بريد. كلمة المرور لا تُحفظ أبداً:
+// يُحفظ hash PBKDF2 بملح عشوائي في D1، والجلسة رمز عشوائي يُحفظ
+// hashه فقط. الصورة والوصف والعلامات والملاحظات خاصة بصاحب الحساب.
+const AUTH_ITERATIONS = 100000;
+const SESSION_MS = 90 * 24 * 60 * 60 * 1000;
+const MAX_READY_BYTES = 750000;
+
+function b64url(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function b64(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return btoa(bin);
+}
+function unb64(text) {
+  const bin = atob(text);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+async function passwordHash(password, saltBytes, iterations) {
+  const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits(
+    { name: "PBKDF2", hash: "SHA-256", salt: saltBytes, iterations }, key, 256);
+  return new Uint8Array(bits);
+}
+function equalBytes(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a[i] ^ b[i];
+  return diff === 0;
+}
+function normalizeUsername(value) {
+  const display = String(value || "").normalize("NFKC").trim().replace(/\s+/g, " ");
+  return { display, norm: display.toLowerCase() };
+}
+function validUsername(display) {
+  return display.length >= 3 && display.length <= 24 &&
+    /^[\p{L}\p{N} _.\-]+$/u.test(display);
+}
+async function readJson(request, maxBytes = 20000) {
+  const text = await request.text();
+  if (text.length > maxBytes) throw new Error("too_large");
+  return JSON.parse(text || "{}");
+}
+async function rateCheck(env, bucket, limit, windowMs) {
+  const now = Date.now();
+  const row = await env.ACCOUNTS.prepare(
+    "SELECT count, window_start FROM auth_attempts WHERE bucket = ?").bind(bucket).first();
+  if (!row || now - row.window_start >= windowMs) return { ok: true, now };
+  return { ok: row.count < limit, now };
+}
+async function rateHit(env, bucket, windowMs) {
+  const now = Date.now();
+  await env.ACCOUNTS.prepare(
+    `INSERT INTO auth_attempts(bucket,count,window_start) VALUES(?,1,?)
+     ON CONFLICT(bucket) DO UPDATE SET
+       count = CASE WHEN ? - window_start >= ? THEN 1 ELSE count + 1 END,
+       window_start = CASE WHEN ? - window_start >= ? THEN ? ELSE window_start END`)
+    .bind(bucket, now, now, windowMs, now, windowMs, now).run();
+}
+function clientIp(request) {
+  return request.headers.get("CF-Connecting-IP") || "unknown";
+}
+async function createSession(env, userId) {
+  const token = b64url(crypto.getRandomValues(new Uint8Array(32)));
+  const now = Date.now();
+  await env.ACCOUNTS.prepare(
+    "INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)")
+    .bind(await sha256Hex(token), userId, now + SESSION_MS, now).run();
+  return token;
+}
+async function currentUser(request, env) {
+  const auth = request.headers.get("Authorization") || "";
+  const token = auth.startsWith("Bearer ") ? auth.slice(7).trim() : "";
+  if (!token || token.length > 200) return null;
+  const row = await env.ACCOUNTS.prepare(
+    `SELECT u.id,u.username,u.bio,u.avatar,s.token_hash,s.expires_at
+     FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?`)
+    .bind(await sha256Hex(token)).first();
+  if (!row) return null;
+  if (row.expires_at <= Date.now()) {
+    await env.ACCOUNTS.prepare("DELETE FROM sessions WHERE token_hash=?").bind(row.token_hash).run();
+    return null;
+  }
+  return row;
+}
+function publicUser(row) {
+  return { username: row.username, bio: row.bio || "", avatar: row.avatar || "" };
+}
+function validAvatar(value) {
+  if (value === "") return true;
+  if (typeof value !== "string" || value.length > 190000) return false;
+  const m = value.match(/^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/=]+)$/);
+  if (!m) return false;
+  try {
+    const head = unb64(m[2].slice(0, 64));
+    if (m[1] === "jpeg") return head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+    if (m[1] === "png") return head[0] === 0x89 && head[1] === 0x50 && head[2] === 0x4e && head[3] === 0x47;
+    return String.fromCharCode(...head.slice(0, 4)) === "RIFF" &&
+      String.fromCharCode(...head.slice(8, 12)) === "WEBP";
+  } catch { return false; }
+}
+function clamp01(v) {
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.min(1, Math.max(0, n)) : 0;
+}
+function cleanReadyData(input) {
+  const src = input && typeof input === "object" ? input : {};
+  const strokes = {};
+  const rawStrokes = src.strokes && typeof src.strokes === "object" ? src.strokes : {};
+  for (const [page, list] of Object.entries(rawStrokes)) {
+    const p = parseInt(page, 10);
+    if (!(p >= 1 && p <= 12) || !Array.isArray(list)) continue;
+    strokes[p] = list.slice(0, 500).map((s) => {
+      if (!s || typeof s !== "object") return null;
+      if (s.tool === "text") {
+        return {
+          tool: "text", color: String(s.color || "#1d4ed8").slice(0, 16),
+          size: Math.min(0.12, Math.max(0.01, Number(s.size) || 0.046)),
+          align: "right", text: String(s.text || "").slice(0, 500),
+          bx: clamp01(s.bx), by: clamp01(s.by),
+          bw: Math.min(1, Math.max(0.03, Number(s.bw) || 0.36)),
+          bh: Math.min(1, Math.max(0, Number(s.bh) || 0)),
+          manual: !!s.manual,
+          maxW: Math.min(1, Math.max(0.03, Number(s.maxW) || 0.34)),
+          x: clamp01(s.x), y: clamp01(s.y), rtl: !!s.rtl,
+        };
+      }
+      if (s.tool !== "pen" && s.tool !== "eraser") return null;
+      const points = Array.isArray(s.points) ? s.points.slice(0, 2500)
+        .filter((pt) => Array.isArray(pt) && pt.length >= 2)
+        .map((pt) => [clamp01(pt[0]), clamp01(pt[1])]) : [];
+      if (!points.length) return null;
+      return {
+        tool: s.tool, color: String(s.color || "#1d4ed8").slice(0, 16),
+        width: Math.min(0.08, Math.max(0.001, Number(s.width) || 0.0048)), points,
+      };
+    }).filter(Boolean);
+  }
+  const cleanPins = (list, withText) => (Array.isArray(list) ? list.slice(0, 300) : [])
+    .filter((x) => x && typeof x === "object")
+    .map((x) => ({
+      id: String(x.id || "").slice(0, 80),
+      page: Math.min(12, Math.max(1, parseInt(x.page, 10) || 1)),
+      x: clamp01(x.x), y: clamp01(x.y),
+      ...(withText ? { text: String(x.text || "").slice(0, 500) } : {}),
+      createdAt: Number(x.createdAt) || Date.now(),
+      updatedAt: Number(x.updatedAt) || Number(x.createdAt) || Date.now(),
+    })).filter((x) => x.id && (!withText || x.text.trim()));
+  return {
+    version: 1, strokes,
+    marks: cleanPins(src.marks, false),
+    notes: cleanPins(src.notes, true),
+    updatedAt: Date.now(),
+  };
+}
+
+// مشاركة مجموعة برابط خاص: التوكن عشوائي ويُحفظ مهشّماً فقط،
+// والزائر يرى عناصر المجموعة وحدها دون اسم المالك أو صورته أو وصفه.
+async function ensureShareTable(env) {
+  await env.ACCOUNTS.prepare(
+    `CREATE TABLE IF NOT EXISTS list_shares(
+       token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL,
+       list_id TEXT NOT NULL, created_at INTEGER NOT NULL,
+       UNIQUE(user_id,list_id))`).run();
+}
+function cleanSharedItems(list) {
+  const seen = new Set(); const out = [];
+  for (const x of (Array.isArray(list) ? list.slice(0, 500) : [])) {
+    if (!x || typeof x !== "object") continue;
+    const key = String(x.key || "").slice(0, 300);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      key,
+      kind: ["mistake","saved","markpage"].includes(x.kind) ? x.kind : "saved",
+      title: String(x.title || "").slice(0, 600),
+      place: String(x.place || "").slice(0, 300),
+      subject: String(x.subject || "").slice(0, 80),
+      lessonId: /^[a-z0-9][a-z0-9-]{1,79}$/.test(x.lessonId || "") ? x.lessonId : "",
+      model: Math.min(9, Math.max(0, parseInt(x.model, 10) || 0)),
+      page: Math.min(12, Math.max(0, parseInt(x.page, 10) || 0)),
+      answer: String(x.answer || "").slice(0, 600),
+      status: "todo",
+      at: Number(x.at) || Date.now(),
+    });
+  }
+  return out;
+}
+async function sharedList(env, token) {
+  if (!/^[A-Za-z0-9_-]{20,80}$/.test(token || "")) return null;
+  await ensureShareTable(env);
+  const row = await env.ACCOUNTS.prepare(
+    `SELECT l.name,l.subject,l.items FROM list_shares sh
+     JOIN user_lists l ON l.user_id=sh.user_id AND l.id=sh.list_id
+     WHERE sh.token_hash=?`).bind(await sha256Hex(token)).first();
+  if (!row) return null;
+  let items = []; try { items = JSON.parse(row.items); } catch {}
+  return { name: row.name, subject: row.subject || "", items: cleanSharedItems(items) };
+}
+
+async function handleAuth(request, env, url) {
+  if (!env.ACCOUNTS) return json(env, { error: "الحسابات غير متاحة حالياً" }, 503);
+  const path = url.pathname;
+  try {
+    if (path === "/api/auth/register" && request.method === "POST") {
+      const body = await readJson(request);
+      const ipBucket = "register:" + await sha256Hex(clientIp(request));
+      if (!(await rateCheck(env, ipBucket, 12, 60 * 60 * 1000)).ok)
+        return json(env, { error: "محاولات كثيرة، حاول بعد شوي" }, 429);
+      await rateHit(env, ipBucket, 60 * 60 * 1000);
+      const { display, norm } = normalizeUsername(body.username);
+      const password = String(body.password || "");
+      const confirm = String(body.confirm ?? password);
+      if (!validUsername(display))
+        return json(env, { error: "اسم المستخدم من ٣ إلى ٢٤ حرفاً أو رقماً" }, 400);
+      if (password.length < 6 || password.length > 128)
+        return json(env, { error: "كلمة المرور ٦ أحرف على الأقل" }, 400);
+      if (password !== confirm)
+        return json(env, { error: "كلمتا المرور غير متطابقتين" }, 400);
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const hash = await passwordHash(password, salt, AUTH_ITERATIONS);
+      const id = crypto.randomUUID();
+      try {
+        await env.ACCOUNTS.prepare(
+          `INSERT INTO users(id,username,username_norm,password_hash,password_salt,iterations,created_at,bio,avatar)
+           VALUES(?,?,?,?,?,?,?,?,?)`)
+          .bind(id, display, norm, b64(hash), b64(salt), AUTH_ITERATIONS, Date.now(), "", "").run();
+      } catch (e) {
+        if (String(e && e.message || e).toLowerCase().includes("unique"))
+          return json(env, { error: "اسم المستخدم مأخوذ، اختر غيره" }, 409);
+        throw e;
+      }
+      const token = await createSession(env, id);
+      return json(env, { token, user: { username: display, bio: "", avatar: "" } }, 201);
+    }
+
+    if (path === "/api/auth/login" && request.method === "POST") {
+      const body = await readJson(request);
+      const { norm } = normalizeUsername(body.username);
+      const password = String(body.password || "");
+      const ipHash = await sha256Hex(clientIp(request));
+      const buckets = [
+        ["login-ip:" + ipHash, 40],
+        ["login-user:" + ipHash + ":" + await sha256Hex(norm), 10],
+      ];
+      for (const [bucket, limit] of buckets) {
+        if (!(await rateCheck(env, bucket, limit, 15 * 60 * 1000)).ok)
+          return json(env, { error: "محاولات كثيرة، حاول بعد شوي" }, 429);
+      }
+      const row = await env.ACCOUNTS.prepare(
+        "SELECT * FROM users WHERE username_norm=?").bind(norm).first();
+      const salt = row ? unb64(row.password_salt) : new Uint8Array(16);
+      const iterations = row ? row.iterations : AUTH_ITERATIONS;
+      const hash = await passwordHash(password.slice(0, 128), salt, iterations);
+      const ok = row && password.length <= 128 && equalBytes(hash, unb64(row.password_hash));
+      if (!ok) {
+        for (const [bucket] of buckets) await rateHit(env, bucket, 15 * 60 * 1000);
+        return json(env, { error: "اسم المستخدم أو كلمة المرور غير صحيحة" }, 401);
+      }
+      const token = await createSession(env, row.id);
+      return json(env, { token, user: publicUser(row) });
+    }
+
+    const shareMatch = path.match(/^\/api\/share\/([A-Za-z0-9_-]{20,80})$/);
+    if (shareMatch && request.method === "GET") {
+      const bucket = "share:" + await sha256Hex(clientIp(request));
+      if (!(await rateCheck(env, bucket, 120, 60 * 60 * 1000)).ok)
+        return json(env, { error: "محاولات كثيرة، حاول بعد شوي" }, 429);
+      await rateHit(env, bucket, 60 * 60 * 1000);
+      const list = await sharedList(env, shareMatch[1]);
+      if (!list) return json(env, { error: "الرابط غير موجود أو أُلغي" }, 404);
+      return json(env, { list });
+    }
+
+    const user = await currentUser(request, env);
+    if (!user) return json(env, { error: "سجّل دخولك أولاً" }, 401);
+
+    const shareCopyMatch = path.match(/^\/api\/share\/([A-Za-z0-9_-]{20,80})\/copy$/);
+    if (shareCopyMatch && request.method === "POST") {
+      const shared = await sharedList(env, shareCopyMatch[1]);
+      if (!shared) return json(env, { error: "الرابط غير موجود أو أُلغي" }, 404);
+      await env.ACCOUNTS.prepare(
+        `CREATE TABLE IF NOT EXISTS user_lists(
+           user_id TEXT NOT NULL, id TEXT NOT NULL, name TEXT NOT NULL,
+           items TEXT NOT NULL, updated_at INTEGER NOT NULL,
+           PRIMARY KEY(user_id,id))`).run();
+      try { await env.ACCOUNTS.prepare(
+        "ALTER TABLE user_lists ADD COLUMN subject TEXT DEFAULT ''").run(); } catch {}
+      const count = await env.ACCOUNTS.prepare(
+        "SELECT COUNT(*) AS n FROM user_lists WHERE user_id=?").bind(user.id).first();
+      if (count && count.n >= 29) return json(env, { error: "وصلت لحد القوائم" }, 400);
+      const id = crypto.randomUUID();
+      const items = shared.items.map((x) => ({ ...x, status: "todo", at: Date.now() }));
+      await env.ACCOUNTS.prepare(
+        "INSERT INTO user_lists(user_id,id,name,items,updated_at,subject) VALUES(?,?,?,?,?,?)")
+        .bind(user.id, id, shared.name.slice(0, 60), JSON.stringify(items),
+          Date.now(), shared.subject.slice(0, 80)).run();
+      return json(env, { list: { id, name: shared.name, subject: shared.subject, items } }, 201);
+    }
+
+    if (path === "/api/auth/me" && request.method === "GET")
+      return json(env, { user: publicUser(user) });
+
+    if (path === "/api/auth/logout" && request.method === "POST") {
+      await env.ACCOUNTS.prepare("DELETE FROM sessions WHERE token_hash=?").bind(user.token_hash).run();
+      return json(env, { ok: true });
+    }
+
+    if (path === "/api/auth/profile" && request.method === "PUT") {
+      const body = await readJson(request, 220000);
+      const bio = String(body.bio || "").trim().slice(0, 160);
+      let avatar = user.avatar || "";
+      if (Object.prototype.hasOwnProperty.call(body, "avatar")) {
+        if (!validAvatar(body.avatar))
+          return json(env, { error: "الصورة غير صالحة أو كبيرة" }, 400);
+        avatar = body.avatar;
+      }
+      await env.ACCOUNTS.prepare("UPDATE users SET bio=?, avatar=? WHERE id=?")
+        .bind(bio, avatar, user.id).run();
+      return json(env, { user: { username: user.username, bio, avatar } });
+    }
+
+    if (path === "/api/auth/account" && request.method === "DELETE") {
+      await env.ACCOUNTS.prepare(
+        `CREATE TABLE IF NOT EXISTS user_lists(
+           user_id TEXT NOT NULL, id TEXT NOT NULL, name TEXT NOT NULL,
+           items TEXT NOT NULL, updated_at INTEGER NOT NULL,
+           PRIMARY KEY(user_id,id))`).run();
+      await ensureShareTable(env);
+      await env.ACCOUNTS.batch([
+        env.ACCOUNTS.prepare("DELETE FROM list_shares WHERE user_id=?").bind(user.id),
+        env.ACCOUNTS.prepare("DELETE FROM user_lists WHERE user_id=?").bind(user.id),
+        env.ACCOUNTS.prepare("DELETE FROM quiz_results WHERE user_id=?").bind(user.id),
+        env.ACCOUNTS.prepare("DELETE FROM ready_data WHERE user_id=?").bind(user.id),
+        env.ACCOUNTS.prepare("DELETE FROM favorites WHERE user_id=?").bind(user.id),
+        env.ACCOUNTS.prepare("DELETE FROM sessions WHERE user_id=?").bind(user.id),
+        env.ACCOUNTS.prepare("DELETE FROM users WHERE id=?").bind(user.id),
+      ]);
+      return json(env, { ok: true });
+    }
+
+    if (path === "/api/account/favorites" && request.method === "GET") {
+      const rows = await env.ACCOUNTS.prepare(
+        "SELECT lesson_id,status,created_at FROM favorites WHERE user_id=? ORDER BY created_at DESC")
+        .bind(user.id).all();
+      const items = (rows.results || []).map((r) => ({
+        lessonId: r.lesson_id, status: r.status === "done" ? "done" : "todo",
+      }));
+      return json(env, { favorites: items.map((i) => i.lessonId), items });
+    }
+    if (path === "/api/account/favorites" && request.method === "PUT") {
+      const body = await readJson(request);
+      const lessonId = String(body.lessonId || "").trim();
+      if (!/^[a-z0-9][a-z0-9-]{1,79}$/.test(lessonId))
+        return json(env, { error: "صورة غير موجودة" }, 400);
+      const status = body.status === "done" ? "done" : "todo";
+      if (body.favorite) {
+        const count = await env.ACCOUNTS.prepare(
+          "SELECT COUNT(*) AS n FROM favorites WHERE user_id=?").bind(user.id).first();
+        if (count && count.n >= 200)
+          return json(env, { error: "وصلت لحد الصور المهمة" }, 400);
+        await env.ACCOUNTS.prepare(
+          `INSERT INTO favorites(user_id,lesson_id,created_at,status) VALUES(?,?,?,?)
+           ON CONFLICT(user_id,lesson_id) DO UPDATE SET status=excluded.status`)
+          .bind(user.id, lessonId, Date.now(), status).run();
+      } else {
+        await env.ACCOUNTS.prepare(
+          "DELETE FROM favorites WHERE user_id=? AND lesson_id=?").bind(user.id, lessonId).run();
+      }
+      return json(env, { ok: true, lessonId, favorite: !!body.favorite, status });
+    }
+
+    if (path === "/api/account/quiz-results" && request.method === "GET") {
+      const rows = await env.ACCOUNTS.prepare(
+        "SELECT subject,correct,total,created_at FROM quiz_results WHERE user_id=? ORDER BY created_at DESC LIMIT 20")
+        .bind(user.id).all();
+      return json(env, { results: rows.results || [] });
+    }
+    if (path === "/api/account/quiz-results" && request.method === "POST") {
+      const body = await readJson(request);
+      const subjects = ["كيمياء", "فيزياء", "رياضيات", "أحياء", "الكفايات اللغوية", "إنجليزي"];
+      const subject = subjects.includes(body.subject) ? body.subject : "";
+      const total = Math.floor(Number(body.total));
+      const correct = Math.floor(Number(body.correct));
+      if (!subject || !(total >= 1 && total <= 500) || !(correct >= 0 && correct <= total))
+        return json(env, { error: "نتيجة غير صالحة" }, 400);
+      await env.ACCOUNTS.prepare(
+        "INSERT INTO quiz_results(id,user_id,subject,correct,total,created_at) VALUES(?,?,?,?,?,?)")
+        .bind(crypto.randomUUID(), user.id, subject, correct, total, Date.now()).run();
+      await env.ACCOUNTS.prepare(
+        `DELETE FROM quiz_results WHERE user_id=? AND id NOT IN
+         (SELECT id FROM quiz_results WHERE user_id=? ORDER BY created_at DESC LIMIT 100)`)
+        .bind(user.id, user.id).run();
+      return json(env, { ok: true });
+    }
+
+    // قوائم الطالب: «المراجعة» ثابتة وقوائم ينشئها باسمها.
+    // كل عنصر مفتاحه فريد فلا يتكرر نفس السؤال/المكان في القائمة.
+    if (path.startsWith("/api/account/lists")) {
+      await env.ACCOUNTS.prepare(
+        `CREATE TABLE IF NOT EXISTS user_lists(
+           user_id TEXT NOT NULL, id TEXT NOT NULL, name TEXT NOT NULL,
+           items TEXT NOT NULL, updated_at INTEGER NOT NULL,
+           PRIMARY KEY(user_id,id))`).run();
+      try { await env.ACCOUNTS.prepare(
+        "ALTER TABLE user_lists ADD COLUMN subject TEXT DEFAULT ''").run(); } catch {}
+      const cleanItems = (list) => {
+        const seen = new Set(); const out = [];
+        for (const x of (Array.isArray(list) ? list.slice(0, 500) : [])) {
+          if (!x || typeof x !== "object") continue;
+          const key = String(x.key || "").slice(0, 300);
+          if (!key || seen.has(key)) continue;
+          seen.add(key);
+          out.push({
+            key,
+            kind: ["mistake","saved","markpage"].includes(x.kind) ? x.kind : "saved",
+            title: String(x.title || "").slice(0, 600),
+            place: String(x.place || "").slice(0, 300),
+            subject: String(x.subject || "").slice(0, 80),
+            lessonId: /^[a-z0-9][a-z0-9-]{1,79}$/.test(x.lessonId || "") ? x.lessonId : "",
+            model: Math.min(9, Math.max(0, parseInt(x.model, 10) || 0)),
+            page: Math.min(12, Math.max(0, parseInt(x.page, 10) || 0)),
+            answer: String(x.answer || "").slice(0, 600),
+            status: x.status === "done" ? "done" : "todo",
+            at: Number(x.at) || Date.now(),
+          });
+        }
+        return out;
+      };
+      const readLists = async () => {
+        const rows = await env.ACCOUNTS.prepare(
+          "SELECT id,name,items,updated_at,subject FROM user_lists WHERE user_id=? ORDER BY updated_at DESC")
+          .bind(user.id).all();
+        const lists = (rows.results || []).map((r) => {
+          let items = []; try { items = JSON.parse(r.items); } catch {}
+          return { id: r.id, name: r.name, subject: r.subject || '', items: cleanItems(items), updatedAt: r.updated_at };
+        });
+        if (!lists.some((l) => l.id === "notes"))
+          lists.unshift({ id: "notes", name: "ملاحظات", items: [], updatedAt: 0 });
+        if (!lists.some((l) => l.id === "review"))
+          lists.unshift({ id: "review", name: "المراجعة", items: [], updatedAt: 0 });
+        const rank = (l) => l.id === "review" ? 0 : l.id === "notes" ? 1 : 2;
+        lists.sort((a, b) => rank(a) - rank(b) || b.updatedAt - a.updatedAt);
+        return lists;
+      };
+      if (path === "/api/account/lists" && request.method === "GET")
+        return json(env, { lists: await readLists() });
+      if (path === "/api/account/lists" && request.method === "POST") {
+        const body = await readJson(request);
+        const name = String(body.name || "").trim().slice(0, 60);
+        if (!name) return json(env, { error: "اكتب اسم القائمة" }, 400);
+        const lists = await readLists();
+        if (lists.length >= 31) return json(env, { error: "وصلت لحد القوائم" }, 400);
+        const id = crypto.randomUUID();
+        const subject = String(body.subject || "").trim().slice(0, 80);
+        await env.ACCOUNTS.prepare(
+          "INSERT INTO user_lists(user_id,id,name,items,updated_at,subject) VALUES(?,?,?,?,?,?)")
+          .bind(user.id, id, name, "[]", Date.now(), subject).run();
+        return json(env, { list: { id, name, subject, items: [] } }, 201);
+      }
+      const shareOwnerMatch = path.match(/^\/api\/account\/lists\/([A-Za-z0-9-]{1,64})\/share$/);
+      if (shareOwnerMatch && (request.method === "POST" || request.method === "DELETE")) {
+        await ensureShareTable(env);
+        const listId = shareOwnerMatch[1];
+        if (request.method === "DELETE") {
+          await env.ACCOUNTS.prepare(
+            "DELETE FROM list_shares WHERE user_id=? AND list_id=?")
+            .bind(user.id, listId).run();
+          return json(env, { ok: true, shared: false });
+        }
+        const lists = await readLists();
+        const existing = lists.find((l) => l.id === listId);
+        if (!existing) return json(env, { error: "القائمة غير موجودة" }, 404);
+        if (!existing.items.length)
+          return json(env, { error: "المجموعة فاضية، احفظ فيها شيء أولاً" }, 400);
+        // رابط جديد يلغي أي رابط سابق لنفس المجموعة.
+        const shareToken = b64url(crypto.getRandomValues(new Uint8Array(32)));
+        await env.ACCOUNTS.prepare(
+          `INSERT INTO list_shares(token_hash,user_id,list_id,created_at) VALUES(?,?,?,?)
+           ON CONFLICT(user_id,list_id) DO UPDATE SET
+             token_hash=excluded.token_hash, created_at=excluded.created_at`)
+          .bind(await sha256Hex(shareToken), user.id, listId, Date.now()).run();
+        return json(env, { ok: true, shared: true, token: shareToken });
+      }
+      const listMatch = path.match(/^\/api\/account\/lists\/([A-Za-z0-9-]{1,64})$/);
+      if (listMatch && request.method === "PUT") {
+        const id = listMatch[1];
+        const body = await readJson(request, 400000);
+        const lists = await readLists();
+        const existing = lists.find((l) => l.id === id);
+        if (!existing) return json(env, { error: "القائمة غير موجودة" }, 404);
+        const name = id === "review" ? "المراجعة" : id === "notes" ? "ملاحظات"
+          : (String(body.name || existing.name).trim().slice(0, 60) || existing.name);
+        const items = cleanItems(body.items !== undefined ? body.items : existing.items);
+        const subject = existing.subject || String(body.subject || "").trim().slice(0, 80);
+        await env.ACCOUNTS.prepare(
+          `INSERT INTO user_lists(user_id,id,name,items,updated_at,subject) VALUES(?,?,?,?,?,?)
+           ON CONFLICT(user_id,id) DO UPDATE SET name=excluded.name,
+             items=excluded.items, updated_at=excluded.updated_at, subject=excluded.subject`)
+          .bind(user.id, id, name, JSON.stringify(items), Date.now(), subject).run();
+        return json(env, { list: { id, name, subject, items } });
+      }
+      if (listMatch && request.method === "DELETE") {
+        if (listMatch[1] === "review" || listMatch[1] === "notes")
+          return json(env, { error: "هذه القائمة ما تنحذف" }, 400);
+        await ensureShareTable(env);
+        await env.ACCOUNTS.batch([
+          env.ACCOUNTS.prepare("DELETE FROM list_shares WHERE user_id=? AND list_id=?")
+            .bind(user.id, listMatch[1]),
+          env.ACCOUNTS.prepare("DELETE FROM user_lists WHERE user_id=? AND id=?")
+            .bind(user.id, listMatch[1]),
+        ]);
+        return json(env, { ok: true });
+      }
+      return json(env, { error: "غير موجود" }, 404);
+    }
+
+    if (path === "/api/account/ready" && request.method === "GET") {
+      const rows = await env.ACCOUNTS.prepare(
+        "SELECT model,data,updated_at FROM ready_data WHERE user_id=? ORDER BY model")
+        .bind(user.id).all();
+      const models = {};
+      for (const row of rows.results || []) {
+        try { models[row.model] = JSON.parse(row.data); } catch {}
+      }
+      return json(env, { models });
+    }
+
+    const readyMatch = path.match(/^\/api\/account\/ready\/(\d{1,2})$/);
+    if (readyMatch && request.method === "GET") {
+      const model = parseInt(readyMatch[1], 10);
+      if (model < 1 || model > 9) return json(env, { error: "نموذج غير موجود" }, 404);
+      const row = await env.ACCOUNTS.prepare(
+        "SELECT data FROM ready_data WHERE user_id=? AND model=?").bind(user.id, model).first();
+      let data = null;
+      try { data = row ? JSON.parse(row.data) : null; } catch {}
+      return json(env, { model, data });
+    }
+    if (readyMatch && request.method === "PUT") {
+      const model = parseInt(readyMatch[1], 10);
+      if (model < 1 || model > 9) return json(env, { error: "نموذج غير موجود" }, 404);
+      const body = await readJson(request, MAX_READY_BYTES + 5000);
+      const data = cleanReadyData(body.data || body);
+      const text = JSON.stringify(data);
+      if (text.length > MAX_READY_BYTES)
+        return json(env, { error: "حفظ هذا النموذج صار كبيراً، امسح بعض الكتابة" }, 413);
+      await env.ACCOUNTS.prepare(
+        `INSERT INTO ready_data(user_id,model,data,updated_at) VALUES(?,?,?,?)
+         ON CONFLICT(user_id,model) DO UPDATE SET data=excluded.data, updated_at=excluded.updated_at`)
+        .bind(user.id, model, text, data.updatedAt).run();
+      return json(env, { ok: true, updatedAt: data.updatedAt });
+    }
+
+    return json(env, { error: "غير موجود" }, 404);
+  } catch (e) {
+    if (e && e.message === "too_large")
+      return json(env, { error: "البيانات كبيرة" }, 413);
+    return json(env, { error: "ما ضبطت العملية، حاول مرة ثانية" }, 500);
+  }
+}
+
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
@@ -506,6 +1084,9 @@ export default {
     if (url.pathname === "/health") {
       const providers = configuredProviders(env);
       return json(env, { ok: true, providers, configured: providers.length > 0, gemini_keys: geminiKeys(env).length });
+    }
+    if (url.pathname.startsWith("/api/auth/") || url.pathname.startsWith("/api/account/") || url.pathname.startsWith("/api/share/")) {
+      return handleAuth(request, env, url);
     }
     if (url.pathname === "/api/grade/prepare" && request.method === "POST") {
       return handleGradePrepare(request, env, ctx);
@@ -605,7 +1186,12 @@ export default {
     let lastStatus = 503;
     for (const name of activeProviders) {
       try {
-        const { text, model, key_slot } = await PROVIDERS[name].ask(env, "hard", prompt, maxTokens, undefined, image);
+        // سقف زمني لكل مزود حتى لا يعلّق سؤال الصورة دقيقة كاملة:
+        // إن تأخر الأقوى انتقلنا للتالي وأجاب من TXT بدل تعليق الطالب.
+        const { text, model, key_slot } = await Promise.race([
+          PROVIDERS[name].ask(env, "hard", prompt, maxTokens, AbortSignal.timeout(35000), image),
+          new Promise((_, reject) => setTimeout(() => reject(providerError(503)), 36000)),
+        ]);
         return json(env, { answer: normalizeAnswer(text), level, provider: name, model, ...(key_slot ? { key_slot } : {}) });
       } catch (err) {
         lastStatus = err.status || 503;
