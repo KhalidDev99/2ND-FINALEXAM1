@@ -1285,8 +1285,9 @@
     input.value='';
     updateCount();
   }
-  // فتح/إغلاق انسيابي: اللوحة تنزلق وتظهر تدريجياً من جهة الزر
-  // (transform/opacity فقط)، والتركيز على الإدخال ينتظر استقرار
+  // فتح/إغلاق انسيابي: اللوحة تنزلق من جهة الزر وهي معتمة تماماً
+  // (transform فقط، بلا تلاشي شفافية يُظهر النص خلفها)، والتركيز
+  // على الإدخال ينتظر استقرار
   // الحركة حتى لا تقفز لوحة مفاتيح آيفون في منتصفها فتعلّق.
   var panelTimer=null;
   var reducedMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1306,6 +1307,7 @@
     refreshSubject();
     if(panelTimer){clearTimeout(panelTimer);panelTimer=null;}
     panel.hidden=false;
+    updateCount(); // قياس الإدخال بعد الإظهار حتى لا يظهر مضغوطاً
     fab.classList.add('ai-fab-hide');
     fab.setAttribute('aria-expanded','true');
     scrollToEnd();
@@ -1339,8 +1341,13 @@
   }
   function updateCount(){
     countEl.textContent=String(input.value.length);
+    // واللوحة مخفية scrollHeight صفر، فقياسه وقتها يضغط مربع
+    // الإدخال عمودياً عند الفتح. نمسح الارتفاع ونعيد القياس بعد
+    // إظهار اللوحة، وبحد أدنى مريح دائماً.
+    if(panel.hidden){input.style.height='';return;}
     input.style.height='auto';
-    input.style.height=Math.min(input.scrollHeight,120)+'px';
+    input.style.height=
+      Math.max(52,Math.min(input.scrollHeight+2,120))+'px';
   }
 
   fab.addEventListener('click',openPanel);
@@ -1407,14 +1414,43 @@
       var img=btn.querySelector('img');
       setSelectedLesson(figure,false);
       lightboxTitle.textContent=figure.getAttribute('data-lesson-title');
-      // نسخة العرض الخفيفة (webp) تظهر فوراً، والأصلية الكبيرة لا تُطلب
-      // إلا إذا كبّر الطالب الصورة داخل العارض فعلاً، توفيراً لبياناته
+      // أول ما يظهر هو نفس نسخة الصورة المعروضة في الصفحة أصلاً
+      // (currentSrc المحفوظة والمفكوكة)، فتُرسم فوراً بلا وميض
+      // أبيض ولا انتظار نسخة أكبر. والأصلية عالية الجودة تُطلب
+      // بعد الفتح وتُبدَّل مكانها بعد فك ترميزها فقط (lbLoadFull).
       var full=img.getAttribute('data-full');
-      var display=img.getAttribute('data-src')||
-        (img.currentSrc||'').replace('-sm.webp','.webp');
-      lightboxImage.src=display||full;
+      var cached=img.currentSrc||img.getAttribute('src')||'';
+      var display=cached||img.getAttribute('data-src')||full;
       lightboxFull=full;
       lightboxToken++;
+      var token=lightboxToken;
+      // نسبة أبعاد الصورة محجوزة من أول لحظة حتى لا تنهار منطقة
+      // العرض أو تقفز قبل وصول أي نسخة غير محفوظة.
+      var iw=img.getAttribute('width'),ih=img.getAttribute('height');
+      lightboxImage.style.aspectRatio=(iw&&ih)?(iw+' / '+ih):'';
+      if(cached){
+        lightboxImage.src=display;
+      }else{
+        // نسخة غير محفوظة: لا تُعرض إلا بعد فك ترميزها، وتبقى
+        // منطقة العرض داكنة بنسبة الأبعاد المحجوزة بلا بياض.
+        lightboxImage.removeAttribute('src');
+        var preDisplay=new Image();
+        preDisplay.decoding='async';
+        var showDisplay=function(){
+          if(token===lightboxToken&&
+             lightboxImage.getAttribute('src')!==full)
+            lightboxImage.src=display;
+        };
+        preDisplay.onerror=showDisplay;
+        preDisplay.src=display;
+        if(preDisplay.decode)
+          preDisplay.decode().then(showDisplay).catch(function(){
+            if(preDisplay.complete&&preDisplay.naturalWidth)
+              showDisplay();
+            else preDisplay.onload=showDisplay;
+          });
+        else preDisplay.onload=showDisplay;
+      }
       lightboxImage.alt=img.alt;
       lbFullState='';
       lightbox.classList.remove('zoomed');
@@ -1454,13 +1490,23 @@
     var token=lightboxToken,full=lightboxFull,pre=new Image();
     pre.decoding='async';
     if('fetchPriority' in pre)pre.fetchPriority='high';
-    pre.onload=function(){
+    // الأصلية لا تُبدَّل مكان نسخة العرض إلا بعد فك ترميزها كاملة،
+    // ونسخة العرض باقية ظاهرة حتى تجهز، فلا وميض أبيض عند التبديل
+    // ولا عند التكبير (+) قبل وصولها.
+    var swapFull=function(){
       if(token!==lightboxToken)return;
       lbFullState='done';
       lightboxImage.src=full;
     };
     pre.onerror=function(){if(token===lightboxToken)lbFullState='';};
     pre.src=full;
+    if(pre.decode)
+      pre.decode().then(swapFull).catch(function(){
+        if(token!==lightboxToken)return;
+        if(pre.complete&&pre.naturalWidth)swapFull();
+        else if(lbFullState==='loading')pre.onload=swapFull;
+      });
+    else pre.onload=swapFull;
   }
   function lbReset(){lbScale=1;lbX=0;lbY=0;lbApply();}
   function lbZoomAt(factor,cx,cy){

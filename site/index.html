@@ -23,7 +23,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/css/site.css?v=20261230-zoompan2">
+<link rel="stylesheet" href="assets/css/site.css?v=20261230-uifix1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M6 10l6 6 6-6"/><path d="M4 21h16"/></symbol><symbol id="i-go" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol></svg>
@@ -74,7 +74,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
   <!-- ================= الصفحة الرئيسية ================= -->
   <div class="view active" id="view-home" data-title="الاختبار النهائي · ثاني ثانوي">
     <h1 class="page-title" tabindex="-1">الاختبار النهائي</h1>
-    <p class="subtitle">جدول الاختبارات ينفتح هنا في نفس الصفحة، وكل مادة من مواد <b>ثاني ثانوي</b> الست تفتح صفحتها الخاصة بأقسامها، وفي آخر الصفحة قسم <b>اختبارات</b> فيه اختبار لكل مادة.</p>
+    <p class="subtitle">جدول الاختبارات ينفتح هنا في نفس الصفحة، وكل مادة من مواد <b>ثاني ثانوي</b> الست تفتح صفحتها الخاصة بأقسامها، وفي آخر الصفحة قسم <b>اختبارات</b> فيه اختبارات خمس مواد.</p>
 
     <div class="sections">
 
@@ -186,11 +186,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
         </span>
       </button>
 
-      <!-- ٣) اختبارات: آخر قسم، يفتح صفحة اختبارات المواد الست -->
+      <!-- ٣) اختبارات: آخر قسم، يفتح صفحة اختبارات خمس مواد -->
       <button class="nav-card" type="button" data-go="tests" style="--c:var(--accent)">
         <span class="card-text">
           <strong>اختبارات</strong>
-          <small>اختبارات المواد الست · اضغط للفتح</small>
+          <small>اختبارات خمس مواد · اضغط للفتح</small>
         </span>
         <span class="card-side">
           <span class="symbol" aria-hidden="true">✎</span>
@@ -219,12 +219,12 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
         <p>اختر القسم: دروس أو معادلات أو فصول أو اختبار</p>
       </div>
     </div>
-    <a class="download-all" href="assets/physics/physics-full.pdf" download="فيزياء-الجاذبية-والزخم-والطاقة.pdf" style="--c:#9d8cff"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل PDF كامل</a>
+    <a class="download-all" href="assets/physics/physics-full.pdf?v=20261230-physfix1" download="فيزياء-الجاذبية-والزخم-والطاقة.pdf" style="--c:#9d8cff"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل PDF كامل</a>
     <div class="sections">
       <button class="nav-card quiz-launch" type="button" data-go="test-physics" data-quiz-for="physQuiz" data-quiz-origin="subject-physics" data-quiz-origin-label="فيزياء" data-quiz-back-label="رجوع للفيزياء" style="--c:#9d8cff">
         <span class="card-text">
           <strong>اختبار الفيزياء</strong>
-          <small><b>٥٥٦ سؤالاً</b> من الصور الخمس والعشرين · شامل أو فصل أو الوحدات فقط أو صورة · نسخ لصق أو صح وخطأ أو اختيارات أو كتابة / فراغات أو جميع أنواع الأسئلة أو جميع الأسئلة حتى المتشابهة · اضغط للفتح</small>
+          <small><b>٣٢ مصطلحاً تفاعلياً</b> أول الاختبار ثم خيارات ومعادلات وكتابة من الصور الخمس والعشرين · شامل أو فصل أو الوحدات فقط أو صورة · نسخ لصق أو صح وخطأ أو اختيارات أو كتابة / فراغات أو جميع أنواع الأسئلة أو جميع الأسئلة حتى المتشابهة · اضغط للفتح</small>
         </span>
         <span class="card-side">
           <span class="symbol" aria-hidden="true">✓</span>
@@ -2655,11 +2655,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الجاذبية">
-          <img data-src="assets/physics/display/physics-eq-1.webp" data-srcset="assets/physics/display/physics-eq-1-sm.webp 720w, assets/physics/display/physics-eq-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-1.png" alt="ملخص فيزياء: معادلات الجاذبية" width="1654" height="549" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-1.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-1-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-1.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-1.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الجاذبية" width="1654" height="549" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-1.png" download="معادلات الجاذبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-1.png?v=20261230-physfix1" download="معادلات الجاذبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -2676,11 +2676,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الحركة الدورانية - السرعة الزاوية">
-          <img data-src="assets/physics/display/physics-eq-2.webp" data-srcset="assets/physics/display/physics-eq-2-sm.webp 720w, assets/physics/display/physics-eq-2.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-2.png" alt="ملخص فيزياء: معادلات الحركة الدورانية - السرعة الزاوية" width="1654" height="327" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-2.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-2-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-2.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-2.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الحركة الدورانية - السرعة الزاوية" width="2481" height="490" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-2.png" download="معادلات الحركة الدورانية - السرعة الزاوية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-2.png?v=20261230-physfix1" download="معادلات الحركة الدورانية - السرعة الزاوية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -2691,11 +2691,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الحركة الدورانية - العزم">
-          <img data-src="assets/physics/display/physics-eq-3.webp" data-srcset="assets/physics/display/physics-eq-3-sm.webp 720w, assets/physics/display/physics-eq-3.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-3.png" alt="ملخص فيزياء: معادلات الحركة الدورانية - العزم" width="1654" height="152" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-3.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-3-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-3.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-3.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الحركة الدورانية - العزم" width="2481" height="240" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-3.png" download="معادلات الحركة الدورانية - العزم.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-3.png?v=20261230-physfix1" download="معادلات الحركة الدورانية - العزم.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -2706,11 +2706,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الحركة الدورانية - العزم وقطر الإطار">
-          <img data-src="assets/physics/display/physics-eq-4.webp" data-srcset="assets/physics/display/physics-eq-4-sm.webp 720w, assets/physics/display/physics-eq-4.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-4.png" alt="ملخص فيزياء: معادلات الحركة الدورانية - العزم وقطر الإطار" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-4.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-4-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-4.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-4.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الحركة الدورانية - العزم وقطر الإطار" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-4.png" download="معادلات الحركة الدورانية - العزم وقطر الإطار.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-4.png?v=20261230-physfix1" download="معادلات الحركة الدورانية - العزم وقطر الإطار.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -2727,11 +2727,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الزخم وحفظه - قرص الهوكي">
-          <img data-src="assets/physics/display/physics-eq-5.webp" data-srcset="assets/physics/display/physics-eq-5-sm.webp 720w, assets/physics/display/physics-eq-5.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-5.png" alt="ملخص فيزياء: معادلات الزخم وحفظه - قرص الهوكي" width="1654" height="667" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-5.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-5-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-5.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-5.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الزخم وحفظه - قرص الهوكي" width="1654" height="667" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-5.png" download="معادلات الزخم وحفظه - قرص الهوكي.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-5.png?v=20261230-physfix1" download="معادلات الزخم وحفظه - قرص الهوكي.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -2742,11 +2742,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الزخم وحفظه - السيارة">
-          <img data-src="assets/physics/display/physics-eq-6.webp" data-srcset="assets/physics/display/physics-eq-6-sm.webp 720w, assets/physics/display/physics-eq-6.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-6.png" alt="ملخص فيزياء: معادلات الزخم وحفظه - السيارة" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-6.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-6-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-6.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-6.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الزخم وحفظه - السيارة" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-6.png" download="معادلات الزخم وحفظه - السيارة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-6.png?v=20261230-physfix1" download="معادلات الزخم وحفظه - السيارة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -2763,11 +2763,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الشغل والطاقة والآلات البسيطة">
-          <img data-src="assets/physics/display/physics-eq-7.webp" data-srcset="assets/physics/display/physics-eq-7-sm.webp 720w, assets/physics/display/physics-eq-7.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-7.png" alt="ملخص فيزياء: معادلات الشغل والطاقة والآلات البسيطة" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-7.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-7-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-7.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-7.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الشغل والطاقة والآلات البسيطة" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-7.png" download="معادلات الشغل والطاقة والآلات البسيطة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-7.png?v=20261230-physfix1" download="معادلات الشغل والطاقة والآلات البسيطة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -2784,11 +2784,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الطاقة وحفظها">
-          <img data-src="assets/physics/display/physics-eq-8.webp" data-srcset="assets/physics/display/physics-eq-8-sm.webp 720w, assets/physics/display/physics-eq-8.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-8.png" alt="ملخص فيزياء: معادلات الطاقة وحفظها" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-8.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-8-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-8.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-8.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الطاقة وحفظها" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-8.png" download="معادلات الطاقة وحفظها.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-8.png?v=20261230-physfix1" download="معادلات الطاقة وحفظها.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3077,11 +3077,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة مصطلحات الجاذبية">
-          <img data-src="assets/physics/display/physics-gravity-1.webp" data-srcset="assets/physics/display/physics-gravity-1-sm.webp 720w, assets/physics/display/physics-gravity-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-gravity-1.png" alt="ملخص فيزياء: مصطلحات الجاذبية" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-gravity-1.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-gravity-1-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-gravity-1.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-gravity-1.png?v=20261230-physfix1" alt="ملخص فيزياء: مصطلحات الجاذبية" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-gravity-1.png" download="مصطلحات الجاذبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-gravity-1.png?v=20261230-physfix1" download="مصطلحات الجاذبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3093,11 +3093,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة مصطلحات وخيارات الجاذبية">
-          <img data-src="assets/physics/display/physics-gravity-2.webp" data-srcset="assets/physics/display/physics-gravity-2-sm.webp 720w, assets/physics/display/physics-gravity-2.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-gravity-2.png" alt="ملخص فيزياء: مصطلحات وخيارات الجاذبية" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-gravity-2.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-gravity-2-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-gravity-2.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-gravity-2.png?v=20261230-physfix1" alt="ملخص فيزياء: مصطلحات وخيارات الجاذبية" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-gravity-2.png" download="مصطلحات وخيارات الجاذبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-gravity-2.png?v=20261230-physfix1" download="مصطلحات وخيارات الجاذبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3109,11 +3109,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الجاذبية الأولى">
-          <img data-src="assets/physics/display/physics-gravity-3.webp" data-srcset="assets/physics/display/physics-gravity-3-sm.webp 720w, assets/physics/display/physics-gravity-3.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-gravity-3.png" alt="ملخص فيزياء: خيارات الجاذبية الأولى" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-gravity-3.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-gravity-3-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-gravity-3.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-gravity-3.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الجاذبية الأولى" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-gravity-3.png" download="خيارات الجاذبية الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-gravity-3.png?v=20261230-physfix1" download="خيارات الجاذبية الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3125,11 +3125,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الجاذبية الثانية">
-          <img data-src="assets/physics/display/physics-gravity-4.webp" data-srcset="assets/physics/display/physics-gravity-4-sm.webp 720w, assets/physics/display/physics-gravity-4.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-gravity-4.png" alt="ملخص فيزياء: خيارات الجاذبية الثانية" width="1654" height="1461" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-gravity-4.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-gravity-4-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-gravity-4.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-gravity-4.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الجاذبية الثانية" width="1654" height="1461" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-gravity-4.png" download="خيارات الجاذبية الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-gravity-4.png?v=20261230-physfix1" download="خيارات الجاذبية الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3141,11 +3141,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الجاذبية">
-          <img data-src="assets/physics/display/physics-eq-1.webp" data-srcset="assets/physics/display/physics-eq-1-sm.webp 720w, assets/physics/display/physics-eq-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-1.png" alt="ملخص فيزياء: معادلات الجاذبية" width="1654" height="549" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-1.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-1-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-1.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-1.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الجاذبية" width="1654" height="549" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-1.png" download="معادلات الجاذبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-1.png?v=20261230-physfix1" download="معادلات الجاذبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3189,11 +3189,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة مصطلحات الحركة الدورانية">
-          <img data-src="assets/physics/display/physics-rotation-1.webp" data-srcset="assets/physics/display/physics-rotation-1-sm.webp 720w, assets/physics/display/physics-rotation-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-rotation-1.png" alt="ملخص فيزياء: مصطلحات الحركة الدورانية" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-rotation-1.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-rotation-1-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-rotation-1.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-rotation-1.png?v=20261230-physfix1" alt="ملخص فيزياء: مصطلحات الحركة الدورانية" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-rotation-1.png" download="مصطلحات الحركة الدورانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-rotation-1.png?v=20261230-physfix1" download="مصطلحات الحركة الدورانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3205,27 +3205,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الحركة الدورانية الأولى">
-          <img data-src="assets/physics/display/physics-rotation-2.webp" data-srcset="assets/physics/display/physics-rotation-2-sm.webp 720w, assets/physics/display/physics-rotation-2.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-rotation-2.png" alt="ملخص فيزياء: خيارات الحركة الدورانية الأولى" width="1654" height="2012" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-rotation-2.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-rotation-2-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-rotation-2.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-rotation-2.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الحركة الدورانية الأولى" width="2481" height="3508" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-rotation-2.png" download="خيارات الحركة الدورانية الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
-          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
-        </div>
-      </figure>
-
-      <figure class="lesson-image" data-lesson-id="physics-eq-2" data-lesson-subject="فيزياء · الحركة الدورانية · معادلات" data-lesson-title="معادلة السؤال ٢٢١ · السرعة الزاوية">
-        <figcaption>
-          <span class="lesson-num">معادلة ٢٢١</span>
-          <strong>معادلة السؤال ٢٢١ · السرعة الزاوية</strong>
-          <span class="lesson-current-label">يسأل المساعد عنها</span>
-        </figcaption>
-        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الحركة الدورانية - السرعة الزاوية">
-          <img data-src="assets/physics/display/physics-eq-2.webp" data-srcset="assets/physics/display/physics-eq-2-sm.webp 720w, assets/physics/display/physics-eq-2.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-2.png" alt="ملخص فيزياء: معادلات الحركة الدورانية - السرعة الزاوية" width="1654" height="327" loading="lazy" decoding="async">
-          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
-        </button>
-        <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-2.png" download="معادلات الحركة الدورانية - السرعة الزاوية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-rotation-2.png?v=20261230-physfix1" download="خيارات الحركة الدورانية الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3237,27 +3221,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الحركة الدورانية الثانية">
-          <img data-src="assets/physics/display/physics-rotation-3.webp" data-srcset="assets/physics/display/physics-rotation-3-sm.webp 720w, assets/physics/display/physics-rotation-3.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-rotation-3.png" alt="ملخص فيزياء: خيارات الحركة الدورانية الثانية" width="1654" height="2187" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-rotation-3.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-rotation-3-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-rotation-3.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-rotation-3.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الحركة الدورانية الثانية" width="2481" height="3508" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-rotation-3.png" download="خيارات الحركة الدورانية الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
-          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
-        </div>
-      </figure>
-
-      <figure class="lesson-image" data-lesson-id="physics-eq-3" data-lesson-subject="فيزياء · الحركة الدورانية · معادلات" data-lesson-title="معادلة السؤال ٢٣٨ · العزم">
-        <figcaption>
-          <span class="lesson-num">معادلة ٢٣٨</span>
-          <strong>معادلة السؤال ٢٣٨ · العزم</strong>
-          <span class="lesson-current-label">يسأل المساعد عنها</span>
-        </figcaption>
-        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الحركة الدورانية - العزم">
-          <img data-src="assets/physics/display/physics-eq-3.webp" data-srcset="assets/physics/display/physics-eq-3-sm.webp 720w, assets/physics/display/physics-eq-3.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-3.png" alt="ملخص فيزياء: معادلات الحركة الدورانية - العزم" width="1654" height="152" loading="lazy" decoding="async">
-          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
-        </button>
-        <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-3.png" download="معادلات الحركة الدورانية - العزم.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-rotation-3.png?v=20261230-physfix1" download="خيارات الحركة الدورانية الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3268,11 +3236,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الحركة الدورانية - العزم وقطر الإطار">
-          <img data-src="assets/physics/display/physics-eq-4.webp" data-srcset="assets/physics/display/physics-eq-4-sm.webp 720w, assets/physics/display/physics-eq-4.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-4.png" alt="ملخص فيزياء: معادلات الحركة الدورانية - العزم وقطر الإطار" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-4.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-4-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-4.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-4.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الحركة الدورانية - العزم وقطر الإطار" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-4.png" download="معادلات الحركة الدورانية - العزم وقطر الإطار.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-4.png?v=20261230-physfix1" download="معادلات الحركة الدورانية - العزم وقطر الإطار.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3316,11 +3284,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة مصطلحات الزخم وحفظه">
-          <img data-src="assets/physics/display/physics-momentum-1.webp" data-srcset="assets/physics/display/physics-momentum-1-sm.webp 720w, assets/physics/display/physics-momentum-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-momentum-1.png" alt="ملخص فيزياء: مصطلحات الزخم وحفظه" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-momentum-1.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-momentum-1-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-momentum-1.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-momentum-1.png?v=20261230-physfix1" alt="ملخص فيزياء: مصطلحات الزخم وحفظه" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-momentum-1.png" download="مصطلحات الزخم وحفظه.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-momentum-1.png?v=20261230-physfix1" download="مصطلحات الزخم وحفظه.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3332,11 +3300,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الزخم وحفظه الأولى">
-          <img data-src="assets/physics/display/physics-momentum-2.webp" data-srcset="assets/physics/display/physics-momentum-2-sm.webp 720w, assets/physics/display/physics-momentum-2.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-momentum-2.png" alt="ملخص فيزياء: خيارات الزخم وحفظه الأولى" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-momentum-2.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-momentum-2-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-momentum-2.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-momentum-2.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الزخم وحفظه الأولى" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-momentum-2.png" download="خيارات الزخم وحفظه الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-momentum-2.png?v=20261230-physfix1" download="خيارات الزخم وحفظه الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3348,11 +3316,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الزخم وحفظه الثانية">
-          <img data-src="assets/physics/display/physics-momentum-3.webp" data-srcset="assets/physics/display/physics-momentum-3-sm.webp 720w, assets/physics/display/physics-momentum-3.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-momentum-3.png" alt="ملخص فيزياء: خيارات الزخم وحفظه الثانية" width="1654" height="1169" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-momentum-3.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-momentum-3-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-momentum-3.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-momentum-3.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الزخم وحفظه الثانية" width="1654" height="1169" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-momentum-3.png" download="خيارات الزخم وحفظه الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-momentum-3.png?v=20261230-physfix1" download="خيارات الزخم وحفظه الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3364,11 +3332,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الزخم وحفظه - قرص الهوكي">
-          <img data-src="assets/physics/display/physics-eq-5.webp" data-srcset="assets/physics/display/physics-eq-5-sm.webp 720w, assets/physics/display/physics-eq-5.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-5.png" alt="ملخص فيزياء: معادلات الزخم وحفظه - قرص الهوكي" width="1654" height="667" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-5.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-5-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-5.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-5.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الزخم وحفظه - قرص الهوكي" width="1654" height="667" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-5.png" download="معادلات الزخم وحفظه - قرص الهوكي.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-5.png?v=20261230-physfix1" download="معادلات الزخم وحفظه - قرص الهوكي.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3379,11 +3347,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الزخم وحفظه - السيارة">
-          <img data-src="assets/physics/display/physics-eq-6.webp" data-srcset="assets/physics/display/physics-eq-6-sm.webp 720w, assets/physics/display/physics-eq-6.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-6.png" alt="ملخص فيزياء: معادلات الزخم وحفظه - السيارة" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-6.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-6-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-6.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-6.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الزخم وحفظه - السيارة" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-6.png" download="معادلات الزخم وحفظه - السيارة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-6.png?v=20261230-physfix1" download="معادلات الزخم وحفظه - السيارة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3427,11 +3395,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة مصطلحات الشغل والطاقة والآلات البسيطة">
-          <img data-src="assets/physics/display/physics-work-1.webp" data-srcset="assets/physics/display/physics-work-1-sm.webp 720w, assets/physics/display/physics-work-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-work-1.png" alt="ملخص فيزياء: مصطلحات الشغل والطاقة والآلات البسيطة" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-work-1.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-work-1-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-work-1.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-work-1.png?v=20261230-physfix1" alt="ملخص فيزياء: مصطلحات الشغل والطاقة والآلات البسيطة" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-work-1.png" download="مصطلحات الشغل والطاقة والآلات البسيطة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-work-1.png?v=20261230-physfix1" download="مصطلحات الشغل والطاقة والآلات البسيطة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3443,11 +3411,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الشغل والطاقة والآلات البسيطة الأولى">
-          <img data-src="assets/physics/display/physics-work-2.webp" data-srcset="assets/physics/display/physics-work-2-sm.webp 720w, assets/physics/display/physics-work-2.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-work-2.png" alt="ملخص فيزياء: خيارات الشغل والطاقة والآلات البسيطة الأولى" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-work-2.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-work-2-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-work-2.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-work-2.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الشغل والطاقة والآلات البسيطة الأولى" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-work-2.png" download="خيارات الشغل والطاقة والآلات البسيطة الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-work-2.png?v=20261230-physfix1" download="خيارات الشغل والطاقة والآلات البسيطة الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3459,11 +3427,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الشغل والطاقة والآلات البسيطة الثانية">
-          <img data-src="assets/physics/display/physics-work-3.webp" data-srcset="assets/physics/display/physics-work-3-sm.webp 720w, assets/physics/display/physics-work-3.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-work-3.png" alt="ملخص فيزياء: خيارات الشغل والطاقة والآلات البسيطة الثانية" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-work-3.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-work-3-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-work-3.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-work-3.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الشغل والطاقة والآلات البسيطة الثانية" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-work-3.png" download="خيارات الشغل والطاقة والآلات البسيطة الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-work-3.png?v=20261230-physfix1" download="خيارات الشغل والطاقة والآلات البسيطة الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3475,11 +3443,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الشغل والطاقة والآلات البسيطة">
-          <img data-src="assets/physics/display/physics-eq-7.webp" data-srcset="assets/physics/display/physics-eq-7-sm.webp 720w, assets/physics/display/physics-eq-7.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-7.png" alt="ملخص فيزياء: معادلات الشغل والطاقة والآلات البسيطة" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-7.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-7-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-7.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-7.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الشغل والطاقة والآلات البسيطة" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-7.png" download="معادلات الشغل والطاقة والآلات البسيطة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-7.png?v=20261230-physfix1" download="معادلات الشغل والطاقة والآلات البسيطة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3523,11 +3491,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة مصطلحات الطاقة وحفظها">
-          <img data-src="assets/physics/display/physics-energy-1.webp" data-srcset="assets/physics/display/physics-energy-1-sm.webp 720w, assets/physics/display/physics-energy-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-energy-1.png" alt="ملخص فيزياء: مصطلحات الطاقة وحفظها" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-energy-1.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-energy-1-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-energy-1.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-energy-1.png?v=20261230-physfix1" alt="ملخص فيزياء: مصطلحات الطاقة وحفظها" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-energy-1.png" download="مصطلحات الطاقة وحفظها.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-energy-1.png?v=20261230-physfix1" download="مصطلحات الطاقة وحفظها.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3539,11 +3507,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الطاقة وحفظها الأولى">
-          <img data-src="assets/physics/display/physics-energy-2.webp" data-srcset="assets/physics/display/physics-energy-2-sm.webp 720w, assets/physics/display/physics-energy-2.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-energy-2.png" alt="ملخص فيزياء: خيارات الطاقة وحفظها الأولى" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-energy-2.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-energy-2-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-energy-2.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-energy-2.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الطاقة وحفظها الأولى" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-energy-2.png" download="خيارات الطاقة وحفظها الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-energy-2.png?v=20261230-physfix1" download="خيارات الطاقة وحفظها الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3555,11 +3523,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الطاقة وحفظها الثانية">
-          <img data-src="assets/physics/display/physics-energy-3.webp" data-srcset="assets/physics/display/physics-energy-3-sm.webp 720w, assets/physics/display/physics-energy-3.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-energy-3.png" alt="ملخص فيزياء: خيارات الطاقة وحفظها الثانية" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-energy-3.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-energy-3-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-energy-3.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-energy-3.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الطاقة وحفظها الثانية" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-energy-3.png" download="خيارات الطاقة وحفظها الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-energy-3.png?v=20261230-physfix1" download="خيارات الطاقة وحفظها الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3571,11 +3539,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الطاقة وحفظها">
-          <img data-src="assets/physics/display/physics-eq-8.webp" data-srcset="assets/physics/display/physics-eq-8-sm.webp 720w, assets/physics/display/physics-eq-8.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-8.png" alt="ملخص فيزياء: معادلات الطاقة وحفظها" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-8.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-8-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-8.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-8.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الطاقة وحفظها" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-8.png" download="معادلات الطاقة وحفظها.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-8.png?v=20261230-physfix1" download="معادلات الطاقة وحفظها.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3619,11 +3587,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة جدول الوحدات">
-          <img data-src="assets/physics/display/physics-units-1.webp" data-srcset="assets/physics/display/physics-units-1-sm.webp 720w, assets/physics/display/physics-units-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-units-1.png" alt="ملخص فيزياء: جدول الوحدات" width="2339" height="1654" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-units-1.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-units-1-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-units-1.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-units-1.png?v=20261230-physfix1" alt="ملخص فيزياء: جدول الوحدات" width="2339" height="1654" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-units-1.png" download="جدول الوحدات.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-units-1.png?v=20261230-physfix1" download="جدول الوحدات.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3750,11 +3718,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة مصطلحات الجاذبية">
-          <img data-src="assets/physics/display/physics-gravity-1.webp" data-srcset="assets/physics/display/physics-gravity-1-sm.webp 720w, assets/physics/display/physics-gravity-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-gravity-1.png" alt="ملخص فيزياء: مصطلحات الجاذبية" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-gravity-1.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-gravity-1-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-gravity-1.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-gravity-1.png?v=20261230-physfix1" alt="ملخص فيزياء: مصطلحات الجاذبية" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-gravity-1.png" download="مصطلحات الجاذبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-gravity-1.png?v=20261230-physfix1" download="مصطلحات الجاذبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3765,11 +3733,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة مصطلحات وخيارات الجاذبية">
-          <img data-src="assets/physics/display/physics-gravity-2.webp" data-srcset="assets/physics/display/physics-gravity-2-sm.webp 720w, assets/physics/display/physics-gravity-2.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-gravity-2.png" alt="ملخص فيزياء: مصطلحات وخيارات الجاذبية" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-gravity-2.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-gravity-2-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-gravity-2.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-gravity-2.png?v=20261230-physfix1" alt="ملخص فيزياء: مصطلحات وخيارات الجاذبية" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-gravity-2.png" download="مصطلحات وخيارات الجاذبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-gravity-2.png?v=20261230-physfix1" download="مصطلحات وخيارات الجاذبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3780,11 +3748,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الجاذبية الأولى">
-          <img data-src="assets/physics/display/physics-gravity-3.webp" data-srcset="assets/physics/display/physics-gravity-3-sm.webp 720w, assets/physics/display/physics-gravity-3.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-gravity-3.png" alt="ملخص فيزياء: خيارات الجاذبية الأولى" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-gravity-3.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-gravity-3-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-gravity-3.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-gravity-3.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الجاذبية الأولى" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-gravity-3.png" download="خيارات الجاذبية الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-gravity-3.png?v=20261230-physfix1" download="خيارات الجاذبية الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3795,11 +3763,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الجاذبية الثانية">
-          <img data-src="assets/physics/display/physics-gravity-4.webp" data-srcset="assets/physics/display/physics-gravity-4-sm.webp 720w, assets/physics/display/physics-gravity-4.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-gravity-4.png" alt="ملخص فيزياء: خيارات الجاذبية الثانية" width="1654" height="1461" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-gravity-4.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-gravity-4-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-gravity-4.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-gravity-4.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الجاذبية الثانية" width="1654" height="1461" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-gravity-4.png" download="خيارات الجاذبية الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-gravity-4.png?v=20261230-physfix1" download="خيارات الجاذبية الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3810,11 +3778,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الجاذبية">
-          <img data-src="assets/physics/display/physics-eq-1.webp" data-srcset="assets/physics/display/physics-eq-1-sm.webp 720w, assets/physics/display/physics-eq-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-1.png" alt="ملخص فيزياء: معادلات الجاذبية" width="1654" height="549" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-1.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-1-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-1.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-1.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الجاذبية" width="1654" height="549" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-1.png" download="معادلات الجاذبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-1.png?v=20261230-physfix1" download="معادلات الجاذبية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3838,7 +3806,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <span class="symbol" aria-hidden="true">٢</span>
       <div>
         <h1 tabindex="-1">الحركة الدورانية</h1>
-        <p>ست صور: المصطلحات والخيارات والمعادلات معاً · اضغط أي صورة لتكبيرها</p>
+        <p>أربع صور: المصطلحات والخيارات والمعادلات معاً · اضغط أي صورة لتكبيرها</p>
       </div>
     </div>
     <div class="lesson-gallery">
@@ -3849,11 +3817,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة مصطلحات الحركة الدورانية">
-          <img data-src="assets/physics/display/physics-rotation-1.webp" data-srcset="assets/physics/display/physics-rotation-1-sm.webp 720w, assets/physics/display/physics-rotation-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-rotation-1.png" alt="ملخص فيزياء: مصطلحات الحركة الدورانية" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-rotation-1.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-rotation-1-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-rotation-1.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-rotation-1.png?v=20261230-physfix1" alt="ملخص فيزياء: مصطلحات الحركة الدورانية" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-rotation-1.png" download="مصطلحات الحركة الدورانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-rotation-1.png?v=20261230-physfix1" download="مصطلحات الحركة الدورانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3864,11 +3832,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الحركة الدورانية الأولى">
-          <img data-src="assets/physics/display/physics-rotation-2.webp" data-srcset="assets/physics/display/physics-rotation-2-sm.webp 720w, assets/physics/display/physics-rotation-2.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-rotation-2.png" alt="ملخص فيزياء: خيارات الحركة الدورانية الأولى" width="1654" height="2012" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-rotation-2.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-rotation-2-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-rotation-2.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-rotation-2.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الحركة الدورانية الأولى" width="2481" height="3508" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-rotation-2.png" download="خيارات الحركة الدورانية الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-rotation-2.png?v=20261230-physfix1" download="خيارات الحركة الدورانية الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3879,41 +3847,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الحركة الدورانية الثانية">
-          <img data-src="assets/physics/display/physics-rotation-3.webp" data-srcset="assets/physics/display/physics-rotation-3-sm.webp 720w, assets/physics/display/physics-rotation-3.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-rotation-3.png" alt="ملخص فيزياء: خيارات الحركة الدورانية الثانية" width="1654" height="2187" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-rotation-3.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-rotation-3-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-rotation-3.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-rotation-3.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الحركة الدورانية الثانية" width="2481" height="3508" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-rotation-3.png" download="خيارات الحركة الدورانية الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
-          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
-        </div>
-      </figure>
-      <figure class="lesson-image" data-lesson-id="physics-eq-2" data-lesson-subject="فيزياء · الحركة الدورانية · معادلات" data-lesson-title="معادلات الحركة الدورانية - السرعة الزاوية">
-        <figcaption>
-          <span class="lesson-num">المعادلة ١</span>
-          <strong>معادلات الحركة الدورانية - السرعة الزاوية</strong>
-          <span class="lesson-current-label">يسأل المساعد عنها</span>
-        </figcaption>
-        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الحركة الدورانية - السرعة الزاوية">
-          <img data-src="assets/physics/display/physics-eq-2.webp" data-srcset="assets/physics/display/physics-eq-2-sm.webp 720w, assets/physics/display/physics-eq-2.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-2.png" alt="ملخص فيزياء: معادلات الحركة الدورانية - السرعة الزاوية" width="1654" height="327" loading="lazy" decoding="async">
-          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
-        </button>
-        <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-2.png" download="معادلات الحركة الدورانية - السرعة الزاوية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
-          <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
-        </div>
-      </figure>
-      <figure class="lesson-image" data-lesson-id="physics-eq-3" data-lesson-subject="فيزياء · الحركة الدورانية · معادلات" data-lesson-title="معادلات الحركة الدورانية - العزم">
-        <figcaption>
-          <span class="lesson-num">المعادلة ٢</span>
-          <strong>معادلات الحركة الدورانية - العزم</strong>
-          <span class="lesson-current-label">يسأل المساعد عنها</span>
-        </figcaption>
-        <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الحركة الدورانية - العزم">
-          <img data-src="assets/physics/display/physics-eq-3.webp" data-srcset="assets/physics/display/physics-eq-3-sm.webp 720w, assets/physics/display/physics-eq-3.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-3.png" alt="ملخص فيزياء: معادلات الحركة الدورانية - العزم" width="1654" height="152" loading="lazy" decoding="async">
-          <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
-        </button>
-        <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-3.png" download="معادلات الحركة الدورانية - العزم.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-rotation-3.png?v=20261230-physfix1" download="خيارات الحركة الدورانية الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3924,11 +3862,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الحركة الدورانية - العزم وقطر الإطار">
-          <img data-src="assets/physics/display/physics-eq-4.webp" data-srcset="assets/physics/display/physics-eq-4-sm.webp 720w, assets/physics/display/physics-eq-4.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-4.png" alt="ملخص فيزياء: معادلات الحركة الدورانية - العزم وقطر الإطار" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-4.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-4-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-4.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-4.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الحركة الدورانية - العزم وقطر الإطار" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-4.png" download="معادلات الحركة الدورانية - العزم وقطر الإطار.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-4.png?v=20261230-physfix1" download="معادلات الحركة الدورانية - العزم وقطر الإطار.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3963,11 +3901,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة مصطلحات الزخم وحفظه">
-          <img data-src="assets/physics/display/physics-momentum-1.webp" data-srcset="assets/physics/display/physics-momentum-1-sm.webp 720w, assets/physics/display/physics-momentum-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-momentum-1.png" alt="ملخص فيزياء: مصطلحات الزخم وحفظه" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-momentum-1.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-momentum-1-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-momentum-1.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-momentum-1.png?v=20261230-physfix1" alt="ملخص فيزياء: مصطلحات الزخم وحفظه" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-momentum-1.png" download="مصطلحات الزخم وحفظه.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-momentum-1.png?v=20261230-physfix1" download="مصطلحات الزخم وحفظه.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3978,11 +3916,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الزخم وحفظه الأولى">
-          <img data-src="assets/physics/display/physics-momentum-2.webp" data-srcset="assets/physics/display/physics-momentum-2-sm.webp 720w, assets/physics/display/physics-momentum-2.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-momentum-2.png" alt="ملخص فيزياء: خيارات الزخم وحفظه الأولى" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-momentum-2.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-momentum-2-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-momentum-2.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-momentum-2.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الزخم وحفظه الأولى" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-momentum-2.png" download="خيارات الزخم وحفظه الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-momentum-2.png?v=20261230-physfix1" download="خيارات الزخم وحفظه الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -3993,11 +3931,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الزخم وحفظه الثانية">
-          <img data-src="assets/physics/display/physics-momentum-3.webp" data-srcset="assets/physics/display/physics-momentum-3-sm.webp 720w, assets/physics/display/physics-momentum-3.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-momentum-3.png" alt="ملخص فيزياء: خيارات الزخم وحفظه الثانية" width="1654" height="1169" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-momentum-3.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-momentum-3-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-momentum-3.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-momentum-3.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الزخم وحفظه الثانية" width="1654" height="1169" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-momentum-3.png" download="خيارات الزخم وحفظه الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-momentum-3.png?v=20261230-physfix1" download="خيارات الزخم وحفظه الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -4008,11 +3946,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الزخم وحفظه - قرص الهوكي">
-          <img data-src="assets/physics/display/physics-eq-5.webp" data-srcset="assets/physics/display/physics-eq-5-sm.webp 720w, assets/physics/display/physics-eq-5.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-5.png" alt="ملخص فيزياء: معادلات الزخم وحفظه - قرص الهوكي" width="1654" height="667" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-5.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-5-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-5.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-5.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الزخم وحفظه - قرص الهوكي" width="1654" height="667" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-5.png" download="معادلات الزخم وحفظه - قرص الهوكي.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-5.png?v=20261230-physfix1" download="معادلات الزخم وحفظه - قرص الهوكي.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -4023,11 +3961,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الزخم وحفظه - السيارة">
-          <img data-src="assets/physics/display/physics-eq-6.webp" data-srcset="assets/physics/display/physics-eq-6-sm.webp 720w, assets/physics/display/physics-eq-6.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-6.png" alt="ملخص فيزياء: معادلات الزخم وحفظه - السيارة" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-6.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-6-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-6.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-6.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الزخم وحفظه - السيارة" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-6.png" download="معادلات الزخم وحفظه - السيارة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-6.png?v=20261230-physfix1" download="معادلات الزخم وحفظه - السيارة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -4062,11 +4000,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة مصطلحات الشغل والطاقة والآلات البسيطة">
-          <img data-src="assets/physics/display/physics-work-1.webp" data-srcset="assets/physics/display/physics-work-1-sm.webp 720w, assets/physics/display/physics-work-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-work-1.png" alt="ملخص فيزياء: مصطلحات الشغل والطاقة والآلات البسيطة" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-work-1.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-work-1-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-work-1.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-work-1.png?v=20261230-physfix1" alt="ملخص فيزياء: مصطلحات الشغل والطاقة والآلات البسيطة" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-work-1.png" download="مصطلحات الشغل والطاقة والآلات البسيطة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-work-1.png?v=20261230-physfix1" download="مصطلحات الشغل والطاقة والآلات البسيطة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -4077,11 +4015,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الشغل والطاقة والآلات البسيطة الأولى">
-          <img data-src="assets/physics/display/physics-work-2.webp" data-srcset="assets/physics/display/physics-work-2-sm.webp 720w, assets/physics/display/physics-work-2.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-work-2.png" alt="ملخص فيزياء: خيارات الشغل والطاقة والآلات البسيطة الأولى" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-work-2.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-work-2-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-work-2.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-work-2.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الشغل والطاقة والآلات البسيطة الأولى" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-work-2.png" download="خيارات الشغل والطاقة والآلات البسيطة الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-work-2.png?v=20261230-physfix1" download="خيارات الشغل والطاقة والآلات البسيطة الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -4092,11 +4030,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الشغل والطاقة والآلات البسيطة الثانية">
-          <img data-src="assets/physics/display/physics-work-3.webp" data-srcset="assets/physics/display/physics-work-3-sm.webp 720w, assets/physics/display/physics-work-3.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-work-3.png" alt="ملخص فيزياء: خيارات الشغل والطاقة والآلات البسيطة الثانية" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-work-3.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-work-3-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-work-3.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-work-3.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الشغل والطاقة والآلات البسيطة الثانية" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-work-3.png" download="خيارات الشغل والطاقة والآلات البسيطة الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-work-3.png?v=20261230-physfix1" download="خيارات الشغل والطاقة والآلات البسيطة الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -4107,11 +4045,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الشغل والطاقة والآلات البسيطة">
-          <img data-src="assets/physics/display/physics-eq-7.webp" data-srcset="assets/physics/display/physics-eq-7-sm.webp 720w, assets/physics/display/physics-eq-7.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-7.png" alt="ملخص فيزياء: معادلات الشغل والطاقة والآلات البسيطة" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-7.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-7-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-7.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-7.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الشغل والطاقة والآلات البسيطة" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-7.png" download="معادلات الشغل والطاقة والآلات البسيطة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-7.png?v=20261230-physfix1" download="معادلات الشغل والطاقة والآلات البسيطة.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -4146,11 +4084,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة مصطلحات الطاقة وحفظها">
-          <img data-src="assets/physics/display/physics-energy-1.webp" data-srcset="assets/physics/display/physics-energy-1-sm.webp 720w, assets/physics/display/physics-energy-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-energy-1.png" alt="ملخص فيزياء: مصطلحات الطاقة وحفظها" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-energy-1.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-energy-1-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-energy-1.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-energy-1.png?v=20261230-physfix1" alt="ملخص فيزياء: مصطلحات الطاقة وحفظها" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-energy-1.png" download="مصطلحات الطاقة وحفظها.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-energy-1.png?v=20261230-physfix1" download="مصطلحات الطاقة وحفظها.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -4161,11 +4099,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الطاقة وحفظها الأولى">
-          <img data-src="assets/physics/display/physics-energy-2.webp" data-srcset="assets/physics/display/physics-energy-2-sm.webp 720w, assets/physics/display/physics-energy-2.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-energy-2.png" alt="ملخص فيزياء: خيارات الطاقة وحفظها الأولى" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-energy-2.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-energy-2-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-energy-2.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-energy-2.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الطاقة وحفظها الأولى" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-energy-2.png" download="خيارات الطاقة وحفظها الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-energy-2.png?v=20261230-physfix1" download="خيارات الطاقة وحفظها الأولى.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -4176,11 +4114,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة خيارات الطاقة وحفظها الثانية">
-          <img data-src="assets/physics/display/physics-energy-3.webp" data-srcset="assets/physics/display/physics-energy-3-sm.webp 720w, assets/physics/display/physics-energy-3.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-energy-3.png" alt="ملخص فيزياء: خيارات الطاقة وحفظها الثانية" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-energy-3.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-energy-3-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-energy-3.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-energy-3.png?v=20261230-physfix1" alt="ملخص فيزياء: خيارات الطاقة وحفظها الثانية" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-energy-3.png" download="خيارات الطاقة وحفظها الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-energy-3.png?v=20261230-physfix1" download="خيارات الطاقة وحفظها الثانية.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -4191,11 +4129,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة معادلات الطاقة وحفظها">
-          <img data-src="assets/physics/display/physics-eq-8.webp" data-srcset="assets/physics/display/physics-eq-8-sm.webp 720w, assets/physics/display/physics-eq-8.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-eq-8.png" alt="ملخص فيزياء: معادلات الطاقة وحفظها" width="1654" height="2339" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-eq-8.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-eq-8-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-eq-8.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-eq-8.png?v=20261230-physfix1" alt="ملخص فيزياء: معادلات الطاقة وحفظها" width="1654" height="2339" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-eq-8.png" download="معادلات الطاقة وحفظها.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-eq-8.png?v=20261230-physfix1" download="معادلات الطاقة وحفظها.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -4230,11 +4168,11 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
           <span class="lesson-current-label">يسأل المساعد عنها</span>
         </figcaption>
         <button class="lesson-image-open" type="button" data-zoom-image aria-label="تكبير صورة جدول الوحدات">
-          <img data-src="assets/physics/display/physics-units-1.webp" data-srcset="assets/physics/display/physics-units-1-sm.webp 720w, assets/physics/display/physics-units-1.webp 1200w" sizes="(max-width:700px) 240px,880px" data-full="assets/physics/physics-units-1.png" alt="ملخص فيزياء: جدول الوحدات" width="2339" height="1654" loading="lazy" decoding="async">
+          <img data-src="assets/physics/display/physics-units-1.webp?v=20261230-physfix1" data-srcset="assets/physics/display/physics-units-1-sm.webp?v=20261230-physfix1 900w, assets/physics/display/physics-units-1.webp?v=20261230-physfix1 1400w" sizes="(max-width:700px) 92vw,880px" data-full="assets/physics/physics-units-1.png?v=20261230-physfix1" alt="ملخص فيزياء: جدول الوحدات" width="2339" height="1654" loading="lazy" decoding="async">
           <span class="zoom-hint" aria-hidden="true">اضغط للتكبير</span>
         </button>
         <div class="lesson-actions">
-          <a class="lesson-download" href="assets/physics/physics-units-1.png" download="جدول الوحدات.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
+          <a class="lesson-download" href="assets/physics/physics-units-1.png?v=20261230-physfix1" download="جدول الوحدات.png"><svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة</a>
           <button class="lesson-ask" type="button" data-ask-lesson><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg>اسأل المساعد عن هذه الصورة</button>
         </div>
       </figure>
@@ -4261,7 +4199,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <button class="nav-card" type="button" data-go="test-physics" data-quiz-for="physQuiz" data-quiz-origin="tests" data-quiz-origin-label="اختبارات" data-quiz-back-label="رجوع للاختبارات" style="--c:#9d8cff">
         <span class="card-text">
           <strong>اختبار فيزياء</strong>
-          <small>٥٥٦ سؤالاً · شامل أو فصل أو الوحدات فقط أو صورة · اضغط للفتح</small>
+          <small>مصطلحات تفاعلية أولاً ثم خيارات ومعادلات وكتابة · شامل أو فصل أو الوحدات فقط أو صورة · اضغط للفتح</small>
         </span>
         <span class="card-side">
           <span class="symbol" aria-hidden="true">⚛</span>
@@ -4333,14 +4271,14 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
       <span class="symbol" aria-hidden="true">⚛</span>
       <div>
         <h1 tabindex="-1">اختبار فيزياء</h1>
-        <p>٥٥٦ سؤالاً من صور الدروس والمعادلات الخمس والعشرين · تصحيح فوري مع الشرح</p>
+        <p>قسم «ضع المصطلح» التفاعلي أولاً ثم خيارات ومعادلات وكتابة من صور الدروس والمعادلات الخمس والعشرين · تصحيح فوري مع الشرح</p>
       </div>
     </div>
     <div class="quiz quiz-phys" id="physQuiz">
       <!-- إعداد الاختبار -->
       <div class="quiz-panel" id="physQuizSetup">
         <h2>اختر اختبارك</h2>
-        <p class="quiz-sub">الخيارات الأصلية تجي اختيارات وصح وخطأ بس ولا تتحول كتابة أبداً، و«ضع المصطلح» تجي كتابة وصح وخطأ واختيارات، والكتابة الأصلية تجي كتابة واختيارات وصح وخطأ. الوحدات لحالها: ما تدخل الشامل ولا تتجمع مع فصل ثاني.</p>
+        <p class="quiz-sub">«ضع المصطلح» (٣٢ مصطلحاً) ما تجي أسئلة عادية أبداً: تجي أول الاختبار قسماً تفاعلياً تسحب فيه المصطلح وتحطه أمام تعريفه ثم ترسل. وبعدها الأسئلة الباقية من الخيارات الأصلية والمعادلات والكتابة الأصلية فقط: الخيارات الأصلية تجي اختيارات وصح وخطأ بس ولا تتحول كتابة أبداً، والكتابة والمعادلات الأصلية تجي كتابة واختيارات وصح وخطأ. الوحدات لحالها: ما تدخل الشامل ولا تتجمع مع فصل ثاني. و«نسخ لصق» وحده يبقى بصيغة الورقة الأصلية كما هو.</p>
 
         <fieldset class="quiz-group">
           <legend>نطاق الاختبار</legend>
@@ -4381,11 +4319,20 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
         </fieldset>
 
         <fieldset class="quiz-group" id="physQuizCountGroup">
-          <legend>عدد الأسئلة</legend>
+          <legend>عدد الأسئلة الكلي</legend>
           <div class="quiz-chips" id="physQuizCountChips"></div>
           <div class="quiz-count-custom">
             <label class="quiz-chip"><input type="radio" name="physQuizCount" value="custom"><span>عدد مخصص</span></label>
             <input class="quiz-count-input" id="physQuizCountCustom" type="number" inputmode="numeric" min="1" step="1" placeholder="اكتب العدد" aria-label="عدد الأسئلة المخصص">
+          </div>
+          <div class="quiz-subpanel" id="physQuizSplitPanel">
+            <p class="quiz-hint">تقسيم العدد: المصطلحات تجي أول الاختبار قسماً تفاعلياً، وبعدها الأسئلة الباقية. العدد الكلي يتقسم بالنص من نفسه (١٠ = ٥ مصطلحات + ٥ أسئلة)، وتقدر تغيّر العددين كلاً على حدة، وصفر مسموح لأحدهما بس مو الاثنين.</p>
+            <div class="quiz-split-row">
+              <label class="quiz-split-field"><span>عدد المصطلحات</span><input class="quiz-count-input" id="physQuizTermCount" type="number" inputmode="numeric" min="0" step="1" aria-label="عدد المصطلحات"><small id="physQuizTermAvail"></small></label>
+              <span class="quiz-split-plus" aria-hidden="true">+</span>
+              <label class="quiz-split-field"><span>عدد الأسئلة الباقية</span><input class="quiz-count-input" id="physQuizRestCount" type="number" inputmode="numeric" min="0" step="1" aria-label="عدد الأسئلة الباقية"><small id="physQuizRestAvail"></small></label>
+              <span class="quiz-split-total" id="physQuizSplitTotal" aria-live="polite"></span>
+            </div>
           </div>
         </fieldset>
 
@@ -5008,6 +4955,6 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
   </form>
 </section>
 
-<script src="assets/js/main.js?v=20261230-multitype2"></script>
+<script src="assets/js/main.js?v=20261230-uifix1"></script>
 </body>
 </html>

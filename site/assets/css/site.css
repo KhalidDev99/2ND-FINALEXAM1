@@ -618,3 +618,76 @@ div.shared-item{cursor:default}
    الأول ثم تُمدد فتغبش عند التكبير، وبدونها يعيد المتصفح رسم
    الأصلية عالية الجودة بمقياس التكبير نفسه فتبقى حادة. */
 .lightbox-image-btn{will-change:auto}
+
+/* قسم «ضع المصطلح» التفاعلي أول اختبار الفيزياء (2026-12-30):
+   المصطلحات بطاقات فوق تُسحب بالماوس واللمس أو تُضغط ثم تُحط،
+   والتعريفات تحت ولكل تعريف مكان إسقاط، ثم «إرسال / صحّح». */
+.quiz-split-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.quiz-split-field{display:flex;flex-direction:column;gap:7px;font-weight:bold;font-size:15px;flex:1 1 120px;min-width:0}
+.quiz-split-field .quiz-count-input{width:100%}
+.quiz-split-field small{color:var(--muted);font-size:13px;font-weight:normal}
+.quiz-split-plus{font-size:20px;font-weight:bold;color:var(--muted);padding-bottom:34px}
+.quiz-split-total{font-size:17px;font-weight:bold;color:var(--c,var(--accent));padding-bottom:34px}
+.quiz-term-hint{margin:0 0 12px;color:var(--muted);font-size:14.5px;line-height:1.8}
+.quiz-term-tray{display:flex;flex-wrap:wrap;gap:9px;align-items:center;min-height:66px;padding:13px;border:1.5px dashed var(--line);border-radius:16px;background:var(--panel2)}
+.quiz-term-tray.is-drop{border-color:var(--c);border-style:solid;background:color-mix(in srgb,var(--c) 12%,var(--panel2))}
+.quiz-term-tray-done{color:var(--muted);font-size:14.5px;line-height:1.8}
+.quiz-term-chip{border:1.5px solid var(--c);border-radius:999px;background:color-mix(in srgb,var(--c) 16%,var(--panel));color:var(--txt);padding:10px 17px;min-height:44px;font-size:15.5px;font-weight:bold;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;line-height:1.5}
+.quiz-term-chip:hover:not(:disabled){background:color-mix(in srgb,var(--c) 26%,var(--panel))}
+.quiz-term-chip.is-selected{background:var(--c);color:#17102e;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 45%,transparent)}
+.quiz-term-chip.is-dragging-source{opacity:.35}
+.quiz-term-chip:disabled{cursor:default}
+.quiz-term-chip:focus-visible,.quiz-term-slot:focus-visible,.quiz-term-return:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.quiz-term-ghost{position:fixed;z-index:999;pointer-events:none;transform:translate(-50%,-50%);box-shadow:0 12px 28px var(--shadow);background:var(--c);color:#17102e;white-space:nowrap}
+.quiz-term-rows{display:grid;gap:11px;margin-top:16px}
+@media(min-width:860px){.quiz-term-rows{grid-template-columns:1fr 1fr}}
+.quiz-term-row{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;background:var(--panel2);padding:14px}
+.quiz-term-row.is-correct{border-color:#3fae72}
+.quiz-term-row.is-wrong{border-color:#e85d75}
+.quiz-term-num{flex:0 0 27px;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--c);color:var(--c);background:var(--panel);font-size:13.5px;font-weight:bold;margin-top:2px}
+.quiz-term-def{flex:1;line-height:1.9;font-size:15.5px;overflow-wrap:anywhere}
+.quiz-term-correct{display:block;margin-top:6px;color:#e85d75;font-size:14px;font-weight:bold}
+.quiz-term-slot{flex:0 0 190px;min-height:54px;border:1.5px dashed var(--line);border-radius:13px;background:var(--panel);display:flex;align-items:center;justify-content:center;gap:6px;padding:6px;cursor:pointer;text-align:center}
+.quiz-term-slot.is-filled{border-style:solid;border-color:var(--c)}
+.quiz-term-slot.is-drop{border-style:solid;border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,var(--panel))}
+.quiz-term-row.is-correct .quiz-term-slot{border-color:#3fae72}
+.quiz-term-row.is-wrong .quiz-term-slot{border-color:#e85d75}
+.quiz-term-placeholder{color:var(--muted);font-size:13.5px;line-height:1.6}
+.quiz-term-return{flex:0 0 30px;width:30px;height:30px;min-height:30px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--muted);font-size:17px;line-height:1;cursor:pointer;padding:0}
+.quiz-term-return:hover{color:#e85d75;border-color:#e85d75}
+.quiz-term-summary{margin:16px 0 0;font-size:16.5px;font-weight:bold;line-height:1.9}
+.quiz-term-summary.ok{color:#3fae72}
+.quiz-term-summary.no{color:#e85d75}
+.quiz-term-actions{margin-top:16px}
+@media(max-width:640px){
+  .quiz-term-row{flex-direction:column}
+  .quiz-term-slot{flex:none;width:100%}
+  .quiz-term-num{margin-top:0}
+  .quiz-split-plus,.quiz-split-total{padding-bottom:34px}
+}
+@media(prefers-reduced-motion:reduce){.quiz-term-chip{transition:none}}
+
+/* إصلاحات واجهة (2026-12-30):
+   ١) زر ✓ «المهمة» مطلق أعلى بطاقة الصورة، فتُحجز له مساحة ثابتة
+      في بداية ترويسة البطاقة حتى لا يتداخل مع «الصورة ١» بأي مقاس.
+   ٢) نافذة المساعد معتمة تماماً: لا تلاشي شفافية عند الفتح (الحركة
+      انزلاق فقط)، وخلفيات صلبة للرأس والرسائل ونموذج الإدخال،
+      ومربع الإدخال بارتفاع مريح لا ينضغط.
+   ٣) عارض الصور بلا خلفية بيضاء خلف الصورة، فلا وميض أبيض عند
+      الفتح الأول ولا عند تبديل الأصلية عالية الجودة. */
+.lesson-image figcaption{padding-inline-start:60px;min-height:60px}
+.fav-check{background:var(--panel);opacity:1}
+:root .ai-panel{background:var(--panel);opacity:1;transition:transform .34s cubic-bezier(.22,1,.36,1)}
+:root .ai-panel:not(.ai-open){transform:translate3d(0,16px,0) scale(.975)}
+:root .ai-panel.ai-animating{will-change:transform}
+:root .ai-head{background:linear-gradient(110deg,var(--panel2),var(--panel))}
+:root .ai-messages{background:var(--panel)}
+:root .ai-form{background:var(--panel)}
+:root .ai-input{min-height:52px}
+:root .ai-send{min-height:52px}
+@media(prefers-reduced-motion:reduce){
+  :root .ai-panel{transition:none}
+  :root .ai-panel:not(.ai-open){transform:none}
+}
+.lightbox-image-btn{background:transparent}
+#lightboxImage{background:transparent}

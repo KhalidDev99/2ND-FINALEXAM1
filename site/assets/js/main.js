@@ -169,7 +169,7 @@ function loadQuizFor(viewId){
   var bank=TEST_BANKS[viewId];
   if(!bank)return;
   loadScript(bank).catch(function(){});
-  loadScript('assets/js/quiz.js?v=20261230-multitype2').catch(function(){
+  loadScript('assets/js/quiz.js?v=20261230-physterm1').catch(function(){
     var avail=document.getElementById(TEST_AVAIL[viewId]);
     if(avail)avail.textContent=
       'ما قدرنا نحمّل الاختبار، تأكد من النت وارجع ادخل الصفحة مرة ثانية.';
@@ -217,7 +217,7 @@ if(initialView){loadQuizFor(initialView.id);loadReadyFor(initialView.id);}
 // صورة أو تكبيرها، ثم تُعاد الضغطة نفسها بعد وصوله.
 var aiLoaded=false;
 function ensureAI(){
-  return loadScript('assets/js/ai.js?v=20261230-zoompan1').then(function(){aiLoaded=true;});
+  return loadScript('assets/js/ai.js?v=20261230-uifix1').then(function(){aiLoaded=true;});
 }
 document.addEventListener('click',function(e){
   if(aiLoaded||!e.target.closest)return;
@@ -464,7 +464,7 @@ document.addEventListener('click',function(e){
   if(!hasSession)return;
   e.preventDefault();
   if(anchor.getAttribute('aria-busy')==='true')return;
-  loadScript('assets/js/mark-download.js?v=20261230-markdl1')
+  loadScript('assets/js/mark-download.js?v=20261230-physfix1')
     .then(function(){
       if(window.__markDownload)return window.__markDownload(anchor);
     })

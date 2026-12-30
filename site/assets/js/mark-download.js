@@ -50,14 +50,14 @@
     },
     'physics-full.pdf':{
       'physics-gravity-1':1,'physics-gravity-2':2,
-      'physics-gravity-3':3,'physics-gravity-4':4,'physics-eq-1':4,
-      'physics-rotation-1':5,'physics-rotation-2':6,'physics-eq-2':6,
-      'physics-rotation-3':7,'physics-eq-3':7,'physics-eq-4':8,
-      'physics-momentum-1':9,'physics-momentum-2':10,
-      'physics-momentum-3':11,'physics-eq-5':11,'physics-eq-6':12,
-      'physics-work-1':13,'physics-work-2':14,'physics-work-3':15,
-      'physics-eq-7':16,'physics-energy-1':17,'physics-energy-2':18,
-      'physics-energy-3':19,'physics-eq-8':20,'physics-units-1':21
+      'physics-gravity-3':3,'physics-gravity-4':4,'physics-eq-1':5,
+      'physics-rotation-1':6,'physics-rotation-2':7,'physics-eq-2':7,
+      'physics-rotation-3':8,'physics-eq-3':8,'physics-eq-4':9,
+      'physics-momentum-1':10,'physics-momentum-2':11,
+      'physics-momentum-3':12,'physics-eq-5':13,'physics-eq-6':14,
+      'physics-work-1':15,'physics-work-2':16,'physics-work-3':17,
+      'physics-eq-7':18,'physics-energy-1':19,'physics-energy-2':20,
+      'physics-energy-3':21,'physics-eq-8':22,'physics-units-1':23
     },
     'ahyaa-full.pdf':rangeMap('ahyaa-',19),
     'math-solved-law.pdf':mergeMaps(
