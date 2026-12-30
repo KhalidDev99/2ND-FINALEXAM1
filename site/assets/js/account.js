@@ -62,6 +62,8 @@
       img.removeAttribute('src');img.hidden=true;
       btn.classList.remove('has-avatar');
     }
+    var star=document.getElementById('adminStarBtn');
+    if(star)star.hidden=!(user&&user.role==='admin');
     btn.setAttribute('aria-label',user?('حساب '+user.username):'الحساب');
     btn.title=user?user.username:'الحساب';
   }
@@ -96,6 +98,12 @@
     if(activeAvatarCropCleanup)activeAvatarCropCleanup();
     if(dialog)dialog.hidden=true;
   }
+  // لوحة المدير أوسع من منبثقة الحساب الصغيرة؛ بقية النوافذ تبقى صغيرة.
+  function setDialogWide(wide){
+    ensureDialog();
+    var box=dialog.querySelector('.account-dialog');
+    if(box)box.classList.toggle('is-wide',!!wide);
+  }
   function openDialog(){
     ensureDialog();
     dialog.hidden=false;
@@ -127,7 +135,7 @@
   }
   function renderShared(shareToken){
     ensureDialog();
-    dialog.hidden=false;
+    dialog.hidden=false;setDialogWide(false);
     var body=dialog.querySelector('.account-body');
     body.innerHTML='<h2>مجموعة مشتركة</h2><p class="account-note">يُجلب…</p>';
     api('/api/share/'+encodeURIComponent(shareToken)).then(function(res){
@@ -199,6 +207,7 @@
   };
 
   function renderAuth(mode){
+    setDialogWide(false);
     var body=dialog.querySelector('.account-body');
     var isRegister=mode==='register';
     body.innerHTML=
@@ -501,7 +510,8 @@
     cancelBtn.addEventListener('click',function(){
       if(saving)return;
       cleanup();
-      renderProfile(bioValue);
+      if(avatarReturnPage){avatarReturnPage=false;closeDialog();renderAccountPage();}
+      else renderProfile(bioValue);
     });
     saveBtn.addEventListener('click',function(){
       if(saving)return;
@@ -523,7 +533,7 @@
           user=res.user;
           cleanup();
           renderHeader();
-          renderProfile(user.bio||'','انحفظت الصورة ✓');
+          if(avatarReturnPage){avatarReturnPage=false;closeDialog();renderAccountPage();}else renderProfile(user.bio||'','انحفظت الصورة ✓');
         })
         .catch(function(ex){
           saving=false;
@@ -538,80 +548,207 @@
     });
   }
 
+  function profileHeadHtml(){
+    return '<div class="account-profile-head">'+
+      '<span class="account-profile-avatar">'+
+        (safeAvatar(user.avatar)?'<img alt="" src="'+safeAvatar(user.avatar)+'">':
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>')+
+      '</span><div><h2>'+escapeHtml(user.username)+
+      (user.role==='admin'?' <button type="button" class="admin-star-inline" title="لوحة المدير" aria-label="لوحة إضافات المدير">★</button>':'')+'</h2>'+
+      '<p class="account-note">'+escapeHtml(user.bio||'صورتك ووصفك خاصان فيك.')+'</p></div></div>';
+  }
+  function bindLogout(body){
+    var btn=body.querySelector('.account-logout');if(!btn)return;
+    btn.addEventListener('click',function(){
+      api('/api/auth/logout','POST',{}).catch(function(){}).then(function(){
+        pendingShareToken=null;favorites=[];favStatus={};
+        updateFavButtons();renderImportant();setSession(null,null);closeDialog();
+        if(location.hash==='#account')renderAccountPage();
+      });
+    });
+  }
+  function goView(name){closeDialog();if(location.hash==='#'+name&&typeof showView==='function')showView(name,true);else location.hash=name;}
+  // منبثقة صغيرة من صورة الزاوية: مداخل سريعة فقط.
   function renderProfile(bioOverride,avatarStatus){
+    setDialogWide(false);
     var body=dialog.querySelector('.account-body');
-    body.innerHTML=
-      '<div class="account-profile-head">'+
-        '<span class="account-profile-avatar">'+
-          (safeAvatar(user.avatar)?'<img alt="" src="'+safeAvatar(user.avatar)+'">':
-            '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>')+
-        '</span>'+
-        '<div><h2>'+escapeHtml(user.username)+'</h2>'+
-        '<p class="account-note">صورتك ووصفك خاصان فيك.</p></div>'+
-      '</div>'+
-      '<form class="account-form">'+
-        '<label>الصورة الشخصية<input name="avatar" type="file" accept="image/*"></label>'+
-        '<p class="account-avatar-status" role="status" aria-live="polite" hidden></p>'+
-        '<label>وصف<textarea name="bio" rows="3" maxlength="160" placeholder="اكتب وصفك">'+
-          escapeHtml(bioOverride!=null?bioOverride:(user.bio||''))+'</textarea></label>'+
-        '<p class="account-error" role="alert" hidden></p>'+
-        '<p class="account-ok" hidden>انحفظ ✓</p>'+
-        '<button type="submit" class="account-primary">حفظ</button>'+
-      '</form>'+
-      '<div class="account-saved"><h3>آخر نتائج اختباراتك</h3><div class="account-results-list">يُجلب…</div></div>'+
-      '<div class="account-saved"><h3>علاماتك وملاحظاتك</h3><div class="account-saved-list">يُجلب…</div></div>'+
-      '<button type="button" class="account-logout">تسجيل الخروج</button>';
-    var form=body.querySelector('form');
+    body.innerHTML=profileHeadHtml()+
+      (avatarStatus?'<p class="account-ok">'+escapeHtml(avatarStatus)+'</p>':'')+
+      '<div class="account-menu">'+
+      '<button type="button" class="account-menu-btn" data-account-go="account">إعدادات الحساب</button>'+
+      '<button type="button" class="account-menu-btn" data-account-go="important">المهمة</button>'+
+      (user.role==='admin'?'<button type="button" class="account-menu-btn admin-open">★ لوحة المدير</button>':'')+
+      '<button type="button" class="account-menu-btn" data-account-go="terms">الشروط والأحكام</button>'+
+      '</div><button type="button" class="account-logout">تسجيل الخروج</button>';
+    body.querySelectorAll('[data-account-go]').forEach(function(b){
+      b.addEventListener('click',function(){goView(b.getAttribute('data-account-go'));});
+    });
+    var adm=body.querySelector('.admin-open');
+    if(adm)adm.addEventListener('click',renderAdminPanel);
+    bindLogout(body);
+  }
+  var avatarReturnPage=false;
+  function bindProfileForm(body,bioOverride,avatarStatus){
+    var form=body.querySelector('form.account-form');if(!form)return;
     if(avatarStatus){
       var doneStatus=body.querySelector('.account-avatar-status');
-      doneStatus.textContent=avatarStatus;
-      doneStatus.className='account-avatar-status is-ok';
-      doneStatus.hidden=false;
+      doneStatus.textContent=avatarStatus;doneStatus.className='account-avatar-status is-ok';doneStatus.hidden=false;
     }
-    // اختيار الصورة يفتح قصّها أولاً؛ لا تتغير صورة الزاوية ولا
-    // يُحفظ شيء إلا بعد ضغط «حفظ الصورة» داخل المعاينة.
     form.avatar.addEventListener('change',function(){
-      var file=form.avatar.files&&form.avatar.files[0];
-      if(!file)return;
+      var file=form.avatar.files&&form.avatar.files[0];if(!file)return;
       var status=body.querySelector('.account-avatar-status');
-      var bioValue=form.bio.value.trim();
-      form.avatar.disabled=true;
-      status.textContent='جارٍ تجهيز الصورة…';
-      status.className='account-avatar-status';
-      status.hidden=false;
-      loadAvatarSource(file).then(function(info){
-        renderAvatarCrop(info,bioValue);
-      }).catch(function(ex){
-        form.avatar.disabled=false;
-        form.avatar.value='';
-        status.textContent=ex.message||'ما قدرنا نقرأ هالصورة، جرّب صورة ثانية';
-        status.className='account-avatar-status is-error';
-        status.hidden=false;
+      var bioValue=form.bio.value.trim();form.avatar.disabled=true;
+      status.textContent='جارٍ تجهيز الصورة…';status.className='account-avatar-status';status.hidden=false;
+      avatarReturnPage=true;ensureDialog();dialog.hidden=false;
+      loadAvatarSource(file).then(function(info){renderAvatarCrop(info,bioValue);})
+      .catch(function(ex){dialog.hidden=true;renderAccountPage();
+        var st=document.querySelector('#accountPageBody .account-avatar-status');
+        if(st){st.textContent=ex.message||'ما قدرنا نقرأ هالصورة';st.className='account-avatar-status is-error';st.hidden=false;}
       });
     });
     form.addEventListener('submit',function(e){
       e.preventDefault();
-      var err=body.querySelector('.account-error');
-      var ok=body.querySelector('.account-ok');
-      var btn=form.querySelector('[type=submit]');
-      err.hidden=true;ok.hidden=true;btn.disabled=true;
-      api('/api/auth/profile','PUT',{bio:form.bio.value.trim()})
-        .then(function(res){
-          user=res.user;renderHeader();ok.hidden=false;btn.disabled=false;
-        }).catch(function(ex){
-          err.textContent=ex.message;err.hidden=false;btn.disabled=false;
-        });
+      var err=body.querySelector('.account-error'),ok=body.querySelector('.account-ok');
+      var btn=form.querySelector('[type=submit]');err.hidden=true;ok.hidden=true;btn.disabled=true;
+      api('/api/auth/profile','PUT',{bio:form.bio.value.trim()}).then(function(res){
+        user=res.user;renderHeader();ok.hidden=false;btn.disabled=false;
+      }).catch(function(ex){err.textContent=ex.message;err.hidden=false;btn.disabled=false;});
     });
-    body.querySelector('.account-logout').addEventListener('click',function(){
-      api('/api/auth/logout','POST',{}).catch(function(){}).then(function(){
-        pendingShareToken=null;
-        favorites=[];favStatus={};updateFavButtons();renderImportant();
-        setSession(null,null);
-        closeDialog();
-      });
+  }
+  // صفحة حساب كاملة من الدرج: كل شيء يخص الطالب هنا.
+  function renderAccountPage(){
+    var body=document.getElementById('accountPageBody');if(!body)return;
+    if(!user){
+      body.innerHTML='<p class="important-empty">سجّل دخولك عشان تشوف حسابك ومحفوظاتك.</p>'+
+        '<button type="button" class="account-primary account-page-login">الحساب</button>';
+      body.querySelector('.account-page-login').addEventListener('click',openDialog);return;
+    }
+    body.innerHTML=profileHeadHtml()+
+      '<section class="account-saved"><h3>بيانات الحساب</h3>'+
+      '<form class="account-form"><label>الصورة الشخصية<input name="avatar" type="file" accept="image/*"></label>'+
+      '<p class="account-avatar-status" role="status" aria-live="polite" hidden></p>'+
+      '<label>وصف<textarea name="bio" rows="3" maxlength="160" placeholder="اكتب وصفك">'+escapeHtml(user.bio||'')+'</textarea></label>'+
+      '<p class="account-error" role="alert" hidden></p><p class="account-ok" hidden>انحفظ ✓</p>'+
+      '<button type="submit" class="account-primary">حفظ</button></form></section>'+
+      (user.role==='admin'?'<section class="account-saved"><h3>★ لوحة المدير</h3><button type="button" class="account-primary admin-open">افتح لوحة إضافات المدير</button></section>':'')+
+      '<section class="account-saved"><h3>المهمة</h3><div id="accountImportantList" class="important-list"></div></section>'+
+      '<section class="account-saved"><h3>نقاط الحفظ وعلاماتك وملاحظاتك</h3><div class="account-saved-list">يُجلب…</div></section>'+
+      '<section class="account-saved"><h3>مراجعة الاختبار والأغلاط والقوائم والمجموعات والملاحظات المسجلة</h3><div class="account-lists"></div></section>'+
+      '<section class="account-saved"><h3>آخر نتائج اختباراتك</h3><div class="account-results-list">يُجلب…</div></section>'+
+      '<section class="account-saved"><h3>الشروط والأحكام</h3><button type="button" class="account-menu-btn" data-account-go="terms">افتح الشروط والأحكام</button></section>'+
+      '<button type="button" class="account-logout">تسجيل الخروج</button>';
+    bindProfileForm(body);bindLogout(body);
+    body.querySelectorAll('[data-account-go]').forEach(function(b){
+      b.addEventListener('click',function(){goView(b.getAttribute('data-account-go'));});
     });
+    var adm=body.querySelector('.admin-open');
+    if(adm)adm.addEventListener('click',function(){ensureDialog();dialog.hidden=false;renderAdminPanel();});
     loadSavedList(body.querySelector('.account-saved-list'));
     loadResultsList(body.querySelector('.account-results-list'));
+    renderListsInto(body.querySelector('.account-lists'));
+    renderImportant();
+  }
+  window.__renderAccountPage=renderAccountPage;
+  // لوحة إضافات المدير من النجمة: مستخدمون ضمن حد الخصوصية + إدارة محتوى API.
+  function renderAdminPanel(){
+    if(!user||user.role!=='admin')return;
+    ensureDialog();dialog.hidden=false;setDialogWide(true);
+    var body=dialog.querySelector('.account-body');
+    body.innerHTML='<h2>★ لوحة المدير</h2>'+
+      '<div class="account-saved"><h3>المستخدمون</h3><div class="admin-users-list">يُجلب…</div></div>'+
+      '<div class="account-saved"><h3>إدارة المحتوى</h3>'+
+      '<div class="admin-tabs">'+['subjects','lessons','exams','questions'].map(function(t){
+        return '<button type="button" class="my-list-act" data-admin-table="'+t+'">'+
+          {subjects:'المواد',lessons:'الدروس',exams:'الاختبارات',questions:'الأسئلة'}[t]+'</button>';
+      }).join('')+'</div><div class="admin-content">اختر قسماً.</div></div>';
+    loadAdminUsers(body.querySelector('.admin-users-list'));
+    body.querySelectorAll('[data-admin-table]').forEach(function(b){
+      b.addEventListener('click',function(){loadAdminContent(body.querySelector('.admin-content'),b.getAttribute('data-admin-table'));});
+    });
+  }
+  window.__openAdminPanel=renderAdminPanel;
+  var ADMIN_FIELDS={
+    subjects:['slug','name','sort_order','is_active'],
+    lessons:['subject_id','slug','title','content_ref','sort_order','is_active'],
+    exams:['subject_id','lesson_id','title','description','is_active'],
+    questions:['exam_id','subject_id','lesson_id','type','prompt','options_json','correct_answer','explanation','points','sort_order','is_active']};
+  var ADMIN_LABELS={slug:'المعرّف (slug)',name:'الاسم',sort_order:'الترتيب',
+    is_active:'مفعّل؟ (1 نعم، 0 لا)',subject_id:'رقم المادة',title:'العنوان',
+    content_ref:'مرجع المحتوى',lesson_id:'رقم الدرس',description:'الوصف',
+    exam_id:'رقم الاختبار',type:'نوع السؤال',prompt:'نص السؤال',
+    options_json:'الخيارات (JSON)',correct_answer:'الإجابة الصحيحة',
+    explanation:'الشرح',points:'الدرجة'};
+  function loadAdminContent(el,table){
+    el.innerHTML='يُجلب…';
+    api('/api/admin/'+table).then(function(res){
+      var items=res.items||[],fields=ADMIN_FIELDS[table];
+      el.innerHTML='<p class="admin-total">العدد: <b>'+items.length+'</b></p>'+
+        '<form class="account-form admin-form">'+fields.map(function(f){
+          return '<label>'+(ADMIN_LABELS[f]||f)+'<input name="'+f+'" dir="auto"></label>';}).join('')+
+        '<p class="account-error" role="alert" hidden></p>'+
+        '<button class="account-primary" type="submit">أضف</button>'+
+        '<button class="my-list-act admin-cancel-edit" type="button" hidden>إلغاء التعديل</button></form>'+
+        '<div class="admin-items"></div>';
+      var form=el.querySelector('.admin-form'),list=el.querySelector('.admin-items');
+      var cancelEdit=form.querySelector('.admin-cancel-edit');
+      function fill(item){fields.forEach(function(f){form[f].value=item&&item[f]!=null?item[f]:'';});
+        form.dataset.editId=item?item.id:'';form.querySelector('[type=submit]').textContent=item?'احفظ التعديل':'أضف';
+        cancelEdit.hidden=!item;}
+      cancelEdit.addEventListener('click',function(){fill(null);});
+      form.addEventListener('submit',function(e){e.preventDefault();
+        var data={};fields.forEach(function(f){var v=form[f].value.trim();if(v!=='')data[f]=v;});
+        ['sort_order','is_active','points'].forEach(function(f){if(data[f]!=null)data[f]=Number(data[f]);});
+        var id=form.dataset.editId;
+        api('/api/admin/'+table+(id?'/'+encodeURIComponent(id):''),id?'PUT':'POST',data)
+          .then(function(){loadAdminContent(el,table);})
+          .catch(function(ex){var er=form.querySelector('.account-error');er.textContent=ex.message;er.hidden=false;});
+      });
+      items.slice(0,100).forEach(function(item){
+        var row=document.createElement('div');row.className='admin-user';
+        var title=item.name||item.title||item.prompt||item.slug||item.id;
+        row.innerHTML='<strong>'+escapeHtml(String(title).slice(0,160))+'</strong><span dir="ltr">'+escapeHtml(item.id)+'</span>';
+        var edit=document.createElement('button');edit.type='button';edit.className='my-list-act';edit.textContent='عدّل';
+        edit.addEventListener('click',function(){fill(item);form.scrollIntoView({block:'nearest'});});
+        var del=document.createElement('button');del.type='button';del.className='my-list-act is-delete';del.textContent='احذف';
+        del.addEventListener('click',function(){
+          if(del.dataset.confirm){del.disabled=true;
+            api('/api/admin/'+table+'/'+encodeURIComponent(item.id),'DELETE')
+            .then(function(){loadAdminContent(el,table);})
+            .catch(function(ex){del.disabled=false;delete del.dataset.confirm;
+              del.textContent='احذف';
+              var er=form.querySelector('.account-error');
+              er.textContent=ex.message;er.hidden=false;});}
+          else{del.dataset.confirm='1';del.textContent='متأكد؟ احذف';}
+        });
+        row.appendChild(edit);row.appendChild(del);list.appendChild(row);
+      });
+      if(items.length>100){var more=document.createElement('p');more.className='account-note';
+        more.textContent='يظهر أول 100 عنصر.';list.appendChild(more);}
+    }).catch(function(ex){el.textContent=ex.message;});
+  }
+
+  function adminTime(v){
+    if(!v)return 'ما سُجّل بعد';
+    try{return new Intl.DateTimeFormat('ar-SA',{timeZone:'Asia/Riyadh',
+      dateStyle:'medium',timeStyle:'short'}).format(new Date(v));}
+    catch(e){return new Date(v).toLocaleString('ar-SA');}
+  }
+  // لوحة المدير: العدد وأسماء المستخدمين والأوقات فقط.
+  // لا كلمات مرور ولا محفوظات ولا أسرار ولا بريد ولا صورة ولا وصف.
+  function loadAdminUsers(el){
+    if(!el)return;
+    api('/api/admin/users').then(function(res){
+      var rows=res.users||[];
+      el.innerHTML='<p class="admin-total">عدد المستخدمين: <b>'+rows.length+'</b></p>'+
+        rows.map(function(u){
+          return '<div class="admin-user"><strong dir="auto">'+escapeHtml(u.username)+'</strong>'+
+            '<span>'+(u.role==='admin'?'مدير':'طالب')+' · جلسات نشطة: '+(+u.active_sessions||0)+'</span>'+
+            '<span>إنشاء الحساب: '+adminTime(u.created_at)+'</span>'+
+            '<span>آخر دخول: '+adminTime(u.last_login_at)+'</span>'+
+            '<span>آخر خروج: '+adminTime(u.last_logout_at)+'</span>'+
+            '<span>آخر نشاط: '+adminTime(u.last_seen_at)+'</span></div>';
+        }).join('');
+    }).catch(function(){el.textContent='ما قدرنا نجلب قائمة المستخدمين، تأكد من النت.';});
   }
 
   function loadResultsList(el){
@@ -1136,8 +1273,7 @@
       .catch(function(){})
       .then(function(){btn.disabled=false;});
   };
-  function renderImportant(){
-    var list=document.getElementById('importantList');
+  function renderImportantInto(list){
     if(!list)return;
     if(!token()){
       list.innerHTML='<p class="important-empty">سجّل دخولك عشان تشوف صورك المهمة.</p>'+
@@ -1222,8 +1358,20 @@
       loadViewImages(document.getElementById('view-important'));
     }
   }
+  function renderImportant(){
+    renderImportantInto(document.getElementById('importantList'));
+    var acc=document.getElementById('accountImportantList');
+    if(acc&&document.getElementById('view-account').classList.contains('active'))
+      renderImportantInto(acc);
+  }
   window.__renderImportant=renderImportant;
 
+  var adminStar=document.getElementById('adminStarBtn');
+  if(adminStar)adminStar.addEventListener('click',renderAdminPanel);
+  // نجمة المدير بجانب اسمه في المنبثقة وصفحة الحساب تفتح اللوحة أيضاً.
+  document.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('.admin-star-inline'))renderAdminPanel();
+  });
   // استعادة الجلسة المحفوظة
   if(token()){
     api('/api/auth/me').then(function(res){

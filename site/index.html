@@ -23,7 +23,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"></noscript>
-<link rel="stylesheet" href="assets/css/site.css?v=20261230-offline3">
+<link rel="stylesheet" href="assets/css/site.css?v=20261230-admin3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M6 10l6 6 6-6"/><path d="M4 21h16"/></symbol><symbol id="i-go" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol></svg>
@@ -41,6 +41,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
     </span>
   </button>
   <div class="header-actions">
+    <button class="admin-star" id="adminStarBtn" type="button" aria-label="لوحة إضافات المدير" title="لوحة المدير" hidden>★</button>
     <button class="account-avatar-btn" id="accountBtn" type="button" aria-label="الحساب" title="الحساب">
       <span class="account-avatar-empty" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg></span>
       <img id="accountAvatarImg" alt="" hidden>
@@ -4906,11 +4907,39 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
     </div>
   </div>
 
+  <div class="view" id="view-account" data-title="إعدادات الحساب · الاختبار النهائي">
+    <div class="topbar"><button class="back-btn" type="button" data-go="home">رجوع للرئيسية</button></div>
+    <div class="view-head"><span class="symbol" aria-hidden="true">◉</span><div>
+      <h1 tabindex="-1">إعدادات الحساب</h1><p>كل شيء يخص حسابك ومحفوظاتك في مكان واحد.</p>
+    </div></div>
+    <div id="accountPageBody" class="account-page"><p class="important-empty">يُجلب…</p></div>
+  </div>
+
+  <div class="view" id="view-terms" data-title="الشروط والأحكام · الاختبار النهائي">
+    <h1 class="page-title" tabindex="-1">الشروط والأحكام</h1>
+    <div class="terms-box">
+      <p>هذا الموقع وسيلة مساعدة بسيطة للمذاكرة، ولا يُعتمد عليه وحده، ولا يضمن صحة كل محتوى أو نتيجة. ارجع دائماً للكتاب والمعلم والمصدر الرسمي.</p>
+      <h2>الحساب</h2>
+      <p>أنت مسؤول عن حسابك وكلمة مرورك، ولا تشاركها مع أحد. الحساب للاستخدام الشخصي فقط.</p>
+      <h2>ما يشوفه المدير</h2>
+      <p>باستخدامك الموقع فأنت تعرف أن المدير يقدر يشوف عدد المستخدمين وأسماء مستخدميهم وأوقات الدخول والخروج وآخر نشاط فقط. ولا يقدر يشوف كلمات المرور أو المحفوظات أو الأسرار.</p>
+      <h2>الخصوصية</h2>
+      <p>بياناتك الخاصة مثل وصفك وصورتك ومحفوظاتك ونتائجك لا تظهر للمدير في لوحته ولا للمستخدمين الآخرين، إلا ما تشاركه بنفسك برابط مجموعة.</p>
+      <h2>الاستخدام</h2>
+      <p>لا تسيء استخدام الموقع، ولا تحاول الوصول لبيانات غيرك أو تعطيل الخدمة أو التحايل على صلاحياتها.</p>
+      <h2>حقوق المحتوى</h2>
+      <p>المحتوى لأصحابه، ومنه محتوى تحضيري داخل «اختبار جاهز». لا تنسخه أو تعيد نشره إلا بإذن صاحبه.</p>
+      <h2>تعديل الخدمة</h2>
+      <p>قد تُعدَّل الخدمة أو هذه الشروط أو تتوقف مؤقتاً أو نهائياً عند الحاجة، واستمرارك في الاستخدام بعد التعديل يعني قبولك الشروط المحدّثة.</p>
+      <button class="terms-back" type="button" data-go="home">رجوع للرئيسية</button>
+    </div>
+  </div>
+
 </main>
 
 <!-- تذييل الموقع: آخر الصفحة دائماً تحت أول شاشة، يُنزَل له ولا يظهر آخر المحتوى -->
 <footer class="site-footer">
-  <p>جميع الحقوق محفوظة لدى <a href="https://github.com/khaliddev99" target="_blank" rel="noopener noreferrer" dir="ltr">Khaliddev99</a></p>
+  <p>جميع الحقوق محفوظة لدى <a href="https://github.com/khaliddev99" target="_blank" rel="noopener noreferrer" dir="ltr">Khaliddev99</a> · <button class="terms-link" type="button" data-go="terms">الشروط والأحكام</button></p>
 </footer>
 
 <!-- عارض تكبير صور الملخصات -->
@@ -4960,7 +4989,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
   </form>
 </section>
 
-<script src="assets/js/main.js?v=20261230-uifix1"></script>
+<script src="assets/js/main.js?v=20261230-admin3"></script>
 <script src="assets/js/offline.js?v=20261230-offlinedl2" defer></script>
 </body>
 </html>

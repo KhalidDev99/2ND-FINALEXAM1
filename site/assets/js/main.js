@@ -331,7 +331,7 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
   var accountPromise=null;
   window.__ensureAccount=function(){
     if(!accountPromise){
-      accountPromise=loadScript('assets/js/account.js?v=20261230-zoompan1')
+      accountPromise=loadScript('assets/js/account.js?v=20261230-admin3')
         .catch(function(e){accountPromise=null;throw e;});
     }
     return accountPromise;
@@ -358,9 +358,16 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
     });
     view.appendChild(btn);
   });
-  ['accountBtn','menuAccountBtn','readyAccountBtn'].forEach(function(id){
+  ['accountBtn','readyAccountBtn'].forEach(function(id){
     var el=document.getElementById(id);
     if(el)el.addEventListener('click',openAccount);
+  });
+  var menuAccountBtn=document.getElementById('menuAccountBtn');
+  if(menuAccountBtn)menuAccountBtn.addEventListener('click',function(){
+    if(location.hash==='#account')showView('account',true);else location.hash='account';
+    window.__ensureAccount().then(function(){
+      if(window.__renderAccountPage)window.__renderAccountPage();
+    }).catch(function(){});
   });
   // صح صغيرة على كل صورة: إضافتها إلى «المهمة» أو إزالتها منها
   document.querySelectorAll('.lesson-image[data-lesson-id]').forEach(function(fig){
@@ -422,9 +429,10 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
     }
   });
   function accountViewHook(viewId){
-    if(viewId==='view-important'){
+    if(viewId==='view-important'||viewId==='view-account'){
       window.__ensureAccount().then(function(){
-        if(window.__renderImportant)window.__renderImportant();
+        if(viewId==='view-important'&&window.__renderImportant)window.__renderImportant();
+        if(viewId==='view-account'&&window.__renderAccountPage)window.__renderAccountPage();
       }).catch(function(){});
     }
   }
