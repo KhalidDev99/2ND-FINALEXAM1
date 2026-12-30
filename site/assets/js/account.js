@@ -12,6 +12,7 @@
   var favorites=[];var favStatus={};
   var dialog=null;
   var pendingShareToken=null;
+  var activeAvatarCropCleanup=null;
 
   function token(){try{return localStorage.getItem(TOKEN_KEY)||'';}catch(e){return '';}}
   function setSession(newToken,newUser){
@@ -91,7 +92,10 @@
     });
     return dialog;
   }
-  function closeDialog(){if(dialog)dialog.hidden=true;}
+  function closeDialog(){
+    if(activeAvatarCropCleanup)activeAvatarCropCleanup();
+    if(dialog)dialog.hidden=true;
+  }
   function openDialog(){
     ensureDialog();
     dialog.hidden=false;
@@ -245,33 +249,32 @@
     if(first)first.focus();
   }
 
-  function resizeAvatar(file){
+  function loadAvatarSource(file){
     return new Promise(function(resolve,reject){
       // صور الجوال بأي صيغة (HEIC وغيرها) وبأحجامها الكبيرة مقبولة؛
-      // تُصغّر هنا إلى مربع صغير قبل الحفظ.
+      // تُفتح هنا للقص اليدوي، ولا يُحفظ منها إلا الجزء المختار.
       if(file.type&&!/^image\//.test(file.type)){
         reject(new Error('اختر صورة'));return;
       }
       if(file.size>30*1024*1024){
         reject(new Error('الصورة كبيرة مرة، اختر أصغر منها'));return;
       }
-      function draw(source,width,height){
-        var size=256;
-        var canvas=document.createElement('canvas');
-        canvas.width=size;canvas.height=size;
-        var ctx=canvas.getContext('2d');
-        var side=Math.min(width,height);
-        ctx.drawImage(source,(width-side)/2,(height-side)/2,side,side,0,0,size,size);
-        var out=canvas.toDataURL('image/jpeg',0.82);
-        if(out.length>180000)out=canvas.toDataURL('image/jpeg',0.62);
-        resolve(out);
+      function done(source,width,height,cleanup){
+        if(!width||!height){
+          if(cleanup)cleanup();
+          reject(new Error('ما قدرنا نقرأ هالصورة، جرّب صورة ثانية'));
+          return;
+        }
+        resolve({source:source,width:width,height:height,
+          cleanup:cleanup||function(){}});
       }
       function viaImage(){
         var url=URL.createObjectURL(file);
         var img=new Image();
         img.onload=function(){
-          URL.revokeObjectURL(url);
-          draw(img,img.naturalWidth,img.naturalHeight);
+          done(img,img.naturalWidth,img.naturalHeight,function(){
+            URL.revokeObjectURL(url);
+          });
         };
         img.onerror=function(){
           URL.revokeObjectURL(url);
@@ -285,8 +288,9 @@
         catch(e){bitmapPromise=null;}
         if(bitmapPromise&&bitmapPromise.then){
           bitmapPromise.then(function(bitmap){
-            draw(bitmap,bitmap.width,bitmap.height);
-            if(bitmap.close)bitmap.close();
+            done(bitmap,bitmap.width,bitmap.height,function(){
+              if(bitmap.close)bitmap.close();
+            });
           }).catch(viaImage);
           return;
         }
@@ -295,7 +299,246 @@
     });
   }
 
-  function renderProfile(){
+  // قص صورة البروفايل: الدائرة هي ما سيظهر في الزاوية. حرّك الصورة
+  // بإصبع أو بالماوس، وكبّر وصغّر بإصبعين أو بعجلة الماوس أو المنزلق،
+  // ثم لا يُرسل للحساب إلا مربع القص نفسه مصغّراً.
+  function renderAvatarCrop(info,bioValue){
+    var body=dialog.querySelector('.account-body');
+    body.innerHTML=
+      '<div class="avatar-crop">'+
+        '<h2>قص صورتك</h2>'+
+        '<p class="account-note">حرّك الصورة على المكان اللي تبيه، '+
+          'وكبّر وصغّر بإصبعين أو بالماوس. اللي داخل الدائرة هو صورتك.</p>'+
+        '<div class="avatar-crop-stage" tabindex="0" role="application" '+
+          'aria-label="معاينة قص الصورة: اسحب للتحريك، وكبّر بإصبعين أو بعجلة الماوس">'+
+          '<canvas aria-hidden="true"></canvas>'+
+          '<span class="avatar-crop-ring" aria-hidden="true"></span>'+
+        '</div>'+
+        '<div class="avatar-crop-zoom" dir="ltr">'+
+          '<button type="button" class="avatar-crop-step" data-avatar-zoom="out" '+
+            'aria-label="تصغير الصورة">−</button>'+
+          '<input type="range" min="1" max="6" step="0.01" value="1" '+
+            'aria-label="تكبير الصورة">'+
+          '<button type="button" class="avatar-crop-step" data-avatar-zoom="in" '+
+            'aria-label="تكبير الصورة">+</button>'+
+        '</div>'+
+        '<p class="account-avatar-status" role="status" aria-live="polite" hidden></p>'+
+        '<div class="avatar-crop-actions">'+
+          '<button type="button" class="avatar-crop-cancel">إلغاء</button>'+
+          '<button type="button" class="account-primary avatar-crop-save">حفظ الصورة</button>'+
+        '</div>'+
+      '</div>';
+    var stage=body.querySelector('.avatar-crop-stage');
+    var canvas=body.querySelector('canvas');
+    var range=body.querySelector('input[type="range"]');
+    var status=body.querySelector('.account-avatar-status');
+    var saveBtn=body.querySelector('.avatar-crop-save');
+    var cancelBtn=body.querySelector('.avatar-crop-cancel');
+    var zoom=1;
+    var centerX=info.width/2,centerY=info.height/2;
+    var pointers=new Map();
+    var gesture=null;
+    var cleaned=false,saving=false;
+
+    function frame(){return stage.clientWidth||300;}
+    function baseScale(){
+      return Math.max(frame()/info.width,frame()/info.height);
+    }
+    function scale(){return baseScale()*zoom;}
+    function clampCenter(){
+      var half=frame()/(2*scale());
+      centerX=Math.min(info.width-half,Math.max(half,centerX));
+      centerY=Math.min(info.height-half,Math.max(half,centerY));
+    }
+    function draw(){
+      clampCenter();
+      var f=frame(),s=scale(),ctx=canvas.getContext('2d');
+      if(canvas.width!==720){canvas.width=720;canvas.height=720;}
+      ctx.setTransform(720/f,0,0,720/f,0,0);
+      ctx.fillStyle='#f8fafc';
+      ctx.fillRect(0,0,f,f);
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(info.source,f/2-centerX*s,f/2-centerY*s,
+        info.width*s,info.height*s);
+      if(document.activeElement!==range)range.value=String(zoom);
+    }
+    function setZoom(next,anchorX,anchorY){
+      var f=frame();
+      if(anchorX==null){anchorX=f/2;anchorY=f/2;}
+      var oldScale=scale();
+      var srcX=centerX+(anchorX-f/2)/oldScale;
+      var srcY=centerY+(anchorY-f/2)/oldScale;
+      zoom=Math.min(6,Math.max(1,next));
+      var newScale=scale();
+      centerX=srcX-(anchorX-f/2)/newScale;
+      centerY=srcY-(anchorY-f/2)/newScale;
+      draw();
+    }
+    function point(e){
+      var r=stage.getBoundingClientRect();
+      return {x:e.clientX-r.left,y:e.clientY-r.top};
+    }
+    function twoPointers(){
+      var pts=Array.from(pointers.values());
+      if(pts.length<2)return null;
+      return {
+        dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),
+        midX:(pts[0].x+pts[1].x)/2,
+        midY:(pts[0].y+pts[1].y)/2
+      };
+    }
+    function startGesture(){
+      var two=twoPointers();
+      if(two&&two.dist>0){
+        gesture={type:'pinch',dist:two.dist,midX:two.midX,midY:two.midY,
+          zoom:zoom,centerX:centerX,centerY:centerY};
+      }else if(pointers.size===1){
+        var p=Array.from(pointers.values())[0];
+        gesture={type:'pan',x:p.x,y:p.y,centerX:centerX,centerY:centerY};
+      }else gesture=null;
+    }
+    stage.addEventListener('pointerdown',function(e){
+      if(saving)return;
+      e.preventDefault();
+      try{stage.setPointerCapture(e.pointerId);}catch(err){}
+      pointers.set(e.pointerId,point(e));
+      startGesture();
+    });
+    stage.addEventListener('pointermove',function(e){
+      if(!pointers.has(e.pointerId)||!gesture)return;
+      e.preventDefault();
+      pointers.set(e.pointerId,point(e));
+      if(gesture.type==='pan'&&pointers.size===1){
+        var p=pointers.get(e.pointerId),s=scale();
+        centerX=gesture.centerX-(p.x-gesture.x)/s;
+        centerY=gesture.centerY-(p.y-gesture.y)/s;
+        draw();
+      }else if(gesture.type==='pinch'){
+        var two=twoPointers();
+        if(!two||!two.dist)return;
+        var f=frame();
+        var oldScale=baseScale()*gesture.zoom;
+        var srcX=gesture.centerX+(gesture.midX-f/2)/oldScale;
+        var srcY=gesture.centerY+(gesture.midY-f/2)/oldScale;
+        zoom=Math.min(6,Math.max(1,gesture.zoom*two.dist/gesture.dist));
+        var newScale=scale();
+        centerX=srcX-(two.midX-f/2)/newScale;
+        centerY=srcY-(two.midY-f/2)/newScale;
+        draw();
+      }
+    });
+    function endPointer(e){
+      if(!pointers.delete(e.pointerId))return;
+      startGesture();
+    }
+    stage.addEventListener('pointerup',endPointer);
+    stage.addEventListener('pointercancel',endPointer);
+    stage.addEventListener('wheel',function(e){
+      if(saving)return;
+      e.preventDefault();
+      var p=point(e);
+      setZoom(zoom*Math.exp(-e.deltaY*0.0015),p.x,p.y);
+    },{passive:false});
+    stage.addEventListener('dblclick',function(e){
+      var p=point(e);
+      setZoom(zoom>1.05?1:2.5,p.x,p.y);
+    });
+    stage.addEventListener('keydown',function(e){
+      var step=frame()*0.08/scale(),used=true;
+      if(e.key==='ArrowLeft')centerX+=step;
+      else if(e.key==='ArrowRight')centerX-=step;
+      else if(e.key==='ArrowUp')centerY+=step;
+      else if(e.key==='ArrowDown')centerY-=step;
+      else if(e.key==='+'||e.key==='=')setZoom(zoom*1.2);
+      else if(e.key==='-'||e.key==='_')setZoom(zoom/1.2);
+      else used=false;
+      if(used){e.preventDefault();draw();}
+    });
+    range.addEventListener('input',function(){
+      setZoom(parseFloat(range.value)||1);
+    });
+    body.querySelectorAll('[data-avatar-zoom]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        setZoom(zoom*(btn.getAttribute('data-avatar-zoom')==='in'?1.3:1/1.3));
+      });
+    });
+    function onResize(){draw();}
+    window.addEventListener('resize',onResize);
+    function cleanup(){
+      if(cleaned)return;
+      cleaned=true;
+      window.removeEventListener('resize',onResize);
+      info.cleanup();
+      if(activeAvatarCropCleanup===cleanup)activeAvatarCropCleanup=null;
+    }
+    activeAvatarCropCleanup=cleanup;
+    function setStatus(text,kind){
+      status.textContent=text||'';
+      status.className='account-avatar-status'+(kind?' is-'+kind:'');
+      status.hidden=!text;
+    }
+    function cropDataUrl(){
+      clampCenter();
+      var side=frame()/scale();
+      var sx=centerX-side/2,sy=centerY-side/2;
+      function encode(size,quality){
+        var out=document.createElement('canvas');
+        out.width=size;out.height=size;
+        var ctx=out.getContext('2d');
+        ctx.fillStyle='#f8fafc';
+        ctx.fillRect(0,0,size,size);
+        ctx.imageSmoothingEnabled=true;
+        ctx.imageSmoothingQuality='high';
+        ctx.drawImage(info.source,sx,sy,side,side,0,0,size,size);
+        return out.toDataURL('image/jpeg',quality);
+      }
+      var avatar=encode(384,0.86);
+      if(avatar.length>180000)avatar=encode(384,0.68);
+      if(avatar.length>180000)avatar=encode(256,0.72);
+      return avatar;
+    }
+    cancelBtn.addEventListener('click',function(){
+      if(saving)return;
+      cleanup();
+      renderProfile(bioValue);
+    });
+    saveBtn.addEventListener('click',function(){
+      if(saving)return;
+      saving=true;
+      saveBtn.disabled=true;cancelBtn.disabled=true;range.disabled=true;
+      saveBtn.textContent='جارٍ الحفظ…';
+      setStatus('جارٍ حفظ القص…');
+      var avatar;
+      try{avatar=cropDataUrl();}
+      catch(e){
+        saving=false;
+        saveBtn.disabled=false;cancelBtn.disabled=false;range.disabled=false;
+        saveBtn.textContent='حفظ الصورة';
+        setStatus('ما قدرنا نقص هالصورة، جرّب صورة ثانية','error');
+        return;
+      }
+      api('/api/auth/profile','PUT',{bio:bioValue,avatar:avatar})
+        .then(function(res){
+          user=res.user;
+          cleanup();
+          renderHeader();
+          renderProfile(user.bio||'','انحفظت الصورة ✓');
+        })
+        .catch(function(ex){
+          saving=false;
+          saveBtn.disabled=false;cancelBtn.disabled=false;range.disabled=false;
+          saveBtn.textContent='حفظ الصورة';
+          setStatus(ex.message||'ما انحفظت الصورة، حاول مرة ثانية','error');
+        });
+    });
+    requestAnimationFrame(function(){
+      draw();
+      try{stage.focus({preventScroll:true});}catch(e){stage.focus();}
+    });
+  }
+
+  function renderProfile(bioOverride,avatarStatus){
     var body=dialog.querySelector('.account-body');
     body.innerHTML=
       '<div class="account-profile-head">'+
@@ -310,7 +553,7 @@
         '<label>الصورة الشخصية<input name="avatar" type="file" accept="image/*"></label>'+
         '<p class="account-avatar-status" role="status" aria-live="polite" hidden></p>'+
         '<label>وصف<textarea name="bio" rows="3" maxlength="160" placeholder="اكتب وصفك">'+
-          escapeHtml(user.bio||'')+'</textarea></label>'+
+          escapeHtml(bioOverride!=null?bioOverride:(user.bio||''))+'</textarea></label>'+
         '<p class="account-error" role="alert" hidden></p>'+
         '<p class="account-ok" hidden>انحفظ ✓</p>'+
         '<button type="submit" class="account-primary">حفظ</button>'+
@@ -319,40 +562,32 @@
       '<div class="account-saved"><h3>علاماتك وملاحظاتك</h3><div class="account-saved-list">يُجلب…</div></div>'+
       '<button type="button" class="account-logout">تسجيل الخروج</button>';
     var form=body.querySelector('form');
-    // اختيار الصورة يعاينها فوراً داخل الحساب وفي الزاوية ويحفظها
-    // تلقائياً، دون انتظار زر حفظ (الزر للوصف).
+    if(avatarStatus){
+      var doneStatus=body.querySelector('.account-avatar-status');
+      doneStatus.textContent=avatarStatus;
+      doneStatus.className='account-avatar-status is-ok';
+      doneStatus.hidden=false;
+    }
+    // اختيار الصورة يفتح قصّها أولاً؛ لا تتغير صورة الزاوية ولا
+    // يُحفظ شيء إلا بعد ضغط «حفظ الصورة» داخل المعاينة.
     form.avatar.addEventListener('change',function(){
       var file=form.avatar.files&&form.avatar.files[0];
       if(!file)return;
       var status=body.querySelector('.account-avatar-status');
-      var previous=user.avatar||'';
-      function setStatus(text,kind){
-        status.textContent=text;
-        status.className='account-avatar-status'+(kind?' is-'+kind:'');
-        status.hidden=!text;
-      }
-      function preview(dataUrl){
-        var slot=body.querySelector('.account-profile-avatar');
-        if(slot)slot.innerHTML=dataUrl?'<img alt="" src="'+dataUrl+'">':
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>';
-        user.avatar=dataUrl;renderHeader();
-      }
+      var bioValue=form.bio.value.trim();
       form.avatar.disabled=true;
-      setStatus('جارٍ تجهيز الصورة…');
-      resizeAvatar(file).then(function(avatar){
-        preview(avatar);
-        setStatus('جارٍ الحفظ…');
-        return api('/api/auth/profile','PUT',
-          {bio:form.bio.value.trim(),avatar:avatar});
-      }).then(function(res){
-        user=res.user;renderHeader();
-        preview(safeAvatar(user.avatar));
-        form.avatar.value='';
-        setStatus('انحفظت الصورة ✓','ok');
+      status.textContent='جارٍ تجهيز الصورة…';
+      status.className='account-avatar-status';
+      status.hidden=false;
+      loadAvatarSource(file).then(function(info){
+        renderAvatarCrop(info,bioValue);
       }).catch(function(ex){
-        preview(safeAvatar(previous));
-        setStatus(ex.message||'ما انحفظت الصورة، حاول مرة ثانية','error');
-      }).then(function(){form.avatar.disabled=false;});
+        form.avatar.disabled=false;
+        form.avatar.value='';
+        status.textContent=ex.message||'ما قدرنا نقرأ هالصورة، جرّب صورة ثانية';
+        status.className='account-avatar-status is-error';
+        status.hidden=false;
+      });
     });
     form.addEventListener('submit',function(e){
       e.preventDefault();
@@ -424,7 +659,7 @@
     };
     if(window.__readyAccount)open();
     else if(window.__loadScript)
-      window.__loadScript('assets/js/ready.js?v=20261230-markdl1').then(open).catch(function(){});
+      window.__loadScript('assets/js/ready.js?v=20261230-downloads1').then(open).catch(function(){});
   }
   function savedGroupButton(g){
     var row=document.createElement('div');row.className='my-list-row';

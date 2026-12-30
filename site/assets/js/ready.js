@@ -43,12 +43,15 @@
   if(!split||!qStack||!qViewport)return;
 
   function ar(n){return String(n).replace(/\d/g,function(d){return '٠١٢٣٤٥٦٧٨٩'[d];});}
-  function pageSrc(kind,page){
-    return 'assets/chemistry/ready/pages/model-'+state.model+'-'+kind+'-'+page+'.webp';
+  function pageSrc(kind,page,model){
+    var path='assets/chemistry/ready/pages/model-'+(model||state.model)+
+      '-'+kind+'-'+page+'.webp';
+    // نسخة الملف الواحد تدمج الصفحات وتحوّل مسارها من __asset.
+    return window.__asset?window.__asset(path):path;
   }
-  function strokeKey(page){return state.model+':'+page;}
-  function pageStrokes(page){
-    var k=strokeKey(page);
+  function strokeKey(page,model){return (model||state.model)+':'+page;}
+  function pageStrokes(page,model){
+    var k=strokeKey(page,model);
     if(!strokes[k])strokes[k]=[];
     return strokes[k];
   }
@@ -1373,12 +1376,106 @@
     updateUndoClear();notifyChanged();
   });
 
-  // تنزيل صفحة الأسئلة الحالية كصورة وعليها كل ما حطّه الطالب:
-  // حلّه بالقلم والنص ونجمات العلامات وملاحظاتها، في أماكنها نفسها.
+  // رسم صفحة أسئلة واحدة كما ستنزل: الصورة وحدها، أو وعليها حل
+  // الطالب بالقلم والنص ونجمات العلامات وملاحظاتها في أماكنها.
+  function renderQuestionCanvas(model,page,img,includeMarks){
+    var w=img.naturalWidth||1100,h=img.naturalHeight||1555;
+    var canvas=document.createElement('canvas');
+    canvas.width=w;canvas.height=h;
+    var ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+    ctx.drawImage(img,0,0,w,h);
+    if(!includeMarks)return {canvas:canvas,hasAny:false};
+    // الحل على طبقة مستقلة حتى تمسح الممحاة الحبر وحده
+    // ولا تمسح صورة الصفحة تحتها
+    var ink=document.createElement('canvas');
+    ink.width=w;ink.height=h;
+    var inkCtx=ink.getContext('2d');
+    pageStrokes(page,model).forEach(function(stroke){
+      drawStroke(inkCtx,stroke,w,h);
+    });
+    ctx.drawImage(ink,0,0);
+    var data=modelPins(model);
+    var marks=data.marks.filter(function(x){return x.page===page;});
+    var notes=data.notes.filter(function(x){return x.page===page;});
+    var r=w*.034;
+    function pin(x,y,fill,glyph,glyphColor){
+      ctx.save();
+      ctx.shadowColor='rgba(0,0,0,.35)';
+      ctx.shadowBlur=r*.28;ctx.shadowOffsetY=r*.09;
+      ctx.beginPath();ctx.arc(x,y,r*1.14,0,Math.PI*2);
+      ctx.fillStyle='#fff';ctx.fill();
+      ctx.shadowColor='transparent';ctx.shadowBlur=0;
+      ctx.shadowOffsetY=0;
+      ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+      ctx.fillStyle=fill;ctx.fill();
+      ctx.fillStyle=glyphColor;
+      ctx.font='bold '+(r*1.05)+'px Tahoma,Arial,sans-serif';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(glyph,x,y+r*.04);
+      ctx.restore();
+    }
+    marks.forEach(function(mark){
+      pin(mark.x*w,mark.y*h,'#f59e0b','★','#111827');
+    });
+    notes.forEach(function(note){
+      var x=note.x*w,y=note.y*h;
+      pin(x,y,'#1d4ed8','✎','#fff');
+      if(!note.text)return;
+      // نص الملاحظة في صندوق جنب علامتها حتى لا يضيع بالتنزيل
+      ctx.save();
+      var fs=Math.max(20,r*.62);
+      ctx.font='bold '+fs+'px Tahoma,Arial,sans-serif';
+      var maxW=w*.4,pad=fs*.55,lineH=fs*1.45;
+      var lines=wrapTextLines(ctx,note.text,maxW);
+      var textW=0;
+      lines.forEach(function(line){
+        textW=Math.max(textW,ctx.measureText(line).width);
+      });
+      var boxW=textW+pad*2,boxH=lines.length*lineH+pad*1.4;
+      var boxX=x>w/2?x-r*1.5-boxW:x+r*1.5;
+      var boxY=Math.max(8,Math.min(h-boxH-8,y-boxH/2));
+      boxX=Math.max(8,Math.min(w-boxW-8,boxX));
+      ctx.beginPath();
+      if(ctx.roundRect)ctx.roundRect(boxX,boxY,boxW,boxH,fs*.5);
+      else ctx.rect(boxX,boxY,boxW,boxH);
+      ctx.fillStyle='rgba(255,255,255,.95)';ctx.fill();
+      ctx.strokeStyle='#1d4ed8';ctx.lineWidth=Math.max(2,fs*.09);
+      ctx.stroke();
+      ctx.fillStyle='#111827';
+      ctx.direction='rtl';ctx.textAlign='right';
+      ctx.textBaseline='top';
+      lines.forEach(function(line,i){
+        ctx.fillText(line,boxX+boxW-pad,boxY+pad*.7+i*lineH);
+      });
+      ctx.restore();
+    });
+    return {canvas:canvas,
+      hasAny:!!(marks.length||notes.length||pageStrokes(page,model).length)};
+  }
+  function loadQuestionImage(model,page){
+    return new Promise(function(resolve,reject){
+      var img=new Image();
+      img.decoding='async';
+      img.onload=function(){resolve(img);};
+      img.onerror=function(){reject(new Error('page-image'));};
+      img.src=pageSrc('q',page,model);
+      if(img.complete&&img.naturalWidth)resolve(img);
+    });
+  }
+  function downloadBlob(blob,filename){
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url;a.download=filename;
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},4000);
+  }
+
+  // تنزيل صفحة الأسئلة الحالية كصورة وعليها كل ما حطّه الطالب.
   function downloadMarkedPage(){
     var btn=$('readyDownloadMarked');
     if(!btn||btn.disabled)return;
-    var page=state.qPage;
+    var model=state.model,page=state.qPage;
     var fig=qStack.querySelector('[data-ready-page="'+page+'"]');
     var img=fig?fig.querySelector('img'):null;
     if(!img)return;
@@ -1392,87 +1489,12 @@
     }
     function render(){
       try{
-        var w=img.naturalWidth||1100,h=img.naturalHeight||1555;
-        var canvas=document.createElement('canvas');
-        canvas.width=w;canvas.height=h;
-        var ctx=canvas.getContext('2d');
-        ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
-        ctx.drawImage(img,0,0,w,h);
-        // الحل على طبقة مستقلة حتى تمسح الممحاة الحبر وحده
-        // ولا تمسح صورة الصفحة تحتها
-        var ink=document.createElement('canvas');
-        ink.width=w;ink.height=h;
-        var inkCtx=ink.getContext('2d');
-        pageStrokes(page).forEach(function(stroke){
-          drawStroke(inkCtx,stroke,w,h);
-        });
-        ctx.drawImage(ink,0,0);
-        var data=modelPins(state.model);
-        var marks=data.marks.filter(function(x){return x.page===page;});
-        var notes=data.notes.filter(function(x){return x.page===page;});
-        var r=w*.034;
-        function pin(x,y,fill,glyph,glyphColor){
-          ctx.save();
-          ctx.shadowColor='rgba(0,0,0,.35)';
-          ctx.shadowBlur=r*.28;ctx.shadowOffsetY=r*.09;
-          ctx.beginPath();ctx.arc(x,y,r*1.14,0,Math.PI*2);
-          ctx.fillStyle='#fff';ctx.fill();
-          ctx.shadowColor='transparent';ctx.shadowBlur=0;
-          ctx.shadowOffsetY=0;
-          ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
-          ctx.fillStyle=fill;ctx.fill();
-          ctx.fillStyle=glyphColor;
-          ctx.font='bold '+(r*1.05)+'px Tahoma,Arial,sans-serif';
-          ctx.textAlign='center';ctx.textBaseline='middle';
-          ctx.fillText(glyph,x,y+r*.04);
-          ctx.restore();
-        }
-        marks.forEach(function(mark){
-          pin(mark.x*w,mark.y*h,'#f59e0b','★','#111827');
-        });
-        notes.forEach(function(note){
-          var x=note.x*w,y=note.y*h;
-          pin(x,y,'#1d4ed8','✎','#fff');
-          if(!note.text)return;
-          // نص الملاحظة في صندوق جنب علامتها حتى لا يضيع بالتنزيل
-          ctx.save();
-          var fs=Math.max(20,r*.62);
-          ctx.font='bold '+fs+'px Tahoma,Arial,sans-serif';
-          var maxW=w*.4,pad=fs*.55,lineH=fs*1.45;
-          var lines=wrapTextLines(ctx,note.text,maxW);
-          var textW=0;
-          lines.forEach(function(line){
-            textW=Math.max(textW,ctx.measureText(line).width);
-          });
-          var boxW=textW+pad*2,boxH=lines.length*lineH+pad*1.4;
-          var boxX=x>w/2?x-r*1.5-boxW:x+r*1.5;
-          var boxY=Math.max(8,Math.min(h-boxH-8,y-boxH/2));
-          boxX=Math.max(8,Math.min(w-boxW-8,boxX));
-          ctx.beginPath();
-          if(ctx.roundRect)ctx.roundRect(boxX,boxY,boxW,boxH,fs*.5);
-          else ctx.rect(boxX,boxY,boxW,boxH);
-          ctx.fillStyle='rgba(255,255,255,.95)';ctx.fill();
-          ctx.strokeStyle='#1d4ed8';ctx.lineWidth=Math.max(2,fs*.09);
-          ctx.stroke();
-          ctx.fillStyle='#111827';
-          ctx.direction='rtl';ctx.textAlign='right';
-          ctx.textBaseline='top';
-          lines.forEach(function(line,i){
-            ctx.fillText(line,boxX+boxW-pad,boxY+pad*.7+i*lineH);
-          });
-          ctx.restore();
-        });
-        var hasAny=marks.length||notes.length||pageStrokes(page).length;
-        canvas.toBlob(function(blob){
+        var rendered=renderQuestionCanvas(model,page,img,true);
+        rendered.canvas.toBlob(function(blob){
           if(!blob){finish('ما ضبط تنزيل الصفحة، حاول مرة ثانية');return;}
-          var url=URL.createObjectURL(blob);
-          var a=document.createElement('a');
-          a.href=url;
-          a.download=MODELS[state.model].name+' - صفحة '+page+
-            (hasAny?' بعلاماتي':'')+'.png';
-          document.body.appendChild(a);a.click();a.remove();
-          setTimeout(function(){URL.revokeObjectURL(url);},4000);
-          finish(hasAny?'نزلت الصفحة بعلاماتك ✓':
+          downloadBlob(blob,MODELS[model].name+' - صفحة '+page+
+            (rendered.hasAny?' بعلاماتي':'')+'.png');
+          finish(rendered.hasAny?'نزلت الصفحة بعلاماتك ✓':
             'ما فيه علامات أو حل على هذي الصفحة، نزلتها كما هي');
         },'image/png');
       }catch(e){
@@ -1490,6 +1512,137 @@
   var downloadMarkedBtn=$('readyDownloadMarked');
   if(downloadMarkedBtn)
     downloadMarkedBtn.addEventListener('click',downloadMarkedPage);
+
+  // PDF النموذج يُبنى هنا من صفحات الأسئلة نفسها، بلا مكتبة ولا
+  // ملف إضافي: كل صفحة صورة JPEG داخل صفحة A4. الخياران: الأسئلة
+  // نظيفة، أو الأسئلة وعليها حل الطالب وعلاماته وملاحظاته.
+  function canvasJpeg(canvas){
+    return new Promise(function(resolve,reject){
+      canvas.toBlob(function(blob){
+        if(!blob){reject(new Error('jpeg'));return;}
+        blob.arrayBuffer().then(function(buffer){
+          resolve({width:canvas.width,height:canvas.height,
+            bytes:new Uint8Array(buffer)});
+        },reject);
+      },'image/jpeg',0.88);
+    });
+  }
+  function buildPdf(pages){
+    var encoder=new TextEncoder();
+    var parts=[],offsets=[],length=0;
+    function add(data){
+      var bytes=typeof data==='string'?encoder.encode(data):data;
+      parts.push(bytes);length+=bytes.byteLength;
+    }
+    function object(id,body){
+      offsets[id]=length;
+      add(id+' 0 obj\n');
+      if(Array.isArray(body))body.forEach(add);else add(body);
+      add('\nendobj\n');
+    }
+    add(new Uint8Array([37,80,68,70,45,49,46,52,10,37,226,227,207,211,10]));
+    object(1,'<< /Type /Catalog /Pages 2 0 R >>');
+    var kids=pages.map(function(_,i){return (3+i*3)+' 0 R';}).join(' ');
+    object(2,'<< /Type /Pages /Kids ['+kids+'] /Count '+pages.length+' >>');
+    pages.forEach(function(page,i){
+      var pageId=3+i*3,contentId=pageId+1,imageId=pageId+2;
+      object(pageId,'<< /Type /Page /Parent 2 0 R '+
+        '/MediaBox [0 0 595.28 841.89] '+
+        '/Resources << /XObject << /Im0 '+imageId+' 0 R >> >> '+
+        '/Contents '+contentId+' 0 R >>');
+      var content='q\n595.28 0 0 841.89 0 0 cm\n/Im0 Do\nQ\n';
+      object(contentId,['<< /Length '+encoder.encode(content).byteLength+
+        ' >>\nstream\n',content,'endstream']);
+      object(imageId,['<< /Type /XObject /Subtype /Image /Width '+page.width+
+        ' /Height '+page.height+' /ColorSpace /DeviceRGB '+
+        '/BitsPerComponent 8 /Filter /DCTDecode /Length '+
+        page.bytes.byteLength+' >>\nstream\n',page.bytes,'\nendstream']);
+    });
+    var xref=length,total=3+pages.length*3;
+    add('xref\n0 '+total+'\n');
+    add('0000000000 65535 f \n');
+    for(var id=1;id<total;id++)
+      add(String(offsets[id]).padStart(10,'0')+' 00000 n \n');
+    add('trailer\n<< /Size '+total+' /Root 1 0 R >>\nstartxref\n'+
+      xref+'\n%%EOF\n');
+    return new Blob(parts,{type:'application/pdf'});
+  }
+  var pdfBusy=false;
+  function downloadModelPdf(mode){
+    var btn=$('readyDownloadPdf'),menu=$('readyPdfMenu');
+    if(!btn||pdfBusy)return;
+    var model=state.model,total=MODELS[model].q;
+    var includeMarks=mode==='marked';
+    var pages=[],hasAny=false;
+    pdfBusy=true;
+    btn.disabled=true;
+    if(menu)menu.querySelectorAll('button').forEach(function(b){b.disabled=true;});
+    var original=btn.textContent;
+    function status(text){
+      var el=$('readyQStatus');
+      if(el)el.textContent=text;
+    }
+    function finish(msg){
+      pdfBusy=false;
+      btn.disabled=false;btn.textContent=original;
+      if(menu)menu.querySelectorAll('button').forEach(function(b){b.disabled=false;});
+      status(msg);
+    }
+    btn.textContent='يجهّز PDF…';
+    var chain=Promise.resolve();
+    for(var page=1;page<=total;page++)(function(page){
+      chain=chain.then(function(){
+        status('يجهّز PDF… صفحة '+ar(page)+' من '+ar(total));
+        return loadQuestionImage(model,page).then(function(img){
+          var rendered=renderQuestionCanvas(model,page,img,includeMarks);
+          hasAny=hasAny||rendered.hasAny;
+          return canvasJpeg(rendered.canvas);
+        }).then(function(jpeg){pages.push(jpeg);});
+      });
+    })(page);
+    chain.then(function(){
+      var suffix=includeMarks&&hasAny?' مع حلّي وعلاماتي':' - الأسئلة فقط';
+      downloadBlob(buildPdf(pages),MODELS[model].name+suffix+'.pdf');
+      finish(includeMarks&&!hasAny?
+        'ما فيه حل أو علامات بعد، نزل PDF الأسئلة فقط ✓':
+        'نزل PDF النموذج ✓');
+    }).catch(function(){
+      finish('ما ضبط تنزيل PDF، حاول مرة ثانية');
+    });
+  }
+  var pdfBtn=$('readyDownloadPdf'),pdfMenu=$('readyPdfMenu');
+  function closePdfMenu(){
+    if(!pdfBtn||!pdfMenu)return;
+    pdfMenu.hidden=true;
+    pdfBtn.setAttribute('aria-expanded','false');
+  }
+  if(pdfBtn&&pdfMenu){
+    pdfBtn.addEventListener('click',function(e){
+      e.stopPropagation();
+      var open=pdfMenu.hidden;
+      pdfMenu.hidden=!open;
+      pdfBtn.setAttribute('aria-expanded',open?'true':'false');
+      if(open){
+        var first=pdfMenu.querySelector('button');
+        if(first)first.focus();
+      }
+    });
+    pdfMenu.querySelectorAll('[data-ready-pdf]').forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var mode=btn.getAttribute('data-ready-pdf');
+        closePdfMenu();
+        downloadModelPdf(mode);
+      });
+    });
+    document.addEventListener('click',function(e){
+      if(!pdfMenu.hidden&&!e.target.closest('.ready-pdf-wrap'))closePdfMenu();
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&!pdfMenu.hidden){
+        closePdfMenu();pdfBtn.focus();
+      }
+    });
+  }
 
   toggleBtn.addEventListener('click',function(){
     state.answersShown=!state.answersShown;

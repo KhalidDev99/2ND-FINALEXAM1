@@ -159,7 +159,7 @@ function loadQuizFor(viewId){
   var bank=TEST_BANKS[viewId];
   if(!bank)return;
   loadScript(bank).catch(function(){});
-  loadScript('assets/js/quiz.js?v=20261229-groups2').catch(function(){
+  loadScript('assets/js/quiz.js?v=20261230-downloads1').catch(function(){
     var avail=document.getElementById(TEST_AVAIL[viewId]);
     if(avail)avail.textContent=
       'ما قدرنا نحمّل الاختبار، تأكد من النت وارجع ادخل الصفحة مرة ثانية.';
@@ -185,7 +185,7 @@ viewShownHooks.push(loadQuizFor);
 // النماذج أو صفحة حلّها، وصور الإجابات لا تُطلب إلا بعد إظهارها.
 function loadReadyFor(viewId){
   if(viewId==='view-subject-chemistry-ready-all'||viewId==='view-subject-chemistry-ready-choice'||viewId==='view-subject-chemistry-ready-solve'){
-    loadScript('assets/js/ready.js?v=20261230-markdl1').catch(function(){});
+    loadScript('assets/js/ready.js?v=20261230-downloads1').catch(function(){});
   }
 }
 viewShownHooks.push(loadReadyFor);
@@ -195,7 +195,7 @@ document.addEventListener('click',function(e){
   if(!btn)return;
   e.preventDefault();e.stopPropagation();
   btn.setAttribute('aria-busy','true');
-  loadScript('assets/js/ready.js?v=20261230-markdl1').then(function(){
+  loadScript('assets/js/ready.js?v=20261230-downloads1').then(function(){
     btn.removeAttribute('aria-busy');btn.click();
   }).catch(function(){btn.removeAttribute('aria-busy');});
 },true);
@@ -321,7 +321,7 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
   var accountPromise=null;
   window.__ensureAccount=function(){
     if(!accountPromise){
-      accountPromise=loadScript('assets/js/account.js?v=20261230-markdl1')
+      accountPromise=loadScript('assets/js/account.js?v=20261230-downloads1')
         .catch(function(e){accountPromise=null;throw e;});
     }
     return accountPromise;
