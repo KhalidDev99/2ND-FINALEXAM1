@@ -619,9 +619,10 @@ div.shared-item{cursor:default}
    الأصلية عالية الجودة بمقياس التكبير نفسه فتبقى حادة. */
 .lightbox-image-btn{will-change:auto}
 
-/* «ضع المصطلح» أول اختبار الفيزياء (2026-12-30): سؤال واحد في كل
-   مرة بعمودين، ثلاثة مصطلحات فوق في العمود (أ) تُسحب بالماوس
-   واللمس أو تُضغط، والتعريف ومكانه في العمود (ب)، وتصحيح فوري. */
+/* «ضع المصطلح» أول اختبار الفيزياء (2026-12-30): المصطلحات كلها
+   دفعة واحدة في شاشة واحدة، فوق مخلوطة في العمود (أ) تُسحب بالماوس
+   واللمس أو تُضغط، والتعريفات تحتها مخلوطة في العمود (ب) ولكل
+   تعريف مكان إسقاط أمامه، مع تبديل وترجيع قبل «صحّح المصطلحات». */
 .quiz-split-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
 .quiz-split-field{display:flex;flex-direction:column;gap:7px;font-weight:bold;font-size:15px;flex:1 1 120px;min-width:0}
 .quiz-split-field .quiz-count-input{width:100%}
@@ -661,15 +662,16 @@ div.shared-item{cursor:default}
 .quiz-term-actions{margin-top:16px}
 @media(max-width:640px){
   .quiz-term-row{flex-direction:column}
-  .quiz-term-slot{flex:none;width:100%}
-  .quiz-term-num{margin-top:0}
+  .quiz-term-num{order:0;margin-top:0}
+  .quiz-term-def{order:1}
+  .quiz-term-slot{order:2;flex:none;width:100%}
   .quiz-split-plus,.quiz-split-total{padding-bottom:34px}
 }
+.quiz-term-slot .quiz-term-chip{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.quiz-term-actions .quiz-reveal:disabled{opacity:.5;cursor:default}
 @media(prefers-reduced-motion:reduce){.quiz-term-chip{transition:none}}
 .quiz-term-columns{display:flex;flex-direction:column;gap:14px}
 .quiz-term-col-head{margin:0 0 8px;font-weight:bold;color:var(--c,var(--accent));font-size:15px}
-.quiz-term-choices{justify-content:center}
-.quiz-term-single{align-items:center}
 .quiz-term-chip.is-correct{background:#3fae72;border-color:#3fae72;color:#fff}
 .quiz-term-chip.is-wrong{background:#e85d75;border-color:#e85d75;color:#fff}
 .quiz-term-chip.is-placed{cursor:default}

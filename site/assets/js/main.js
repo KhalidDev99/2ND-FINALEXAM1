@@ -154,7 +154,7 @@ window.__loadScript=loadScript;
 var TEST_BANKS={
   'view-test-qudrat':'assets/banks/kifayat.js?v=20261228-kifayat-answers1',
   'view-test-biology':'assets/banks/ahyaa.js?v=20261228-ahyaa1',
-  'view-test-physics':'assets/banks/physics.js?v=20261230-physterm2',
+  'view-test-physics':'assets/banks/physics.js?v=20261230-physterm3',
   'view-test-math':'assets/banks/math.js',
   'view-test-chemistry':'assets/banks/chemistry.js?v=20261229-define1'
 };

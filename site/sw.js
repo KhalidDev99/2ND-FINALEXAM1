@@ -1,23 +1,43 @@
 /* حفظ آخر تحديث داخل التطبيق/الموقع نفسه (لا تنزيل على الجهاز).
-   الفتح يبدأ فوراً من النسخة المحفوظة إن وجدت، وإذا فيه نت يُجلب آخر
-   تحديث بالخلفية ويُحدَّث الحفظ دون انتظار ودون مسح الحساب أو
-   المحفوظات: تلك في localStorage/IndexedDB خارج نطاق عامل الخدمة،
-   والتحديث يستبدل ملفات الموقع في الكاش فقط. */
-var CACHE='final-exam-offline-v1';
+   ملفات الكود (html/js/css/json) شبكة أولاً دائماً حتى يصل آخر
+   تحديث من أول فتحة ولا تُفتح نسخة قديمة محفوظة، والمحفوظ يُقدَّم
+   عند انقطاع النت فقط. الصور والنماذج والنصوص محفوظة أولاً لخفتها
+   وتُحدَّث بالخلفية من قائمة الحفظ. الحساب والمحفوظات في
+   localStorage/IndexedDB خارج نطاق عامل الخدمة ولا تُمس أبداً. */
+var CACHE='final-exam-offline-v2';
 self.addEventListener('install',function(e){self.skipWaiting();});
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(names){
-    /* كاشات هذا الموقع القديمة فقط؛ كاشات غيره على نفس النطاق لا تُمس */
-    return Promise.all(names.map(function(n){
-      return (n!==CACHE&&n.indexOf('final-exam-offline-')===0)?caches.delete(n):null;
-    }));
+    /* كاشات هذا الموقع القديمة فقط؛ كاشات غيره على نفس النطاق لا تُمس.
+       يُرحَّل محفوظها (صور ونماذج) للكاش الجديد قبل حذفها حتى لا
+       ينكسر الفتح بدون نت ولا يُعاد تنزيل كل شيء، وملفات الكود
+       تُستبدل من الشبكة أولاً عند أول طلب لها. */
+    var old=names.filter(function(n){
+      return n!==CACHE&&n.indexOf('final-exam-offline-')===0;
+    });
+    if(!old.length)return null;
+    return caches.open(CACHE).then(function(cache){
+      return Promise.all(old.map(function(name){
+        return caches.open(name).then(function(oldCache){
+          return oldCache.keys().then(function(keys){
+            return Promise.all(keys.map(function(k){
+              return cache.match(k).then(function(hit){
+                if(hit)return null;
+                return oldCache.match(k).then(function(r){
+                  return r?cache.put(k,r):null;
+                });
+              }).catch(function(){});
+            }));
+          });
+        }).then(function(){return caches.delete(name);});
+      }));
+    });
   }).then(function(){return self.clients.claim();}));
 });
 /* ملفات تتغير مع كل تحديث وتُعاد دائماً عند الحفظ؛ الصور والنماذج إن
    طابق حجمها المحفوظ حجم القائمة بقيت كما هي، فلا يُعاد تنزيل نحو
    ١٩ ميجا عند كل تحديث. */
 function alwaysFresh(u){return /\.(html|js|css|json)$/.test(u.split('?')[0]);}
-function isVersionFile(p){return /\/(version|offline-manifest)\.json$/.test(p);}
 /* حذف نسخ ?v= القديمة لنفس الملف حتى لا ترجع عند تجاهل رقم النسخة بدون نت */
 function pruneOld(cache,keepUrl){
   var keep=new URL(keepUrl,self.location.href);
@@ -96,53 +116,45 @@ self.addEventListener('fetch',function(e){
   var url=new URL(req.url);
   if(url.origin!==self.location.origin)return;
 
-  /* ملفا النسخة والقائمة: الشبكة أولاً دائماً حتى لا يُقرأ تحديث قديم،
-     والمحفوظ عند انقطاع النت فقط. */
-  if(isVersionFile(url.pathname)){
-    e.respondWith(fetch(req.url,{cache:'no-store',credentials:'same-origin'}).then(function(r){
-      if(r.ok)e.waitUntil(cachePut(req,r));
-      return r;
-    }).catch(function(){
-      return caches.match(req,{ignoreSearch:true}).then(function(m){
-        return m||Response.error();
-      });
-    }));
-    return;
-  }
-
-  /* فتح الصفحة: المحفوظ فوراً إن وجد (يشتغل مباشرة داخل التطبيق)،
-     وآخر تحديث يُجلب بالخلفية ويستبدل المحفوظ للفتحة التالية؛
-     صفحة الموقع نفسها تنبّه وتعيد التحميل إذا وصل تحديث أحدث.
-     بلا محفوظ: الشبكة، وبلا نت وبلا محفوظ لا شيء يُعرض. */
+  /* ملفات الكود (html/js/css/json ومنها ملفا النسخة والقائمة):
+     الشبكة أولاً دائماً حتى لا تُفتح نسخة قديمة أبداً، والجديد
+     يُحفظ مكانه، والمحفوظ يُقدَّم عند انقطاع النت فقط (ولو اختلف
+     رقم ?v=). فتح الصفحة نفسه من هذه القاعدة: index من الشبكة
+     أولاً ويُحفظ تحت عنوانيه index.html وجذر الموقع. */
   var scopePath=new URL(self.registration.scope).pathname;
-  if(req.mode==='navigate'&&(url.pathname===scopePath||url.pathname===scopePath+'index.html')){
-    e.respondWith(caches.open(CACHE).then(function(cache){
-      return cache.match('index.html').then(function(saved){
-        var net=fetch(self.registration.scope+'index.html',{cache:'reload',credentials:'same-origin'}).then(function(r){
-          if(r.ok){
-            return cachePut('index.html',r).then(function(){
-              return cache.match('index.html');
-            }).then(function(m){
+  var isNavigate=req.mode==='navigate'&&
+    (url.pathname===scopePath||url.pathname===scopePath+'index.html');
+  if(isNavigate||alwaysFresh(url.pathname)){
+    var netUrl=isNavigate?self.registration.scope+'index.html':req.url;
+    e.respondWith(fetch(netUrl,{cache:'no-store',credentials:'same-origin'})
+    .then(function(r){
+      if(r.ok){
+        e.waitUntil(cachePut(isNavigate?'index.html':req,r).then(function(){
+          if(!isNavigate)return null;
+          return caches.open(CACHE).then(function(cache){
+            return cache.match('index.html').then(function(m){
               return m?cache.put('./',m):null;
-            }).then(function(){return r;});
-          }
-          return r;
-        });
-        if(saved){
-          e.waitUntil(net.catch(function(){}));
-          return saved;
-        }
-        return net.catch(function(){
-          return cache.match('./').then(function(m){
-            return m||Response.error();
+            });
           });
+        }));
+        return r;
+      }
+      return caches.match(req,{ignoreSearch:true}).then(function(m){
+        return m||r;
+      });
+    }).catch(function(){
+      return caches.match(isNavigate?'index.html':req,{ignoreSearch:true})
+      .then(function(m){
+        if(m)return m;
+        return caches.match('./').then(function(root){
+          return (isNavigate&&root)||Response.error();
         });
       });
     }));
     return;
   }
 
-  /* بقية ملفات النسخة (js/css/json/صور/نماذج/PDF/نصوص): المحفوظ
+  /* بقية ملفات النسخة (صور/نماذج/PDF/نصوص): المحفوظ
      بمطابقة دقيقة أولاً حتى يبدأ كل شيء فوراً، وما غاب يُجلب ويُحفظ،
      وبدون نت يُقبل المحفوظ ولو اختلف رقم ?v=. تحديث هذه الملفات
      عند وصول نسخة جديدة تتكفله صفحة الموقع بالخلفية من القائمة. */

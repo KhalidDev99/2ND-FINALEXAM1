@@ -18,18 +18,21 @@
 // «عدّد» وإجابتها النموذجية مرقمة 1- 2- 3- سطراً سطراً، وكذلك في الكفايات.
 
 // بنك أسئلة الفيزياء: ٢٥ صورة (١٧ درساً و٨ معادلات) في ستة فصول، كل فصل
-// بدرسه ومعادلاته معاً فنطاق المعادلات درسها، ٢٠٢ معلومة بنفس صيغة بنك
+// بدرسه ومعادلاته معاً فنطاق المعادلات درسها، ١٩٦ معلومة بنفس صيغة بنك
 // الكفايات والأحياء، أجوبتها كما هي من البنك دون أي تعديل.
-// «ضع المصطلح» الأصلية (٣٢ معلومة) تختفي من الأسئلة العادية بكل صيغها
+// «ضع المصطلح» الأصلية (٣٤ معلومة) تختفي من الأسئلة العادية بكل صيغها
 // المحولة (لا كتابة ولا صح وخطأ ولا اختيارات لها)، وتجي أول الاختبار
-// سؤالاً سؤالاً بعمودين: فوق التعريف ثلاثة مصطلحات في العمود (أ)
-// يسحب الطالب الصحيح منها لمكانه أمام التعريف في العمود (ب) أو
-// يضغطه، فيُصحَّح فوراً وينتقل للتالي، وكل مصطلحة سؤال في الدرجة
-// والأخطاء والمراجعة. عدد المصطلحات وعدد الأسئلة الباقية يختارهما الطالب
-// كلاً على حدة، والعدد الكلي يتقسم بالنص افتراضياً (١٠ = ٥ + ٥).
+// دفعة واحدة في شاشة واحدة أول الاختبار: كل المصطلحات المختارة فوق
+// مخلوطة في العمود (أ)، والتعريفات تحتها مخلوطة في العمود (ب) ولكل
+// تعريف مكان إسقاط أمامه، يسحب الطالب كل مصطلح لمكانه أو يضغطه ثم
+// يضغط مكانه، ويقدر يبدّل أو يرجّع قبل التصحيح، ثم «صحّح المصطلحات»
+// وينتقل لبقية الاختبار، وكل مصطلحة سؤال وحدها في الدرجة والأخطاء
+// والمراجعة. عدد المصطلحات وعدد الأسئلة الباقية يختارهما الطالب كلاً
+// على حدة، والشامل يتقسم بالنص افتراضياً (١٠ = ٥ + ٥)، وفصل واحد أو
+// صورة واحدة تجي مصطلحاتهما كلها في الدفعة ضمن العدد الكلي.
 // الأسئلة الباقية من الخيارات الأصلية (٥٠، اختيارات وصح وخطأ بس ولا
-// تتحول كتابة أبداً) والكتابة الأصلية والمعادلات غير المصطلحية (١٢٠،
-// كتابة واختيارات وصح وخطأ). والوحدات (آخر صورة) خانة لحالها: لا تدخل
+// تتحول كتابة أبداً) ومسائل المعادلات الأصلية (١١، كتابة واختيارات
+// وصح وخطأ). والوحدات (١٠، آخر صورة) خانة لحالها: لا تدخل
 // الشامل ولا تتجمع مع فصل ثاني، تجي وحدها فقط. الاستثناء الوحيد
 // «نسخ لصق»: يبقى بصيغة الورقة الأصلية وحصته ١٠ مصطلحات كما هو.
 // بنك أسئلة الرياضيات: ٥ صفحات «محلول» فقط دون دمج «غير محلول»، ٣١
@@ -93,7 +96,7 @@
     }
     return esc(s).replace(re,function(m,n1,d1,n2,d2,exp,vul,a,b){
       if(n1!==undefined)return drawn(n1,d1,n1+' ÷ '+d1,'');
-      if(n2!==undefined)return drawn(n2,d2,n2+' ÷ '+d2,exp)+(exp||'');
+      if(n2!==undefined)return drawn(n2,d2,n2+' ÷ '+d2,exp);
       if(vul){
         var f=VULGAR_FRACTIONS[vul];
         return drawn(f[0],f[1],f[0]+' ÷ '+f[1],'');
@@ -925,11 +928,14 @@
   function buildCopyQuiz(){return copyPlan().build();}
 
   // قسم «ضع المصطلح» التفاعلي (الفيزياء فقط): مصطلحات النطاق المختار
-  // من أصول الورقة نفسها (kind=term)، وعددها وعدد الأسئلة الباقية
-  // يختارهما الطالب كلاً على حدة. بلا تعديل يدوي يتقسم العدد الكلي
-  // بالنص (١٠ = ٥ مصطلحات + ٥ أسئلة) مع قصّه على المتاح وتكميل النقص
-  // من الجهة الثانية، و«الكل» كل المصطلحات وكل الأسئلة الباقية.
-  // صفر مسموح لأحد العددين، لا للاثنين معاً.
+  // من أصول الورقة نفسها (kind=term) تجي دفعة واحدة في شاشة واحدة،
+  // وعددها وعدد الأسئلة الباقية يختارهما الطالب كلاً على حدة. بلا
+  // تعديل يدوي: الشامل وفصلان فأكثر يتقسم العدد الكلي بالنص
+  // (١٠ = ٥ مصطلحات + ٥ أسئلة)، وفصل واحد أو صورة واحدة تجي
+  // مصطلحاتهما كلها في الدفعة ضمن العدد الكلي والباقي أسئلة بعده،
+  // مع قصّ الكل على المتاح وتكميل النقص من الجهة الثانية، و«الكل»
+  // كل المصطلحات وكل الأسئلة الباقية. صفر مسموح لأحد العددين، لا
+  // للاثنين معاً.
   function termPool(){
     if(!cfg.termSection)return[];
     var pool=[];
@@ -942,20 +948,27 @@
   }
   var splitManual=null; // {terms,rest} بعد ما يغيّر الطالب العددين بيده
   function splitCounts(){
-    // مصطلحات كل درس كاملة دفعة واحدة كما بالملخص، لا تُسامَل بعدد:
-    // كل مصطلحات النطاق تأتي، والعدد المختار للأسئلة الباقية.
     var termAvail=termPool().length,restAvail=availCount();
-    var rest;
+    var terms,rest;
     if(splitManual){
+      terms=Math.min(Math.max(0,splitManual.terms||0),termAvail);
       rest=Math.min(Math.max(0,splitManual.rest||0),restAvail);
     }else{
-      var wanted=wantedCount(restAvail);
-      rest=wanted===0?restAvail:Math.min(wanted,restAvail);
+      var wanted=wantedCount(termAvail+restAvail);
+      if(wanted===0){terms=termAvail;rest=restAvail;}
+      else if(wanted<0){terms=0;rest=0;}
+      else{
+        var scope=radioValue(p+'Scope');
+        var allTerms=scope==='picture'||
+          (scope==='group'&&selectedChapters().length===1);
+        terms=Math.min(allTerms?wanted:Math.ceil(wanted/2),termAvail);
+        rest=Math.min(wanted-terms,restAvail);
+        if(terms+rest<wanted)terms=Math.min(wanted-rest,termAvail);
+      }
     }
-    return{terms:termAvail,rest:rest,total:termAvail+rest,
+    return{terms:terms,rest:rest,total:terms+rest,
       termAvail:termAvail,restAvail:restAvail};
   }
-
 
   // «جميع الأسئلة حتى المتشابهة»: كل صيغة سؤال مستقل، فالمتاح هو مجموع
   // الأسئلة كلها بصيغها المتشابهة وغير المتشابهة، لا عدد المعلومات. بقية
@@ -1032,7 +1045,7 @@
       if(restCountInput&&(!splitManual||
          document.activeElement!==restCountInput))
         restCountInput.value=split.rest;
-      if(termCountInput){termCountInput.max=split.termAvail;termCountInput.disabled=true;termCountInput.title='مصطلحات كل درس كاملة دفعة واحدة';}
+      if(termCountInput)termCountInput.max=split.termAvail;
       if(restCountInput)restCountInput.max=split.restAvail;
       if($(p+'TermAvail'))
         $(p+'TermAvail').textContent='المتاح '+toAr(split.termAvail);
@@ -1046,7 +1059,7 @@
           ?'المتاح بهذا الاختيار <b>'+toAr(split.termAvail)+'</b> مصطلحاً و<b>'+toAr(split.restAvail)+'</b> سؤالاً باقياً، اكتب العدد المخصص الذي تريده.'
           :split.total===0
             ?'اختر مصطلحاً واحداً على الأقل أو سؤالاً باقياً واحداً، ما يصير الاثنان صفراً.'
-            :'المتاح بهذا الاختيار <b>'+toAr(split.termAvail)+'</b> مصطلحاً و<b>'+toAr(split.restAvail)+'</b> سؤالاً باقياً، وسيُسأل عن <b>'+toAr(split.terms)+'</b> مصطلحاً أولاً ثم <b>'+toAr(split.rest)+'</b> سؤالاً، المجموع <b>'+toAr(split.total)+'</b>.';
+            :'المتاح بهذا الاختيار <b>'+toAr(split.termAvail)+'</b> مصطلحاً و<b>'+toAr(split.restAvail)+'</b> سؤالاً باقياً، وسيُسأل عن <b>'+toAr(split.terms)+'</b> مصطلحاً دفعة واحدة في شاشة واحدة أولاً ثم <b>'+toAr(split.rest)+'</b> سؤالاً، المجموع <b>'+toAr(split.total)+'</b>.';
       $(p+'Start').disabled=split.total===0||(wanted<0&&!splitManual);
       return;
     }
@@ -1301,61 +1314,23 @@
       explain:d.explain
     };
   }
-  // عناصر المصطلحات: كل مصطلحة سؤال مستقل أول الاختبار (درجتها
-  // وخطؤها ومراجعتها وحفظها وتنزيلها وحدها)، وفوق تعريفها ثلاثة
-  // مصطلحات: الصحيح ومشتتان من مصطلحات النطاق نفسه، فإن قلّت
-  // مصطلحات النطاق عن ثلاثة كُمّلت من بقية مصطلحات الفيزياء.
-  function termAnswerPool(){
-    var seen={},answers=[];
-    function add(e){
-      var a=e.q[4];
-      if(a&&!seen[a]){seen[a]=1;answers.push(a);}
-    }
-    termPool().forEach(add);
-    if(answers.length<3){
-      BANK.forEach(function(file,fi){
-        copyOriginals(fi).forEach(function(e){
-          if(e.kind==='term')add(e);
-        });
-      });
-    }
-    return answers;
-  }
-  function makeTermItems(){
-    // مصطلحات كل درس دفعة واحدة كلها مع بعض بعددها الكامل كما
-    // بالملخص: سؤال واحد للدرس فيه كل تعريفاته وكل مصطلحاته فوقها،
-    // يسحب الطالب كل مصطلح لمكانه أو يضغطه ثم مكانه، وكل مصطلح
-    // بدرجته في النتيجة.
-    var groups={},order=[];
-    termPool().forEach(function(e){
-      var name=e.file.k;
-      if(!groups[name]){groups[name]=[];order.push(name);}
-      groups[name].push(e);
-    });
-    return order.map(function(name){
-      var entries=groups[name];
-      var item=makeItem(entries[0].file,entries[0].q);
+  // عناصر المصطلحات: كل مصطلحة سؤال مستقل في الدرجة والخطأ
+  // والمراجعة والحفظ، لكنها تُعرض كلها دفعة واحدة في شاشة واحدة
+  // أول الاختبار (renderTermBatch)، لا واحداً واحداً ولا بثلاثة
+  // خيارات ولا كتابة عادية أبداً.
+  function makeTermItems(n){
+    return shuffle(termPool().slice()).slice(0,n).map(function(e){
+      var item=makeItem(e.file,e.q);
       item.typeName='ضع المصطلح';
       item.termItem=true;
-      item.termGroup=entries.map(function(e){
-        return{
-          definition:e.q[2].replace(/^ضع المصطلح:\s*/,''),
-          answer:e.q[4],explain:e.q[5]||''
-        };
-      });
-      item.termChoices=shuffle(entries.map(function(e){return e.q[4];}));
-      item.weight=entries.length;
-      item.question='ضع المصطلح المناسب أمام تعريفه: مصطلحات '+name+
-        ' كلها ('+entries.length+')';
-      item.answer=entries.map(function(e){return e.q[4];}).join('، ');
+      item.definition=e.q[2].replace(/^ضع المصطلح:\s*/,'');
       return item;
     });
   }
-
   function buildQuizWithExtra(){
     if(cfg.termSection&&!isCopy()){
       var split=splitCounts(),items=[];
-      if(split.terms>0)items=items.concat(makeTermItems());
+      if(split.terms>0)items=items.concat(makeTermItems(split.terms));
       if(split.rest>0)items=items.concat(buildQuiz(split.rest));
       return items;
     }
@@ -1537,158 +1512,304 @@
     refresh();
   }
 
-  // سؤال «ضع المصطلح» الواحد (الفيزياء فقط): ثلاثة مصطلحات فوق في
-  // العمود (أ)، والتعريف ومكان الإسقاط في العمود (ب). السحب بالماوس
-  // واللمس بأحداث المؤشر مع شبح يتبع الإصبع، وبديل الضغط للجوال:
-  // اضغط المصطلح ثم اضغط مكانه (أو اضغطه مرتين). أول ما يوضع
-  // المصطلح يُصحَّح فوراً: درجته وخطؤه ومراجعته كأي سؤال، والصحيح
-  // ينتقل وحده للتالي بعد لحظة، والخطأ يبقى ليرى الصحيح ثم يكمل.
-  function renderTermQuestion(item){
-    var group=item.termGroup||[{definition:item.definition,answer:item.answer}];
-    var choices=item.termChoices&&item.termChoices.length
-      ?item.termChoices.slice():group.map(function(g){return g.answer;});
-    var assigned=group.map(function(){return null;});
+  // قسم «ضع المصطلح» دفعة واحدة (الفيزياء فقط): كل المصطلحات
+  // المختارة فوق مخلوطة في العمود (أ)، والتعريفات تحتها مخلوطة في
+  // العمود (ب) ولكل تعريف مكان إسقاط أمامه. السحب بالماوس واللمس
+  // بأحداث المؤشر مع شبح يتبع الإصبع، وبديل الضغط: اضغط المصطلح ثم
+  // اضغط مكانه. يقدر يبدّل مصطلحين أو يرجّع مصطلحاً للعمود (أ) قبل
+  // التصحيح. زر «صحّح المصطلحات» يفعّل بعد وضع الكل، وعند التصحيح
+  // تتلون الصفوف ويظهر الصحيح عند الخطأ، وكل مصطلحة تُحسب وحدها
+  // في الدرجة والأخطاء والمراجعة، ثم زر الانتقال لبقية الاختبار.
+  function renderTermBatch(items){
+    var n=items.length;
+    var indexes=items.map(function(_,i){return i;});
+    var chipOrder=shuffle(indexes.slice());
+    var defOrder=shuffle(indexes.slice());
+    // التعريفات مخلوطة بترتيب مختلف عن المصطلحات ما أمكن
+    for(var t=0;t<12&&n>1&&sameOrder(defOrder,chipOrder);t++)
+      defOrder=shuffle(indexes.slice());
+    var placedIn=items.map(function(){return null;}); // مكان التعريف -> المصطلح
+    var chipAt=items.map(function(){return null;});   // المصطلح -> مكان التعريف
     var selected=-1,checked=false,suppressClick=false,suppressTimer=null;
     function suppressNextClick(){
-      suppressClick=true;clearTimeout(suppressTimer);
+      suppressClick=true;
+      clearTimeout(suppressTimer);
       suppressTimer=setTimeout(function(){suppressClick=false;},350);
+    }
+    function placedCount(){
+      return placedIn.filter(function(v){return v!==null;}).length;
     }
     termBox.innerHTML='';
     var hint=document.createElement('p');
-    hint.className='quiz-term-hint';hint.setAttribute('aria-live','polite');
-    hint.textContent='مصطلحات الدرس كلها فوق ('+toAr(group.length)+
-      '): اسحب كل مصطلح لمكانه أمام تعريفه، أو اضغطه ثم اضغط مكانه.';
+    hint.className='quiz-term-hint';
+    hint.setAttribute('aria-live','polite');
     termBox.appendChild(hint);
+
+    var colA=document.createElement('div');
+    colA.className='quiz-term-col';
+    colA.innerHTML='<p class="quiz-term-col-head">العمود (أ) · المصطلحات ('+
+      toAr(n)+')</p>';
     var tray=document.createElement('div');
-    tray.className='quiz-term-tray quiz-term-choices';
-    tray.setAttribute('aria-label','كل مصطلحات الدرس');
-    termBox.appendChild(tray);
+    tray.className='quiz-term-tray';
+    tray.setAttribute('aria-label','المصطلحات، اسحب كل مصطلح لمكانه أمام تعريفه');
+    colA.appendChild(tray);
+    termBox.appendChild(colA);
+
+    var colB=document.createElement('div');
+    colB.className='quiz-term-col';
+    colB.innerHTML='<p class="quiz-term-col-head">العمود (ب) · التعريفات ('+
+      toAr(n)+')</p>';
     var rowsBox=document.createElement('div');
     rowsBox.className='quiz-term-rows';
-    termBox.appendChild(rowsBox);
-    var summary=document.createElement('p');
-    summary.className='quiz-term-summary';summary.hidden=true;
-    termBox.appendChild(summary);
+    colB.appendChild(rowsBox);
+    termBox.appendChild(colB);
 
-    var chipBtns=choices.map(function(text,i){
+    var summary=document.createElement('p');
+    summary.className='quiz-term-summary';
+    summary.hidden=true;
+    termBox.appendChild(summary);
+    var actions=document.createElement('div');
+    actions.className='quiz-actions quiz-term-actions';
+    var checkBtn=document.createElement('button');
+    checkBtn.type='button';
+    checkBtn.className='quiz-reveal';
+    checkBtn.addEventListener('click',checkBatch);
+    actions.appendChild(checkBtn);
+    var nextBtn=document.createElement('button');
+    nextBtn.type='button';
+    nextBtn.className='quiz-next';
+    nextBtn.hidden=true;
+    nextBtn.textContent=quiz.index+n>=quiz.items.length
+      ?'عرض النتيجة':'انتقل لبقية الاختبار';
+    nextBtn.addEventListener('click',goNext);
+    actions.appendChild(nextBtn);
+    termBox.appendChild(actions);
+
+    var chipBtns=items.map(function(item,i){
       var btn=document.createElement('button');
-      btn.type='button';btn.className='quiz-term-chip';btn.textContent=text;
+      btn.type='button';
+      btn.className='quiz-term-chip';
+      btn.textContent=item.answer;
       btn.setAttribute('aria-pressed','false');
       btn.addEventListener('click',function(e){
         if(suppressClick||checked)return;
-        if(e.detail===0)tapChip(i);
+        if(e.detail===0)tapChip(i); // لوحة المفاتيح
       });
       attachDrag(btn,i);
-      tray.appendChild(btn);
       return btn;
     });
-    var slots=[],rows=[];
-    group.forEach(function(g,ri){
-      var row=document.createElement('div');row.className='quiz-term-row';
-      var num=document.createElement('span');num.className='quiz-term-num';
-      num.textContent=toAr(ri+1);row.appendChild(num);
-      var def=document.createElement('div');def.className='quiz-term-def';
-      def.innerHTML=quizHtml(g.definition);
-      var correct=document.createElement('span');
-      correct.className='quiz-term-correct';correct.hidden=true;
-      correct.textContent='الصحيح: '+g.answer;
-      def.appendChild(correct);row.appendChild(def);
-      var slot=document.createElement('div');slot.className='quiz-term-slot';
-      slot.setAttribute('role','button');slot.setAttribute('tabindex','0');
-      slot.innerHTML='<span class="quiz-term-placeholder">مكان المصطلح</span>';
-      slot.addEventListener('pointerup',function(){suppressNextClick();tapSlot(ri);});
-      slot.addEventListener('click',function(){if(!suppressClick)tapSlot(ri);});
-      slot.addEventListener('keydown',function(e){
-        if(e.key==='Enter'||e.key===' '){e.preventDefault();tapSlot(ri);}
+    var returnBtns=items.map(function(item,i){
+      var btn=document.createElement('button');
+      btn.type='button';
+      btn.className='quiz-term-return';
+      btn.textContent='×';
+      btn.setAttribute('aria-label','رجّع «'+item.answer+'» للعمود (أ)');
+      btn.addEventListener('pointerdown',function(e){e.stopPropagation();});
+      btn.addEventListener('pointerup',function(e){e.stopPropagation();});
+      btn.addEventListener('click',function(e){
+        e.stopPropagation();
+        if(!checked)returnChip(i);
       });
-      row.appendChild(slot);
-      rowsBox.appendChild(row);
-      slots.push(slot);rows.push(row);
+      return btn;
     });
+    var slots={},rows={},correctEls={};
+    defOrder.forEach(function(itemIdx,rowIdx){
+      var item=items[itemIdx];
+      var row=document.createElement('div');
+      row.className='quiz-term-row';
+      var num=document.createElement('span');
+      num.className='quiz-term-num';
+      num.setAttribute('aria-hidden','true');
+      num.textContent=toAr(rowIdx+1);
+      row.appendChild(num);
+      var slot=document.createElement('div');
+      slot.className='quiz-term-slot';
+      slot.setAttribute('role','button');
+      slot.setAttribute('tabindex','0');
+      slot.setAttribute('data-term-slot',itemIdx);
+      row.appendChild(slot);
+      var def=document.createElement('div');
+      def.className='quiz-term-def';
+      def.innerHTML=quizHtml(item.definition);
+      var correct=document.createElement('span');
+      correct.className='quiz-term-correct';
+      correct.hidden=true;
+      def.appendChild(correct);
+      row.appendChild(def);
+      rowsBox.appendChild(row);
+      slots[itemIdx]=slot;rows[itemIdx]=row;correctEls[itemIdx]=correct;
+      var downX=0,downY=0;
+      slot.addEventListener('pointerdown',function(e){
+        downX=e.clientX;downY=e.clientY;
+      });
+      slot.addEventListener('pointerup',function(e){
+        if(e.target.closest&&
+           e.target.closest('.quiz-term-chip,.quiz-term-return'))return;
+        if(Math.hypot(e.clientX-downX,e.clientY-downY)>=7)return;
+        suppressNextClick();
+        tapSlot(itemIdx);
+      });
+      slot.addEventListener('click',function(e){
+        if(e.target.closest&&
+           e.target.closest('.quiz-term-chip,.quiz-term-return'))return;
+        if(!suppressClick)tapSlot(itemIdx);
+      });
+      slot.addEventListener('keydown',function(e){
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();tapSlot(itemIdx);}
+      });
+    });
+    tray.addEventListener('pointerup',function(e){
+      if(checked||selected<0)return;
+      if(e.target.closest&&e.target.closest('.quiz-term-chip'))return;
+      if(chipAt[selected]!==null)returnChip(selected);
+      else{selected=-1;refresh();}
+    });
+
     function refresh(){
+      // العمود (أ): المصطلحات التي لم توضع بعد، بترتيبها المخلوط
+      tray.innerHTML='';
+      var inTray=chipOrder.filter(function(i){return chipAt[i]===null;});
+      if(!inTray.length){
+        var done=document.createElement('span');
+        done.className='quiz-term-tray-done';
+        done.textContent=checked?'تم تصحيح المصطلحات كلها ✓'
+          :'حطيت المصطلحات كلها، راجعها وبدّل أو رجّع أي واحد قبل التصحيح.';
+        tray.appendChild(done);
+      }
+      inTray.forEach(function(i){tray.appendChild(chipBtns[i]);});
+      items.forEach(function(item,itemIdx){
+        var slot=slots[itemIdx],chip=placedIn[itemIdx];
+        slot.innerHTML='';
+        slot.classList.toggle('is-filled',chip!==null);
+        if(chip===null){
+          slot.innerHTML='<span class="quiz-term-placeholder">'+
+            'حط المصطلح هنا</span>';
+          slot.setAttribute('aria-label',
+            'مكان المصطلح أمام التعريف '+(defOrder.indexOf(itemIdx)+1)+
+            '، فارغ');
+        }else{
+          slot.appendChild(chipBtns[chip]);
+          if(!checked)slot.appendChild(returnBtns[chip]);
+          slot.setAttribute('aria-label',
+            'مكان المصطلح أمام التعريف '+(defOrder.indexOf(itemIdx)+1)+
+            '، فيه «'+items[chip].answer+'»');
+        }
+      });
       chipBtns.forEach(function(btn,i){
-        var used=assigned.indexOf(choices[i])!==-1;
-        btn.disabled=checked||used;
+        btn.disabled=checked;
         btn.classList.toggle('is-selected',selected===i&&!checked);
         btn.setAttribute('aria-pressed',selected===i?'true':'false');
       });
-      group.forEach(function(g,ri){
-        var slot=slots[ri];
-        slot.classList.toggle('is-filled',!!assigned[ri]);
-        slot.innerHTML=assigned[ri]
-          ?'<span class="quiz-term-chip is-placed">'+esc(assigned[ri])+'</span>'
-          :'<span class="quiz-term-placeholder">مكان المصطلح</span>';
-        if(checked){
-          var ok=assigned[ri]===g.answer;
-          rows[ri].classList.add(ok?'is-correct':'is-wrong');
-          slot.classList.add(ok?'is-correct':'is-wrong');
-          var c=rows[ri].querySelector('.quiz-term-correct');
-          if(c)c.hidden=ok;
-        }
-      });
-      var done=assigned.filter(Boolean).length;
-      if(!checked)hint.textContent=selected>=0
-        ?'اخترت «'+choices[selected]+'»، الآن اضغط مكانه أمام تعريفه.'
-        :'وصّلت '+toAr(done)+' من '+toAr(group.length)+
-          ' مصطلحاً. اسحب كل مصطلح لمكانه أو اضغطه ثم مكانه.';
-    }
-    function tapChip(i){
-      if(checked||assigned.indexOf(choices[i])!==-1)return;
-      selected=selected===i?-1:i;refresh();
-    }
-    function tapSlot(ri){
-      if(checked)return;
-      if(selected>=0){place(selected,ri);return;}
-      if(assigned[ri]){assigned[ri]=null;refresh();}
-    }
-    function place(i,ri){
-      var at=assigned.indexOf(choices[i]);
-      if(at!==-1)assigned[at]=null;
-      assigned[ri]=choices[i];selected=-1;
-      refresh();
-      if(assigned.every(Boolean))checkAll();
-    }
-    function checkAll(){
-      checked=true;
-      var correct=0;
-      group.forEach(function(g,ri){if(assigned[ri]===g.answer)correct++;});
-      var wrong=group.length-correct;
-      quiz.correct+=correct;quiz.wrong+=wrong;
-      if(wrong)quiz.mistakes.push(item);
-      recordedOk=wrong===0;
-      renderScore();
-      $(p+'BarFill').style.width=((quiz.index+1)/quiz.items.length*100)+'%';
-      refresh();
-      summary.hidden=false;
-      summary.className='quiz-term-summary '+(wrong?'no':'ok');
-      summary.textContent=wrong
-        ?'أصبت في '+toAr(correct)+' من '+toAr(group.length)+
-          '، والصحيح مكتوب تحت كل خطأ.'
-        :'كلها صح ✓ '+toAr(group.length)+' من '+toAr(group.length)+'.';
-      hint.textContent='تم تصحيح مصطلحات الدرس كلها.';
-      showFeedback(wrong===0,wrong?item.answer:'');
-      if(!wrong){
-        var atIndex=quiz.index;clearAutoNext();
-        autoNextTimer=setTimeout(function(){
-          if(quiz&&quiz.index===atIndex)goNext();
-        },2000);
+      var placed=placedCount();
+      if(!checked){
+        hint.textContent=selected>=0
+          ?'اخترت «'+items[selected].answer+'»، الآن اضغط مكانه أمام '+
+            'تعريفه في العمود (ب)'+
+            (chipAt[selected]!==null?'، أو اضغط العمود (أ) لترجيعه.':'.')
+          :'اسحب كل مصطلح من العمود (أ) وحطه في مكانه أمام تعريفه في '+
+            'العمود (ب)، أو اضغط المصطلح ثم اضغط مكانه. حطيت '+
+            toAr(placed)+' من '+toAr(n)+'.';
+        checkBtn.disabled=placed<n;
+        checkBtn.textContent=placed<n
+          ?'حط المصطلحات كلها أولاً ('+toAr(placed)+' من '+toAr(n)+')'
+          :'صحّح المصطلحات';
       }
     }
+    function tapChip(i){
+      if(checked)return;
+      // مصطلح مختار ثم ضغط مصطلح موضوع: تبديل بينهما في مكانه
+      if(selected>=0&&selected!==i&&chipAt[i]!==null){
+        place(selected,chipAt[i]);
+        return;
+      }
+      selected=selected===i?-1:i;
+      refresh();
+    }
+    function tapSlot(itemIdx){
+      if(checked)return;
+      if(selected>=0){place(selected,itemIdx);return;}
+      if(placedIn[itemIdx]!==null){selected=placedIn[itemIdx];refresh();}
+      else hint.textContent='اختر مصطلحاً من العمود (أ) أولاً، ثم اضغط مكانه هنا.';
+    }
+    function place(chip,itemIdx){
+      if(checked)return;
+      var source=chipAt[chip],occupant=placedIn[itemIdx];
+      if(source===itemIdx){selected=-1;refresh();return;}
+      if(occupant!==null){
+        // تبديل: المصطلح الموجود يروح لمكان القادم أو يرجع للعمود (أ)
+        chipAt[occupant]=source;
+        if(source!==null)placedIn[source]=occupant;
+      }else if(source!==null)placedIn[source]=null;
+      placedIn[itemIdx]=chip;
+      chipAt[chip]=itemIdx;
+      selected=-1;
+      refresh();
+    }
+    function returnChip(chip){
+      if(checked||chipAt[chip]===null)return;
+      placedIn[chipAt[chip]]=null;
+      chipAt[chip]=null;
+      selected=-1;
+      refresh();
+    }
+    function checkBatch(){
+      if(checked||placedCount()<n)return;
+      checked=true;
+      selected=-1;
+      var correct=0;
+      items.forEach(function(item,itemIdx){
+        var chip=placedIn[itemIdx];
+        var ok=items[chip].answer===item.answer;
+        if(ok){correct++;quiz.correct++;}
+        else{quiz.wrong++;quiz.mistakes.push(item);}
+        rows[itemIdx].classList.add(ok?'is-correct':'is-wrong');
+        slots[itemIdx].classList.add(ok?'is-correct':'is-wrong');
+        chipBtns[chip].classList.add(ok?'is-correct':'is-wrong');
+        if(!ok){
+          correctEls[itemIdx].textContent='الصحيح: '+item.answer;
+          correctEls[itemIdx].hidden=false;
+        }
+      });
+      renderScore();
+      $(p+'BarFill').style.width=
+        ((quiz.index+n)/quiz.items.length*100)+'%';
+      hint.textContent='الأخضر صحيح والأحمر خطأ، والصحيح مكتوب تحت '+
+        'التعريف عند الخطأ.';
+      summary.hidden=false;
+      summary.className='quiz-term-summary '+(correct===n?'ok':'no');
+      summary.textContent='أصبت في '+toAr(correct)+' من '+toAr(n)+
+        ' مصطلحاً'+(correct===n?' ✓ كلها صح':'، راجع الحمراء قبل ما تكمل.');
+      checkBtn.hidden=true;
+      nextBtn.hidden=false;
+      refresh();
+      nextBtn.focus({preventScroll:true});
+    }
+
+    // السحب بالمؤشر: شبح يتبع الماوس أو الإصبع، والمكان تحته يتلوّن،
+    // والإفلات فوق مكان يضع المصطلح (ويبدّل مع الموجود إن وجد)،
+    // وفوق العمود (أ) يرجّعه. الضغطة بلا حركة اختيار بالضغط.
     function attachDrag(btn,i){
       var startX=0,startY=0,dragging=false,ghost=null;
+      function dropTarget(e){
+        var under=document.elementFromPoint(e.clientX,e.clientY);
+        if(!under||!under.closest)return null;
+        var slot=under.closest('.quiz-term-slot');
+        if(slot&&termBox.contains(slot))
+          return{slot:Number(slot.getAttribute('data-term-slot')),el:slot};
+        if(under.closest('.quiz-term-tray')===tray)return{tray:true,el:tray};
+        return null;
+      }
       function cleanup(){
         if(ghost){ghost.remove();ghost=null;}
         btn.classList.remove('is-dragging-source');
-        slots.forEach(function(s){s.classList.remove('is-drop');});
+        tray.classList.remove('is-drop');
+        Object.keys(slots).forEach(function(k){
+          slots[k].classList.remove('is-drop');
+        });
         dragging=false;
       }
-      function slotUnder(e){
-        var under=document.elementFromPoint(e.clientX,e.clientY);
-        if(!under||!under.closest)return -1;
-        return slots.indexOf(under.closest('.quiz-term-slot'));
-      }
       btn.addEventListener('pointerdown',function(e){
-        if(checked||btn.disabled)return;
+        if(checked)return;
         startX=e.clientX;startY=e.clientY;dragging=false;
         try{btn.setPointerCapture(e.pointerId);}catch(err){}
       });
@@ -1696,27 +1817,41 @@
         if(checked||!(e.buttons&1))return;
         if(!dragging){
           if(Math.hypot(e.clientX-startX,e.clientY-startY)<7)return;
-          dragging=true;btn.classList.add('is-dragging-source');
+          dragging=true;
+          btn.classList.add('is-dragging-source');
           ghost=document.createElement('span');
           ghost.className='quiz-term-chip quiz-term-ghost';
-          ghost.textContent=choices[i];document.body.appendChild(ghost);
+          ghost.textContent=items[i].answer;
+          document.body.appendChild(ghost);
         }
         e.preventDefault();
-        ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';
-        var ri=slotUnder(e);
-        slots.forEach(function(s,j){s.classList.toggle('is-drop',j===ri);});
+        ghost.style.left=e.clientX+'px';
+        ghost.style.top=e.clientY+'px';
+        var target=dropTarget(e);
+        tray.classList.toggle('is-drop',!!(target&&target.tray));
+        Object.keys(slots).forEach(function(k){
+          slots[k].classList.toggle('is-drop',
+            !!(target&&target.el===slots[k]));
+        });
       });
       btn.addEventListener('pointerup',function(e){
         if(!dragging){
           if(checked)return;
           if(Math.hypot(e.clientX-startX,e.clientY-startY)>=7)return;
-          suppressNextClick();tapChip(i);return;
+          suppressNextClick();
+          tapChip(i);
+          return;
         }
-        var ri=slotUnder(e);
-        cleanup();suppressNextClick();
-        if(ri>=0)place(i,ri);
+        var target=dropTarget(e);
+        cleanup();
+        suppressNextClick();
+        if(!target)return;
+        if(target.tray)returnChip(i);
+        else place(i,target.slot);
       });
-      btn.addEventListener('pointercancel',function(){if(dragging)cleanup();});
+      btn.addEventListener('pointercancel',function(){
+        if(dragging)cleanup();
+      });
     }
     refresh();
   }
@@ -1777,7 +1912,8 @@
     $(p+'Story').hidden=!item.story;
     if(item.story)$(p+'StoryText').innerHTML=quizHtml(item.story);
     $(p+'Question').innerHTML=item.termItem
-      ?quizHtml(item.question):quizHtml(item.question);
+      ?'ضع كل مصطلح من العمود (أ) أمام تعريفه في العمود (ب):'
+      :quizHtml(item.question);
     $(p+'Feedback').hidden=true;
     $(p+'SelfGrade').hidden=true;
     $(p+'NextBox').hidden=true;
@@ -1788,8 +1924,22 @@
     diagramBox.hidden=!item.diagram;
     termBox.hidden=!item.termItem;
     if(item.termItem){
-      // سؤال مصطلح واحد بعمودين، والتقدم والدرجة كأي سؤال عادي.
-      renderTermQuestion(item);
+      // المصطلحات كلها دفعة واحدة في شاشة واحدة أول الاختبار، وكل
+      // مصطلحة تُحسب وحدها في الدرجة والأخطاء والمراجعة.
+      var batch=[];
+      for(var bi=quiz.index;bi<quiz.items.length&&
+          quiz.items[bi].termItem;bi++)batch.push(quiz.items[bi]);
+      $(p+'ProgressText').textContent='قسم «ضع المصطلح» · '+
+        toAr(batch.length)+' مصطلحاً دفعة واحدة من '+
+        toAr(quiz.items.length)+' سؤالاً';
+      var groups=[];
+      batch.forEach(function(b){
+        if(groups.indexOf(b.group)===-1)groups.push(b.group);
+      });
+      $(p+'Source').textContent=groups.join(' · ')+' · قسم المصطلحات';
+      saveBtn.hidden=true;
+      downloadBtn.hidden=true;
+      renderTermBatch(batch);
       return;
     }
     termBox.innerHTML='';
@@ -1895,7 +2045,11 @@
   }
   function goNext(){
     clearAutoNext();
-    quiz.index++;
+    // بعد تصحيح دفعة المصطلحات نتجاوزها كلها لبقية الاختبار
+    if(quiz.items[quiz.index]&&quiz.items[quiz.index].termItem){
+      while(quiz.index<quiz.items.length&&
+            quiz.items[quiz.index].termItem)quiz.index++;
+    }else quiz.index++;
     if(quiz.index>=quiz.items.length)showResult();
     else renderQuestion();
   }
@@ -2108,7 +2262,7 @@
   }
   function showResult(){
     showPanel(p+'Result');
-    var total=quiz.items.reduce(function(s,it){return s+(it.weight||1);},0);
+    var total=quiz.items.length;
     var pct=total?Math.round(quiz.correct/total*100):0;
     $(p+'Pct').textContent=toAr(pct)+'٪';
     $(p+'ResultTitle').textContent=
