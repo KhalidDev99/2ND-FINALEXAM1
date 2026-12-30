@@ -1,4 +1,5 @@
-/* حفظ آخر تحديث داخل التطبيق/الموقع نفسه، لا تنزيل على الجهاز.
+/* الحفظ التلقائي داخل التطبيق كما هو، وزر الحفظ ينزّل على الجهاز
+   ملف HTML واحداً كاملاً يفتح ويشتغل بدون نت.
    أول ما يُفتح الموقع يُسجَّل عامل الخدمة تلقائياً (لا انتظار الزر):
    الفتح يبدأ فوراً من النسخة المحفوظة إن وجدت، وإذا فيه نت يُتحقق من
    آخر تحديث ويُحفظ بالخلفية، ثم يُنبَّه لإعادة التحميل إن كانت الصفحة
@@ -48,11 +49,11 @@ function showStatus(extra){
   var m=meta();
   if(m&&m.version){
     status.textContent=savedText(m);
-    btn.textContent='حدّث النسخة المحفوظة';
+    btn.textContent='نزّل الموقع على جهازك (ملف واحد بدون نت)';
   }else{
     status.textContent='ما انحفظت نسخة بعد؛ أول ما يتوفر نت تنحفظ تلقائياً داخل التطبيق.'+
       (latest&&latest.sizeMB?' الحفظ يشمل الدروس والاختبارات والنماذج (نحو '+latest.sizeMB+' ميجا).':'');
-    btn.textContent='احفظ آخر تحديث داخل التطبيق';
+    btn.textContent='نزّل الموقع على جهازك (ملف واحد بدون نت)';
   }
   if(extra)status.textContent=extra;
 }
@@ -231,9 +232,9 @@ function save(auto){
       if(d.failed){
         /* لا تُسجَّل النسخة محفوظة وهي ناقصة؛ المحاولة التالية تكمل
            الناقص فقط لأن المحفوظ بحجمه لا يُعاد تنزيله. */
-        showStatus('انحفظ أغلب الموقع وتعذّر '+d.failed+' ملف'+
+        showStatus('انحفظ أغلب الموقع داخل التطبيق وتعذّر '+d.failed+' ملف'+
           (d.failedUrls&&d.failedUrls.length?' ('+d.failedUrls[0]+')':'')+
-          '. اضغط «حدّث النسخة المحفوظة» لإكماله، وحسابك ومحفوظاتك ما انمسحت.');
+          '. بيكمل تلقائياً مع النت، وحسابك ومحفوظاتك ما انمسحت.');
         showBanner('حفظ آخر تحديث ما اكتمل ('+d.failed+' ملف ناقص).','save','أكمل الحفظ');
         return d;
       }
@@ -250,7 +251,7 @@ function save(auto){
         : 'انحفظ آخر تحديث داخل التطبيق ✓ النسخة '+manifest.version+' · '+fmtDate(Date.now())+
           ' · يفتح مباشرة ولو بدون نت، وحسابك ومحفوظاتك كما هي.';
       showStatus(note);
-      btn.textContent='حدّث النسخة المحفوظة';
+      btn.textContent='نزّل الموقع على جهازك (ملف واحد بدون نت)';
       if(pageVersion&&manifest.version&&pageVersion!==manifest.version){
         /* الصفحة المفتوحة أقدم من المحفوظ الآن: شغّل الجديد بإعادة تحميل */
         showBanner('وصل آخر تحديث ('+manifest.version+') وانحفظ داخل التطبيق بالخلفية.','reload');
@@ -260,7 +261,7 @@ function save(auto){
   }).catch(function(err){
     var why=err&&err.message==='no caches'
       ? 'متصفحك ما يدعم الحفظ داخل التطبيق هنا. جرّب من رابط الموقع في كروم أو سفاري.'
-      : 'ما اكتمل الحفظ. تأكد من النت واضغط «احفظ آخر تحديث داخل التطبيق» مرة ثانية، حسابك ومحفوظاتك ما انمسحت.';
+      : 'ما اكتمل الحفظ داخل التطبيق. تأكد من النت وحاول مرة ثانية، حسابك ومحفوظاتك ما انمسحت.';
     showStatus(why);
     showBanner('ما اكتمل حفظ آخر تحديث داخل التطبيق.','save','حاول مرة ثانية');
     return null;
@@ -318,10 +319,205 @@ function checkAndUpdate(force){
     if(cur&&cur.version)
       showStatus('تشتغل على النسخة المحفوظة داخل التطبيق '+cur.version+'، وتعذّر التحقق من آخر تحديث الآن.');
     else
-      showStatus('تعذّر التحقق من آخر تحديث. تأكد من النت، أو اضغط «احفظ آخر تحديث داخل التطبيق».');
+      showStatus('تعذّر التحقق من آخر تحديث. تأكد من النت، أو اضغط زر تنزيل الموقع على جهازك.');
   });
 }
-btn.addEventListener('click',function(){save(false);});
+
+/* ---------- تنزيل ملف واحد كامل على الجهاز ----------
+   ضغط الزر يبني من ملفات القائمة الحية (وكل ملف مرتبط بالصفحة
+   غير موجود فيها، مثل الصور الأصلية) ملف HTML واحداً: CSS وJS
+   مضمّنة، وبقية الملفات بيانات داخل الملف نفسه، ثم ينزّله على
+   الجهاز ليفتح ويشتغل بدون نت. الحفظ التلقائي داخل التطبيق
+   يبقى كما هو ولا يمس الحساب أو المحفوظات. */
+var downloading=null;
+function mimeOf(u){
+  var ext=(u.split('?')[0].split('.').pop()||'').toLowerCase();
+  return {html:'text/html',css:'text/css',js:'text/javascript',
+    json:'application/json',txt:'text/plain;charset=utf-8',
+    webp:'image/webp',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',
+    svg:'image/svg+xml',pdf:'application/pdf'}[ext]||'application/octet-stream';
+}
+function toBase64(buf){
+  var bytes=new Uint8Array(buf),out='',CH=32768;
+  for(var i=0;i<bytes.length;i+=CH)
+    out+=btoa(String.fromCharCode.apply(null,bytes.subarray(i,i+CH)));
+  return out;
+}
+function escScript(t){return t.replace(/<\/script/gi,'<\\/script');}
+/* هذه الدالة لا تُستدعى في الموقع الحي أبداً؛ تُكتب نصاً داخل
+   الملف المنزّل فقط، فتوجّه كل طلب ملف نسبي (سكربت ديناميكي،
+   صورة، رابط تنزيل، fetch لملف نصي) إلى النسخة المضمّنة. */
+function singleBootstrap(){
+  window.__OFFLINE_SINGLE__=true;
+  var F=window.__OFFLINE_FILES__||{};
+  function norm(u){
+    if(!u||typeof u!=='string')return null;
+    if(/^(data:|blob:|#|mailto:|tel:|javascript:)/i.test(u))return null;
+    var s=u.split('#')[0].split('?')[0];
+    var i=s.indexOf('assets/');
+    if(i>=0)s=s.slice(i);
+    else if(s.indexOf('://')>=0||s.indexOf('//')===0)return null;
+    s=s.replace(/^\.\//,'').replace(/^\//,'');
+    try{s=decodeURIComponent(s);}catch(e){}
+    return F[s]?s:null;
+  }
+  function dataUrl(u){
+    var k=norm(u);if(!k)return u;
+    var f=F[k];
+    if(!f.d)f.d='data:'+f.m+';base64,'+f.b;
+    return f.d;
+  }
+  function mapSrcset(v){
+    return String(v).split(',').map(function(p){
+      var t=p.trim().split(/\s+/);if(t[0])t[0]=dataUrl(t[0]);
+      return t.join(' ');
+    }).join(', ');
+  }
+  var origSet=Element.prototype.setAttribute;
+  Element.prototype.setAttribute=function(name,value){
+    var n=String(name).toLowerCase();
+    if(n==='src'||n==='href')value=dataUrl(String(value));
+    else if(n==='srcset')value=mapSrcset(value);
+    return origSet.call(this,name,value);
+  };
+  function patchProp(proto,prop,map){
+    var d=Object.getOwnPropertyDescriptor(proto,prop);
+    if(!d||!d.set||!d.configurable)return;
+    Object.defineProperty(proto,prop,{
+      configurable:true,enumerable:d.enumerable,get:d.get,
+      set:function(v){d.set.call(this,map(String(v)));}
+    });
+  }
+  if(window.HTMLImageElement){
+    patchProp(HTMLImageElement.prototype,'src',dataUrl);
+    patchProp(HTMLImageElement.prototype,'srcset',mapSrcset);
+  }
+  if(window.HTMLScriptElement)patchProp(HTMLScriptElement.prototype,'src',dataUrl);
+  if(window.HTMLAnchorElement)patchProp(HTMLAnchorElement.prototype,'href',dataUrl);
+  if(window.HTMLLinkElement)patchProp(HTMLLinkElement.prototype,'href',dataUrl);
+  var origFetch=window.fetch?window.fetch.bind(window):null;
+  if(origFetch){
+    window.fetch=function(input,init){
+      var url=typeof input==='string'?input:(input&&input.url);
+      var k=norm(url);
+      if(k){
+        var f=F[k],bin=atob(f.b),bytes=new Uint8Array(bin.length);
+        for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+        return Promise.resolve(new Response(bytes,{
+          status:200,headers:{'Content-Type':f.m}
+        }));
+      }
+      return origFetch(input,init);
+    };
+  }
+}
+function collectExtraRefs(known){
+  var extra={},els=document.querySelectorAll('[src],[href],[data-src],[data-full],[data-srcset]');
+  els.forEach(function(el){
+    ['src','href','data-src','data-full'].forEach(function(a){
+      var v=el.getAttribute(a);
+      if(!v)return;
+      var u=v.split('?')[0].split('#')[0];
+      if(u.indexOf('assets/')===0&&!known[u])extra[u]=true;
+    });
+    var ss=el.getAttribute('data-srcset');
+    if(ss)ss.split(',').forEach(function(p){
+      var u=p.trim().split(/\s+/)[0].split('?')[0];
+      if(u.indexOf('assets/')===0&&!known[u])extra[u]=true;
+    });
+  });
+  return Object.keys(extra);
+}
+function downloadSingle(){
+  if(window.__OFFLINE_SINGLE__){showStatus();return Promise.resolve(null);}
+  if(downloading)return downloading;
+  if(!navigator.onLine){
+    showStatus('أنت بدون نت الآن؛ تنزيل الملف الكامل يحتاج نت مرة واحدة، وبعدها يفتح الملف بدون نت.');
+    return Promise.resolve(null);
+  }
+  setBusy(true);
+  showStatus('جارٍ تجهيز ملف الموقع الكامل للتنزيل على جهازك…');
+  downloading=fetchJson('offline-manifest.json').then(function(manifest){
+    var known={},paths=[];
+    (manifest.files||[]).forEach(function(f){
+      var u=typeof f==='string'?f:f.u;
+      if(u&&!known[u]){known[u]=true;paths.push(u);}
+    });
+    collectExtraRefs(known).forEach(function(u){paths.push(u);});
+    if(paths.indexOf('index.html')<0)paths.push('index.html');
+    var store={},done=0,i=0;
+    function fetchOne(u){
+      return fetch(u,{cache:'reload'}).then(function(r){
+        if(!r.ok)throw new Error(u);
+        return r.arrayBuffer();
+      }).then(function(buf){
+        store[u]={m:mimeOf(u),b:toBase64(buf)};
+        done++;
+        if(done%10===0||done===paths.length)
+          showStatus('جارٍ تجهيز ملف الموقع الكامل… '+Math.round(done/paths.length*100)+'٪ ('+done+' من '+paths.length+' ملف)');
+      });
+    }
+    function next(){
+      if(i>=paths.length)return Promise.resolve();
+      var batch=paths.slice(i,i+8);i+=8;
+      return Promise.all(batch.map(fetchOne)).then(next);
+    }
+    return next().then(function(){
+      function textOf(u){
+        var bin=atob(store[u].b),bytes=new Uint8Array(bin.length);
+        for(var j=0;j<bin.length;j++)bytes[j]=bin.charCodeAt(j);
+        return new TextDecoder('utf-8').decode(bytes);
+      }
+      var html=textOf('index.html');
+      var css=textOf('assets/css/site.css');
+      var main=textOf('assets/js/main.js');
+      var off=textOf('assets/js/offline.js');
+      var files={};
+      Object.keys(store).forEach(function(u){
+        if(u==='index.html'||u==='assets/css/site.css'||
+           u==='assets/js/main.js'||u==='assets/js/offline.js'||
+           u==='assets/offline-manifest.json'||u==='offline-manifest.json'||
+           u==='assets/version.json'||u==='version.json')return;
+        files[u]=store[u];
+      });
+      html=html.replace(/<link[^>]+fonts\.(googleapis|gstatic)\.com[^>]*>/g,'');
+      html=html.replace(/<link[^>]+rel="(?:icon|apple-touch-icon)"[^>]*>/g,function(tag){
+        var m=tag.match(/href="([^"]+)"/);
+        var u=m?m[1].split('?')[0]:'';
+        return files[u]?tag.replace(m[1],'data:'+files[u].m+';base64,'+files[u].b):'';
+      });
+      html=html.replace(/<link[^>]+assets\/css\/site\.css[^>]*>/,
+        '<style>'+css.replace(/<\/style/gi,'<\\/style')+'</style>');
+      var boot='<script>window.__OFFLINE_FILES__='+
+        JSON.stringify(files).replace(/</g,'\\u003c')+';\n('+
+        singleBootstrap.toString()+')();<\/script>';
+      html=html.replace(/<script[^>]+assets\/js\/main\.js[^>]*><\/script>/,
+        boot+'\n<script>'+escScript(main)+'<\/script>');
+      html=html.replace(/<script[^>]+assets\/js\/offline\.js[^>]*><\/script>/,
+        '<script>'+escScript(off)+'<\/script>');
+      if(html.indexOf('__OFFLINE_FILES__')<0||/<script[^>]+assets\/js\/(main|offline)\.js/.test(html))
+        throw new Error('build');
+      var blob=new Blob([html],{type:'text/html;charset=utf-8'});
+      var a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);
+      a.download='الاختبار-النهائي-بدون-نت.html';
+      document.body.appendChild(a);a.click();
+      setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},4000);
+      var mb=(blob.size/1048576).toFixed(1);
+      showStatus('نزّل ملف الموقع الكامل على جهازك ✓ ('+mb+' ميجا، النسخة '+manifest.version+'). افتحه من التنزيلات ويشتغل بدون نت: دروس واختبارات ونماذج. المساعد والحساب يحتاجان نت.');
+      return {size:blob.size,files:paths.length,version:manifest.version};
+    });
+  }).catch(function(err){
+    showStatus('ما اكتمل تنزيل الملف الكامل'+(err&&err.message&&err.message!=='build'?' (تعذّر ملف: '+err.message+')':'')+'. تأكد من النت واضغط زر التنزيل مرة ثانية؛ ما نزّل ملف ناقص، وحسابك ومحفوظاتك ما انمسحت.');
+    return null;
+  }).then(function(d){
+    downloading=null;setBusy(false);
+    return d;
+  });
+  return downloading;
+}
+
+btn.addEventListener('click',function(){downloadSingle();});
 if(bannerBtn)bannerBtn.addEventListener('click',function(){
   if(bannerMode==='reload'){location.reload();return;}
   save(false);
