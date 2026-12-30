@@ -185,7 +185,7 @@ viewShownHooks.push(loadQuizFor);
 // النماذج أو صفحة حلّها، وصور الإجابات لا تُطلب إلا بعد إظهارها.
 function loadReadyFor(viewId){
   if(viewId==='view-subject-chemistry-ready-all'||viewId==='view-subject-chemistry-ready-choice'||viewId==='view-subject-chemistry-ready-solve'){
-    loadScript('assets/js/ready.js?v=20261229-markfix1').catch(function(){});
+    loadScript('assets/js/ready.js?v=20261230-markdl1').catch(function(){});
   }
 }
 viewShownHooks.push(loadReadyFor);
@@ -195,7 +195,7 @@ document.addEventListener('click',function(e){
   if(!btn)return;
   e.preventDefault();e.stopPropagation();
   btn.setAttribute('aria-busy','true');
-  loadScript('assets/js/ready.js?v=20261229-markfix1').then(function(){
+  loadScript('assets/js/ready.js?v=20261230-markdl1').then(function(){
     btn.removeAttribute('aria-busy');btn.click();
   }).catch(function(){btn.removeAttribute('aria-busy');});
 },true);
@@ -321,7 +321,7 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
   var accountPromise=null;
   window.__ensureAccount=function(){
     if(!accountPromise){
-      accountPromise=loadScript('assets/js/account.js?v=20261229-share1')
+      accountPromise=loadScript('assets/js/account.js?v=20261230-markdl1')
         .catch(function(e){accountPromise=null;throw e;});
     }
     return accountPromise;
@@ -378,6 +378,20 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
       if(ask)actions.appendChild(ask);
       fig.appendChild(actions);
     }
+    if(!actions.querySelector('.lesson-download')){
+      // صور الكفايات ما كان لها زر تنزيل: أنشئه من صورتها الكاملة
+      // حتى تُنزّل كصورة مثل بقية الملخصات، وبعلامتها إن عُلّمت.
+      var fullImg=fig.querySelector('img[data-full]');
+      if(fullImg){
+        var dl=document.createElement('a');
+        dl.className='lesson-download';
+        dl.href=fullImg.getAttribute('data-full');
+        var ext=(dl.href.split('?')[0].match(/\.[A-Za-z0-9]+$/)||['.png'])[0];
+        dl.download=(fig.getAttribute('data-lesson-title')||'صورة')+ext;
+        dl.innerHTML='<svg class="ic" aria-hidden="true"><use href="#i-download"/></svg>تنزيل الصورة';
+        actions.insertBefore(dl,actions.firstChild);
+      }
+    }
     if(!actions.querySelector('.lesson-save-group')){
       var saveBtn=document.createElement('button');
       saveBtn.type='button';saveBtn.className='lesson-ask lesson-save-group';
@@ -423,3 +437,30 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
   }
   if(initialView)accountViewHook(initialView.id);
 })();
+
+// ---------- تنزيل بعلامات الطالب ----------
+// ضغطة تنزيل صورة أو PDF مع وجود حساب تمرّ بوحدة كسولة تقرر:
+// إن كانت الصورة معلّمة بصح نزلت صورة والعلامة عليها، وإن كان
+// في الـPDF دروس معلّمة نزل PDF والعلامات مختومة على صفحاتها،
+// وإن ما فيه علامة نزل الأصل كما هو. بدون حساب لا علامات أصلاً
+// فيبقى التنزيل الأصلي مباشرة دون تحميل أي كود إضافي.
+document.addEventListener('click',function(e){
+  if(!e.target.closest||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+  var anchor=e.target.closest(
+    'a.lesson-download,a[download][href*=".pdf"]');
+  if(!anchor||anchor.dataset.markNative)return;
+  var hasSession=false;
+  try{hasSession=!!localStorage.getItem('finalExamAccountToken');}catch(err){}
+  if(!hasSession)return;
+  e.preventDefault();
+  if(anchor.getAttribute('aria-busy')==='true')return;
+  loadScript('assets/js/mark-download.js?v=20261230-markdl1')
+    .then(function(){
+      if(window.__markDownload)return window.__markDownload(anchor);
+    })
+    .catch(function(){
+      var original=anchor.innerHTML;
+      anchor.textContent='ما ضبط التنزيل بعلاماتك، حاول مرة ثانية';
+      setTimeout(function(){anchor.innerHTML=original;},2800);
+    });
+});

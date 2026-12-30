@@ -22,6 +22,7 @@
       else localStorage.removeItem(USER_KEY);
     }catch(e){}
     user=newUser||null;
+    if(!newToken)window.__favoritesLoaded=false;
     renderHeader();
     window.dispatchEvent(new CustomEvent('account-changed',{detail:{loggedIn:!!newToken,user:user}}));
   }
@@ -423,7 +424,7 @@
     };
     if(window.__readyAccount)open();
     else if(window.__loadScript)
-      window.__loadScript('assets/js/ready.js?v=20261229-markfix1').then(open).catch(function(){});
+      window.__loadScript('assets/js/ready.js?v=20261230-markdl1').then(open).catch(function(){});
   }
   function savedGroupButton(g){
     var row=document.createElement('div');row.className='my-list-row';
@@ -857,16 +858,35 @@
       btn.classList.toggle('is-active',active);
       btn.setAttribute('aria-pressed',active?'true':'false');
       btn.setAttribute('aria-label',active?'أزل هذه الصورة من المهمة':'أضف هذه الصورة إلى المهمة');
+      // زر التنزيل يوضح أن الصورة المعلّمة تنزل بعلامتها عليها
+      var dl=fig.querySelector('.lesson-download');
+      if(dl){
+        var textNode=null;
+        for(var i=dl.childNodes.length-1;i>=0;i--){
+          if(dl.childNodes[i].nodeType===3&&dl.childNodes[i].textContent.trim()){
+            textNode=dl.childNodes[i];break;
+          }
+        }
+        if(textNode){
+          if(!dl.dataset.baseLabel)
+            dl.dataset.baseLabel=textNode.textContent.trim();
+          textNode.textContent=active?
+            dl.dataset.baseLabel+' بعلامتي ✓':dl.dataset.baseLabel;
+        }
+      }
     });
   }
   function loadFavorites(){
-    if(!token()){favorites=[];favStatus={};updateFavButtons();renderImportant();return Promise.resolve();}
+    if(!token()){favorites=[];favStatus={};window.__favoritesLoaded=false;updateFavButtons();renderImportant();return Promise.resolve();}
     return api('/api/account/favorites').then(function(res){
       favorites=res.favorites||[];favStatus={};
       (res.items||[]).forEach(function(i){favStatus[i.lessonId]=i.status==='done'?'done':'todo';});
+      window.__favoritesLoaded=true;
       updateFavButtons();renderImportant();
     }).catch(function(){});
   }
+  // وحدة التنزيل بالعلامات تجلب العلامات قبل الحكم إن لم تصل بعد
+  window.__loadFavorites=loadFavorites;
   window.__toggleFavorite=function(fig,btn){
     if(!token()){openDialog();return;}
     var id=fig.getAttribute('data-lesson-id');

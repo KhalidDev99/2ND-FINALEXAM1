@@ -1373,6 +1373,124 @@
     updateUndoClear();notifyChanged();
   });
 
+  // تنزيل صفحة الأسئلة الحالية كصورة وعليها كل ما حطّه الطالب:
+  // حلّه بالقلم والنص ونجمات العلامات وملاحظاتها، في أماكنها نفسها.
+  function downloadMarkedPage(){
+    var btn=$('readyDownloadMarked');
+    if(!btn||btn.disabled)return;
+    var page=state.qPage;
+    var fig=qStack.querySelector('[data-ready-page="'+page+'"]');
+    var img=fig?fig.querySelector('img'):null;
+    if(!img)return;
+    btn.disabled=true;
+    var original=btn.textContent;
+    btn.textContent='يجهّز الصفحة…';
+    function finish(msg){
+      btn.disabled=false;btn.textContent=original;
+      var status=$('readyQStatus');
+      if(status&&msg)status.textContent=msg;
+    }
+    function render(){
+      try{
+        var w=img.naturalWidth||1100,h=img.naturalHeight||1555;
+        var canvas=document.createElement('canvas');
+        canvas.width=w;canvas.height=h;
+        var ctx=canvas.getContext('2d');
+        ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);
+        ctx.drawImage(img,0,0,w,h);
+        // الحل على طبقة مستقلة حتى تمسح الممحاة الحبر وحده
+        // ولا تمسح صورة الصفحة تحتها
+        var ink=document.createElement('canvas');
+        ink.width=w;ink.height=h;
+        var inkCtx=ink.getContext('2d');
+        pageStrokes(page).forEach(function(stroke){
+          drawStroke(inkCtx,stroke,w,h);
+        });
+        ctx.drawImage(ink,0,0);
+        var data=modelPins(state.model);
+        var marks=data.marks.filter(function(x){return x.page===page;});
+        var notes=data.notes.filter(function(x){return x.page===page;});
+        var r=w*.034;
+        function pin(x,y,fill,glyph,glyphColor){
+          ctx.save();
+          ctx.shadowColor='rgba(0,0,0,.35)';
+          ctx.shadowBlur=r*.28;ctx.shadowOffsetY=r*.09;
+          ctx.beginPath();ctx.arc(x,y,r*1.14,0,Math.PI*2);
+          ctx.fillStyle='#fff';ctx.fill();
+          ctx.shadowColor='transparent';ctx.shadowBlur=0;
+          ctx.shadowOffsetY=0;
+          ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+          ctx.fillStyle=fill;ctx.fill();
+          ctx.fillStyle=glyphColor;
+          ctx.font='bold '+(r*1.05)+'px Tahoma,Arial,sans-serif';
+          ctx.textAlign='center';ctx.textBaseline='middle';
+          ctx.fillText(glyph,x,y+r*.04);
+          ctx.restore();
+        }
+        marks.forEach(function(mark){
+          pin(mark.x*w,mark.y*h,'#f59e0b','★','#111827');
+        });
+        notes.forEach(function(note){
+          var x=note.x*w,y=note.y*h;
+          pin(x,y,'#1d4ed8','✎','#fff');
+          if(!note.text)return;
+          // نص الملاحظة في صندوق جنب علامتها حتى لا يضيع بالتنزيل
+          ctx.save();
+          var fs=Math.max(20,r*.62);
+          ctx.font='bold '+fs+'px Tahoma,Arial,sans-serif';
+          var maxW=w*.4,pad=fs*.55,lineH=fs*1.45;
+          var lines=wrapTextLines(ctx,note.text,maxW);
+          var textW=0;
+          lines.forEach(function(line){
+            textW=Math.max(textW,ctx.measureText(line).width);
+          });
+          var boxW=textW+pad*2,boxH=lines.length*lineH+pad*1.4;
+          var boxX=x>w/2?x-r*1.5-boxW:x+r*1.5;
+          var boxY=Math.max(8,Math.min(h-boxH-8,y-boxH/2));
+          boxX=Math.max(8,Math.min(w-boxW-8,boxX));
+          ctx.beginPath();
+          if(ctx.roundRect)ctx.roundRect(boxX,boxY,boxW,boxH,fs*.5);
+          else ctx.rect(boxX,boxY,boxW,boxH);
+          ctx.fillStyle='rgba(255,255,255,.95)';ctx.fill();
+          ctx.strokeStyle='#1d4ed8';ctx.lineWidth=Math.max(2,fs*.09);
+          ctx.stroke();
+          ctx.fillStyle='#111827';
+          ctx.direction='rtl';ctx.textAlign='right';
+          ctx.textBaseline='top';
+          lines.forEach(function(line,i){
+            ctx.fillText(line,boxX+boxW-pad,boxY+pad*.7+i*lineH);
+          });
+          ctx.restore();
+        });
+        var hasAny=marks.length||notes.length||pageStrokes(page).length;
+        canvas.toBlob(function(blob){
+          if(!blob){finish('ما ضبط تنزيل الصفحة، حاول مرة ثانية');return;}
+          var url=URL.createObjectURL(blob);
+          var a=document.createElement('a');
+          a.href=url;
+          a.download=MODELS[state.model].name+' - صفحة '+page+
+            (hasAny?' بعلاماتي':'')+'.png';
+          document.body.appendChild(a);a.click();a.remove();
+          setTimeout(function(){URL.revokeObjectURL(url);},4000);
+          finish(hasAny?'نزلت الصفحة بعلاماتك ✓':
+            'ما فيه علامات أو حل على هذي الصفحة، نزلتها كما هي');
+        },'image/png');
+      }catch(e){
+        finish('ما ضبط تنزيل الصفحة، حاول مرة ثانية');
+      }
+    }
+    if(img.complete&&img.naturalWidth)render();
+    else{
+      img.addEventListener('load',render,{once:true});
+      img.addEventListener('error',function(){
+        finish('ما ضبط تنزيل الصفحة، حاول مرة ثانية');
+      },{once:true});
+    }
+  }
+  var downloadMarkedBtn=$('readyDownloadMarked');
+  if(downloadMarkedBtn)
+    downloadMarkedBtn.addEventListener('click',downloadMarkedPage);
+
   toggleBtn.addEventListener('click',function(){
     state.answersShown=!state.answersShown;
     answersPane.hidden=!state.answersShown;

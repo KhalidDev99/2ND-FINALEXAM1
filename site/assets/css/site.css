@@ -577,3 +577,6 @@ body:has(#view-subject-chemistry-ready-solve.active) .ai-fab{display:inline-flex
 div.shared-item{cursor:default}
 .shared-copy{width:100%;margin-top:12px}
 .shared-account{display:block;margin-inline:auto}
+
+/* تنزيل بعلامات الطالب: حالة التجهيز على زر التنزيل نفسه */
+.lesson-download.is-busy,.download-all.is-busy,.download-menu-panel a.is-busy{opacity:.72;pointer-events:none}
