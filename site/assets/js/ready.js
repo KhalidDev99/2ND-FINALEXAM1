@@ -696,9 +696,21 @@
   function clampZoom(z){return Math.min(3.5,Math.max(0.7,z));}
   // fx,fy: نقطة التثبيت كنسبة من عرض الصفحات وارتفاعها،
   // وanchorX,anchorY: مكانها داخل إطار العرض، فتبقى تحت الإصبعين.
+  // صفحات النموذج بأعلى نسخة موجودة أصلاً (لا نسخة أصغر منها)،
+  // وعند التكبير تُحمّل الصفحات الكسولة فوراً وتُفك بأولوية عالية
+  // حتى لا تظهر مغبشة أو فارغة وهي مكبّرة.
+  function eagerLoadPages(kind){
+    stackOf(kind).querySelectorAll('img').forEach(function(img){
+      img.loading='eager';
+      img.draggable=false;
+      if('fetchPriority' in img)img.fetchPriority='high';
+      if(img.decode)img.decode().catch(function(){});
+    });
+  }
   function commitZoom(kind,newZoom,fx,fy,anchorX,anchorY){
     var vp=vpOf(kind),stack=stackOf(kind);
     newZoom=clampZoom(newZoom);
+    if(newZoom>1.01)eagerLoadPages(kind);
     stack.style.transform='';
     stack.classList.remove('is-gesturing');
     if(kind==='q')state.qZoom=newZoom;else state.aZoom=newZoom;
@@ -832,6 +844,7 @@
     }
     // --- تكبير بإصبعين: تحويل فقط أثناء الحركة، وتثبيت عند الرفع ---
     function startPinch(){
+      eagerLoadPages(kind);
       var m=metrics[kind]||measure(kind);
       if(!m)return false;
       var t=twoPointers();
@@ -866,6 +879,9 @@
         p.midX-p.vrLeft,p.midY-p.vrTop);
     }
 
+    // لا سحب أصلي للصورة أبداً: الشبح كان يسرق حركة الماوس فيلغي
+    // تحريك الصفحات المكبّرة. التحريك هنا بالمؤشر فقط.
+    vp.addEventListener('dragstart',function(e){e.preventDefault();});
     vp.addEventListener('pointerdown',function(e){
       if(e.pointerType==='mouse'&&e.button!==0)return;
       if(e.target.closest&&e.target.closest('.ready-text-wrap'))return;
@@ -919,7 +935,9 @@
         e.preventDefault();
       }else{
         startPan({x:e.clientX,y:e.clientY});
-        if(e.pointerType!=='mouse')e.preventDefault();
+        // الماوس أيضاً: منع السحب الأصلي والتحديد حتى تتحرك
+        // الصفحات المكبّرة مع المؤشر.
+        e.preventDefault();
       }
     });
     vp.addEventListener('pointermove',function(e){

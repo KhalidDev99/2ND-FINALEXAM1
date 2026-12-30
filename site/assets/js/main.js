@@ -3,6 +3,16 @@
 // لا يوضع أي مفتاح API أو سر في الموقع إطلاقاً؛ المفتاح يعيش في الـ Worker فقط.
 const AI_WORKER_URL = "https://final-exam-ai.oojigamer763.workers.dev";
 
+// لا تُسحب أي صورة في الموقع سحباً أصلياً: شبح السحب كان يسرق
+// حركة الماوس فيمنع تحريك الصورة المكبّرة في العارض ونماذج
+// اختبار جاهز وصور الدروس. الضغط والتحريك بالمؤشر فقط.
+document.querySelectorAll('img').forEach(function(img){img.draggable=false;});
+document.addEventListener('dragstart',function(e){
+  if(e.target&&e.target.closest&&
+     e.target.closest('img,.image-lightbox,.ready-viewport,[data-zoom-image]'))
+    e.preventDefault();
+});
+
 // جدول الاختبارات هو القسم الوحيد المنبثق داخل الصفحة الرئيسية:
 // الضغط يمدّه لأسفل ويدفع بقية الأقسام، والضغط مرة ثانية يطويه.
 document.querySelectorAll('.acc-head').forEach(function(head){
@@ -159,7 +169,7 @@ function loadQuizFor(viewId){
   var bank=TEST_BANKS[viewId];
   if(!bank)return;
   loadScript(bank).catch(function(){});
-  loadScript('assets/js/quiz.js?v=20261230-downloads1').catch(function(){
+  loadScript('assets/js/quiz.js?v=20261230-multitype2').catch(function(){
     var avail=document.getElementById(TEST_AVAIL[viewId]);
     if(avail)avail.textContent=
       'ما قدرنا نحمّل الاختبار، تأكد من النت وارجع ادخل الصفحة مرة ثانية.';
@@ -185,7 +195,7 @@ viewShownHooks.push(loadQuizFor);
 // النماذج أو صفحة حلّها، وصور الإجابات لا تُطلب إلا بعد إظهارها.
 function loadReadyFor(viewId){
   if(viewId==='view-subject-chemistry-ready-all'||viewId==='view-subject-chemistry-ready-choice'||viewId==='view-subject-chemistry-ready-solve'){
-    loadScript('assets/js/ready.js?v=20261230-downloads1').catch(function(){});
+    loadScript('assets/js/ready.js?v=20261230-zoompan1').catch(function(){});
   }
 }
 viewShownHooks.push(loadReadyFor);
@@ -195,7 +205,7 @@ document.addEventListener('click',function(e){
   if(!btn)return;
   e.preventDefault();e.stopPropagation();
   btn.setAttribute('aria-busy','true');
-  loadScript('assets/js/ready.js?v=20261230-downloads1').then(function(){
+  loadScript('assets/js/ready.js?v=20261230-zoompan1').then(function(){
     btn.removeAttribute('aria-busy');btn.click();
   }).catch(function(){btn.removeAttribute('aria-busy');});
 },true);
@@ -207,7 +217,7 @@ if(initialView){loadQuizFor(initialView.id);loadReadyFor(initialView.id);}
 // صورة أو تكبيرها، ثم تُعاد الضغطة نفسها بعد وصوله.
 var aiLoaded=false;
 function ensureAI(){
-  return loadScript('assets/js/ai.js?v=20261229-fixall1').then(function(){aiLoaded=true;});
+  return loadScript('assets/js/ai.js?v=20261230-zoompan1').then(function(){aiLoaded=true;});
 }
 document.addEventListener('click',function(e){
   if(aiLoaded||!e.target.closest)return;
@@ -321,7 +331,7 @@ try{localStorage.removeItem('finalExamDesignV4')}catch(e){}
   var accountPromise=null;
   window.__ensureAccount=function(){
     if(!accountPromise){
-      accountPromise=loadScript('assets/js/account.js?v=20261230-downloads1')
+      accountPromise=loadScript('assets/js/account.js?v=20261230-zoompan1')
         .catch(function(e){accountPromise=null;throw e;});
     }
     return accountPromise;

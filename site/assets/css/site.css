@@ -605,3 +605,16 @@ div.shared-item{cursor:default}
 
 /* تنزيل بعلامات الطالب: حالة التجهيز على زر التنزيل نفسه */
 .lesson-download.is-busy,.download-all.is-busy,.download-menu-panel a.is-busy{opacity:.72;pointer-events:none}
+
+/* تحريك الصورة المكبرة بالماوس واللمس: لا سحب أصلي ولا تحديد،
+   واللمس كله لمعالج التحريك والتكبير في العارض ونماذج اختبار
+   جاهز. صور الدروس في الصفحة بلا touch-action حتى يمرّر الطالب
+   الصفحة بإصبعه فوقها كالمعتاد. */
+.lesson-image-open img,.quiz-diagram img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lightbox-scroll,.lightbox-image-btn,.lightbox-image-btn img,.ready-viewport,.ready-page img{touch-action:none}
+.lightbox-image-btn img,.ready-page img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;image-rendering:-webkit-optimize-contrast}
+.quiz-group>legend+.quiz-hint{margin:0 0 11px}
+/* بلا will-change على زر الصورة: الطبقة المثبتة كانت تُرسم بمقياسها
+   الأول ثم تُمدد فتغبش عند التكبير، وبدونها يعيد المتصفح رسم
+   الأصلية عالية الجودة بمقياس التكبير نفسه فتبقى حادة. */
+.lightbox-image-btn{will-change:auto}

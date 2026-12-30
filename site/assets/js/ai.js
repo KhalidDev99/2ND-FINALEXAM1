@@ -1386,6 +1386,11 @@
   var lightboxReturnFocus=null;
   var lightboxToken=0;
   var lightboxFull=null;
+  var lbFullState=''; // '' لم تُطلب بعد، loading تُحمّل، done وصلت الأصلية
+  // الصورة لا تُسحب سحباً أصلياً أبداً: الشبح كان يسرق حركة الماوس
+  // فيلغي التحريك المكبّر. التحريك هنا بالمؤشر فقط.
+  lightboxImage.draggable=false;
+  lightbox.addEventListener('dragstart',function(e){e.preventDefault();});
   function closeLightbox(){
     lightbox.hidden=true;
     lightbox.classList.remove('zoomed');
@@ -1411,9 +1416,14 @@
       lightboxFull=full;
       lightboxToken++;
       lightboxImage.alt=img.alt;
+      lbFullState='';
       lightbox.classList.remove('zoomed');
       if(window.__lightboxResetZoom)window.__lightboxResetZoom();
       lightbox.hidden=false;
+      // الأصلية عالية الجودة تُطلب فور فتح العارض (لا قبل فتحه،
+      // حتى يبقى تصفح الدروس خفيفاً)، وتُبدَّل مكان نسخة العرض
+      // لحظة وصولها، فإذا كبّر الطالب وجدها حادة لا مغبشة.
+      lbLoadFull();
       document.body.classList.add('lightbox-open');
       lightboxReturnFocus=btn;
       lightboxClose.focus();
@@ -1433,11 +1443,24 @@
     lightbox.classList.toggle('zoomed',lbScale>1.01);
     var reset=document.getElementById('lightboxZoomReset');
     if(reset)reset.textContent=Math.round(lbScale*100).toLocaleString('ar-EG')+'٪';
-    if(lbScale>1.01&&lightboxFull&&lightboxImage.src!==lightboxFull){
-      var token=lightboxToken,full=lightboxFull,pre=new Image();
-      pre.onload=function(){if(token===lightboxToken)lightboxImage.src=full;};
-      pre.src=full;
+    if(lbScale>1.01)lbLoadFull();
+  }
+  function lbLoadFull(){
+    if(!lightboxFull||lbFullState==='loading'||lbFullState==='done')return;
+    if(lightboxImage.getAttribute('src')===lightboxFull){
+      lbFullState='done';return;
     }
+    lbFullState='loading';
+    var token=lightboxToken,full=lightboxFull,pre=new Image();
+    pre.decoding='async';
+    if('fetchPriority' in pre)pre.fetchPriority='high';
+    pre.onload=function(){
+      if(token!==lightboxToken)return;
+      lbFullState='done';
+      lightboxImage.src=full;
+    };
+    pre.onerror=function(){if(token===lightboxToken)lbFullState='';};
+    pre.src=full;
   }
   function lbReset(){lbScale=1;lbX=0;lbY=0;lbApply();}
   function lbZoomAt(factor,cx,cy){
@@ -1466,8 +1489,12 @@
     lightboxScroll.addEventListener(name,function(e){e.preventDefault();},{passive:false});
   });
   lightboxScroll.addEventListener('pointerdown',function(e){
+    if(e.pointerType==='mouse'&&e.button!==0)return;
     if(e.target.closest&&e.target.closest('.lightbox-bar'))return;
-    lightboxScroll.setPointerCapture(e.pointerId);
+    // منع سحب الصورة الأصلي وتحديدها بالماوس حتى تتحرك المكبّرة
+    // مع المؤشر بدل شبح السحب.
+    if(e.pointerType==='mouse')e.preventDefault();
+    try{lightboxScroll.setPointerCapture(e.pointerId);}catch(err){}
     lbPointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(lbPointers.size===2){
       var pts=Array.from(lbPointers.values());

@@ -659,7 +659,7 @@
     };
     if(window.__readyAccount)open();
     else if(window.__loadScript)
-      window.__loadScript('assets/js/ready.js?v=20261230-downloads1').then(open).catch(function(){});
+      window.__loadScript('assets/js/ready.js?v=20261230-zoompan1').then(open).catch(function(){});
   }
   function savedGroupButton(g){
     var row=document.createElement('div');row.className='my-list-row';

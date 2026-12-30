@@ -395,8 +395,32 @@
 
   // تسجيل الاختبارات دون تحميل بنوكها: البنك يُجلب عند أول دخول لصفحته
   var quizRegistry={};
+  // قاعدة أنواع الأسئلة من أول ضغطة، حتى قبل وصول بنك المادة:
+  // صح وخطأ واختيارات وكتابة تجتمع اثنين أو ثلاثة، و«جميع أنواع
+  // الأسئلة» و«جميع الأسئلة حتى المتشابهة» و«نسخ لصق» كل وحدة لحالها
+  // لا تجتمع مع نوع محدد لأنها تشمله أصلاً، ولا يبقى الاختيار فارغاً.
+  function attachTypeExclusivity(prefix){
+    document.querySelectorAll('input[name="'+prefix+'Type"]').forEach(function(input){
+      if(input.dataset.typeRule)return;
+      input.dataset.typeRule='1';
+      input.addEventListener('change',function(){
+        var exclusive=['copy','types','all'];
+        var all=document.querySelectorAll('input[name="'+prefix+'Type"]');
+        if(input.checked){
+          all.forEach(function(other){
+            if(other===input)return;
+            if(exclusive.indexOf(input.value)!==-1||
+               exclusive.indexOf(other.value)!==-1)other.checked=false;
+          });
+        }else if(!document.querySelector('input[name="'+prefix+'Type"]:checked')){
+          input.checked=true;
+        }
+      });
+    });
+  }
   function registerQuiz(cfg){
     quizRegistry[cfg.viewId]={cfg:cfg,state:'idle'};
+    attachTypeExclusivity(cfg.prefix);
   }
   function ensureQuiz(viewId){
     var entry=quizRegistry[viewId];
@@ -445,22 +469,50 @@
   // المتشابه، و«جميع الأسئلة حتى المتشابهة» كل الأسئلة بكل صيغها.
   // تُحسب مرة واحدة عند تحميل البنك، وتتحدث العروض في refreshSetup.
   var fileCounts=BANK.map(function(f){
-    var infos={},byType=[{},{},{}];
+    var infos={},byType=[{},{},{}],infoTypes={};
     f.q.forEach(function(q){
       infos[q[0]]=1;
       if(byType[q[1]])byType[q[1]][q[0]]=1;
+      if(!infoTypes[q[0]])infoTypes[q[0]]={};
+      infoTypes[q[0]][q[1]]=1;
     });
     return{
       all:f.q.length,
       infos:Object.keys(infos).length,
-      byType:byType.map(function(m){return Object.keys(m).length;})
+      byType:byType.map(function(m){return Object.keys(m).length;}),
+      infoTypes:Object.keys(infoTypes).map(function(k){return infoTypes[k];})
     };
   });
-  function countForType(fi,type){
-    var c=fileCounts[fi];
-    if(type==='all')return c.all;
-    if(type==='types'||type==='copy')return c.infos;
-    return c.byType[Number(type)]||0;
+  // أنواع الأسئلة اختيار متعدد: صح وخطأ واختيارات وكتابة تجتمع اثنين
+  // أو ثلاثة، و«جميع أنواع الأسئلة» و«جميع الأسئلة حتى المتشابهة»
+  // و«نسخ لصق» خيارات منفردة لا تجتمع مع نوع محدد لأنها تشمله.
+  function selectedTypeValues(){
+    var values=[];
+    document.querySelectorAll('input[name="'+p+'Type"]:checked')
+      .forEach(function(el){values.push(el.value);});
+    return values;
+  }
+  function typeMode(){
+    var values=selectedTypeValues();
+    if(values.indexOf('copy')!==-1)return 'copy';
+    if(values.indexOf('all')!==-1)return 'all';
+    if(values.indexOf('types')!==-1)return 'types';
+    return 'specific';
+  }
+  function specificTypes(){
+    return selectedTypeValues()
+      .filter(function(v){return v==='0'||v==='1'||v==='2';})
+      .map(Number);
+  }
+  function countForType(fi){
+    var c=fileCounts[fi],mode=typeMode();
+    if(mode==='all')return c.all;
+    if(mode==='types'||mode==='copy')return c.infos;
+    var types=specificTypes(),n=0;
+    c.infoTypes.forEach(function(set){
+      if(types.some(function(t){return set[t];}))n++;
+    });
+    return n;
   }
   var groupChips=$(p+'GroupChips'),groupCountEls=[];
   groupNames.forEach(function(name,i){
@@ -533,17 +585,16 @@
     return{fi:Number(parts[0]),info:Number(parts[1])};
   }
   function refreshScopeCounts(){
-    var type=radioValue(p+'Type');
     groupNames.forEach(function(name,i){
       var n=0;
       BANK.forEach(function(f,fi){
-        if(f.k===name)n+=countForType(fi,type);
+        if(f.k===name)n+=countForType(fi);
       });
       groupCountEls[i].textContent=toAr(n)+' سؤالاً';
     });
     pictureOptions.forEach(function(opt,fi){
       if(opt)opt.textContent=
-        BANK[fi].p+' ('+toAr(countForType(fi,type))+' سؤالاً)';
+        BANK[fi].p+' ('+toAr(countForType(fi))+' سؤالاً)';
     });
   }
 
@@ -609,7 +660,7 @@
   // يقتصر على صيغته، و«جميع أنواع الأسئلة» يجمع الصيغ كلها ليختار منها
   // صيغة واحدة لكل معلومة.
   function infoGroups(){
-    var type=radioValue(p+'Type');
+    var mode=typeMode(),types=specificTypes();
     var groups=[];
     // سؤال بعينه يجي بصيغته الأصلية فقط مهما كان نوع الأسئلة المختار،
     // فلا يُحوَّل اختياراته إلى صح وخطأ ولا كتابته إلى خيارات.
@@ -624,7 +675,7 @@
     selectedFiles().forEach(function(fi){
       var file=BANK[fi],byInfo={};
       file.q.forEach(function(q){
-        if(type!=='all'&&type!=='types'&&q[1]!==Number(type))return;
+        if(mode==='specific'&&types.indexOf(q[1])===-1)return;
         if(!byInfo[q[0]])byInfo[q[0]]=[];
         byInfo[q[0]].push(q);
       });
@@ -642,7 +693,7 @@
   // الأسئلة كتابة كما هي ولا اختيارات محوّلة أبداً.
   var COPY_KIND_NAMES={tf:'صح وخطأ',term:'ضع المصطلح',write:'كتابة / فراغات',mcq:'خيارات',eq:'معادلات'};
   var COPY_KIND_ORDER=['tf','term','write','mcq','eq'];
-  function isCopy(){return !!cfg.copyPaste&&radioValue(p+'Type')==='copy';}
+  function isCopy(){return !!cfg.copyPaste&&typeMode()==='copy';}
   var copyCache={};
   function copyOriginals(fi){
     if(copyCache[fi])return copyCache[fi];
@@ -835,7 +886,7 @@
   function availCount(){
     if(selectedQuestion())return 1;
     if(isCopy())return copyPlan().total;
-    if(radioValue(p+'Type')!=='all')return infoGroups().length;
+    if(typeMode()!=='all')return infoGroups().length;
     var n=0;
     selectedFiles().forEach(function(fi){n+=BANK[fi].q.length;});
     return n;
@@ -898,6 +949,9 @@
             :'.');
     $(p+'Start').disabled=avail===0||wanted<0;
   }
+  // الخيارات الشاملة منفردة: القاعدة مربوطة من registerQuiz قبل
+  // تحميل البنك، وهنا تأكيد فقط دون تكرار المعالج.
+  attachTypeExclusivity(p);
   document.querySelectorAll('#'+p+'Setup input,#'+p+'Setup select').forEach(function(el){
     el.addEventListener('change',refreshSetup);
   });
@@ -935,7 +989,7 @@
     if(isCopy())return buildCopyQuiz();
     var wanted=wantedCount(availCount());
     if(wanted<0)wanted=0;
-    if(radioValue(p+'Type')==='all'){
+    if(typeMode()==='all'){
       // جميع الأسئلة حتى المتشابهة: كل الصيغ مع تغيير سياق السؤال، أي جميع
       // الأسئلة المتشابهة وغير المتشابهة، فقد تتكرر المعلومة الواحدة
       // بصيغة مختلفة. تُوزَّع الصيغ الثلاث بالتناوب عند الاختيار حتى
@@ -992,36 +1046,66 @@
     // الواحد صيغته ثابتة، و«جميع أنواع الأسئلة» تُوزَّع فيه الصيغ الثلاث
     // بالتناوب على المعلومات متعددة الصيغ حتى تظهر الأنواع كلها حتى في
     // الاختبار القصير، ثم تُخلط مرتبة العرض.
-    var type=radioValue(p+'Type');
+    var mode=typeMode();
     var allGroups=infoGroups();
     var take=wanted>0?Math.min(wanted,allGroups.length):allGroups.length;
-    var selected;
-    if(cfg.originalOrder){
-      // الرياضيات بترتيب صفحاتها وأسئلتها الأصلي كما هي؛ وإن طلب عدداً
-      // أقل من المتاح تُنتقى أسئلة عشوائية ثم تُعرض بترتيبها الأصلي.
-      if(take>=allGroups.length)selected=allGroups.slice();
-      else{
-        var picked={};
-        shuffle(allGroups.map(function(g,i){return i;})).slice(0,take)
-          .forEach(function(i){picked[i]=1;});
-        selected=allGroups.filter(function(g,i){return picked[i];});
+    var allowed=mode==='types'?[0,1,2]:specificTypes();
+    if(allowed.length<2){
+      var singleSelected;
+      if(cfg.originalOrder){
+        // الرياضيات بترتيب صفحاتها وأسئلتها الأصلي كما هي؛ وإن طلب عدداً
+        // أقل من المتاح تُنتقى أسئلة عشوائية ثم تُعرض بترتيبها الأصلي.
+        if(take>=allGroups.length)singleSelected=allGroups.slice();
+        else{
+          var picked={};
+          shuffle(allGroups.map(function(g,i){return i;})).slice(0,take)
+            .forEach(function(i){picked[i]=1;});
+          singleSelected=allGroups.filter(function(g,i){return picked[i];});
+        }
+      }else{
+        singleSelected=shuffle(allGroups.slice()).slice(0,take);
       }
-    }else{
-      selected=shuffle(allGroups.slice()).slice(0,take);
-    }
-    if(type!=='types'){
-      return selected.map(function(g){
+      return singleSelected.map(function(g){
         var q=g.variants[Math.floor(Math.random()*g.variants.length)];
         return makeItem(g.file,q);
       });
     }
-    var typeCycle=shuffle([0,1,2]),flexIndex=0,items=[];
-    selected.forEach(function(g){
+    // اختيار نوعين أو ثلاثة (أو جميع الأنواع): كل نوع مختار يظهر فعلاً
+    // في الاختبار ما دام العدد يكفيه وله أسئلة في النطاق، لا أن يختاره
+    // الطالب ثم يجيه الاختبار كله من نوع واحد بالصدفة. نضمن أولاً
+    // سؤالاً من كل نوع (مفضّلين المعلومة أحادية الصيغة حتى لا نسرق
+    // المعلومة الوحيدة الحاملة لنوع آخر)، وبقية العدد عشوائي كالمعتاد.
+    var pool=allGroups.map(function(g,i){
       var types=[];
-      g.variants.forEach(function(q){if(types.indexOf(q[1])===-1)types.push(q[1]);});
-      var q=null;
-      if(types.length>1){
-        var target=typeCycle[flexIndex++%3];
+      g.variants.forEach(function(q){
+        if(types.indexOf(q[1])===-1)types.push(q[1]);
+      });
+      return{g:g,i:i,types:types,prefer:null,picked:false};
+    });
+    shuffle(pool);
+    var chosen=[];
+    shuffle(allowed.slice()).forEach(function(t){
+      if(chosen.length>=take)return;
+      var candidates=pool.filter(function(e){
+        return !e.picked&&e.types.indexOf(t)!==-1;
+      }).sort(function(a,b){return a.types.length-b.types.length;});
+      if(!candidates.length)return;
+      candidates[0].picked=true;
+      candidates[0].prefer=t;
+      chosen.push(candidates[0]);
+    });
+    pool.forEach(function(e){
+      if(chosen.length<take&&!e.picked){e.picked=true;chosen.push(e);}
+    });
+    if(cfg.originalOrder)chosen.sort(function(a,b){return a.i-b.i;});
+    var typeCycle=shuffle(allowed.slice()),flexIndex=0,items=[];
+    chosen.forEach(function(entry){
+      var g=entry.g,q=null;
+      if(entry.prefer!=null){
+        g.variants.forEach(function(v){if(v[1]===entry.prefer)q=v;});
+      }
+      if(!q&&entry.types.length>1){
+        var target=typeCycle[flexIndex++%typeCycle.length];
         g.variants.forEach(function(v){if(v[1]===target)q=v;});
       }
       if(!q)q=g.variants[Math.floor(Math.random()*g.variants.length)];
@@ -1092,7 +1176,7 @@
     var img=document.createElement('img');
     img.src=window.__asset?window.__asset(d.image):d.image;
     img.alt='صورة زهرة غير محلولة، عليها أرقام من ١ إلى ٩ على أماكن الإجابة';
-    img.width=851;img.height=563;
+    img.width=851;img.height=563;img.draggable=false;
     stage.appendChild(img);
     var pinBtns=pins.map(function(pin,i){
       var btn=document.createElement('button');
@@ -1155,7 +1239,7 @@
     var solvedImg=document.createElement('img');
     solvedImg.src=window.__asset?window.__asset(d.solvedImage):d.solvedImage;
     solvedImg.alt='صورة تركيب الزهرة المحلولة بأسماء أجزائها';
-    solvedImg.width=851;solvedImg.height=563;
+    solvedImg.width=851;solvedImg.height=563;solvedImg.draggable=false;
     solvedBox.appendChild(solvedImg);
     diagramBox.appendChild(solvedBox);
 
