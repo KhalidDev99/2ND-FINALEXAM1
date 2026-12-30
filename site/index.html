@@ -24,7 +24,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"></noscript>
 <meta name="site-version" content="20261230-physterm3">
-<link rel="stylesheet" href="assets/css/site.css?v=20261230-phylaws2">
+<link rel="stylesheet" href="assets/css/site.css?v=20261230-phylaws3">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M6 10l6 6 6-6"/><path d="M4 21h16"/></symbol><symbol id="i-go" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol></svg>
@@ -317,6 +317,36 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
         <p class="laws-feedback" id="physLawsFeedback" aria-live="polite"></p>
         <p class="quiz-explain" id="physLawsExplain" hidden></p>
       </div>
+    </div>
+    <div class="laws-lists" id="physLawsLists">
+      <h2>قوانين الفيزياء مقسمة</h2>
+      <p>عشرة قوانين، وهي فقط قوانين المعادلات اللي انحلت بها مسائل معادلات الملخص، مقسمة نفس تقسيم الدروس.</p>
+      <p><a class="laws-pdf" href="assets/physics/physics-laws.pdf?v=20261230-phylaws3" target="_blank" rel="noopener">نزّل قوانين الفيزياء PDF — صفحة واحدة للمراجعة</a></p>
+      <h3>الجاذبية</h3>
+      <ul class="laws-list">
+        <li><strong>قانون الجذب العام لنيوتن</strong> <span class="laws-formula" dir="ltr">F = G × (m1 m2 ÷ r²)</span><br>الوحدة: القوة F وحدتها N، وثابت الجذب العام G = 6.67×10⁻¹¹ N.m²/kg²، والكتلة m وحدتها kg، والمسافة r وحدتها m<br>متى تجيبه: لو جاك سؤال عن قوة الجاذبية بين جسمين وعطاك كتلتيهما والمسافة بين مركزيهما، تجيب هذا القانون وتعوض.</li>
+      </ul>
+      <h3>الحركة الدورانية</h3>
+      <ul class="laws-list">
+        <li><strong>علاقة السرعة الخطية بالسرعة الزاوية</strong> <span class="laws-formula" dir="ltr">v = r ω ، ω = v ÷ r</span><br>الوحدة: السرعة v وحدتها m/s، والسرعة الزاوية ω وحدتها rad/s، ونصف القطر r وحدته m<br>متى تجيبه: لو جاك سؤال عن السرعة الزاوية لجسم يدور وعطاك سرعته الخطية ونصف قطر دورانه، تجيب ω = v ÷ r. ولو طلب السرعة الخطية وعطاك الزاوية ونصف القطر، تجيب v = r ω.</li>
+        <li><strong>قانون العزم</strong> <span class="laws-formula" dir="ltr">τ = F l ، l = τ ÷ F</span><br>الوحدة: العزم τ وحدته N.m، والقوة F وحدتها N، وذراع القوة l وحدته m<br>متى تجيبه: لو جاك سؤال عن العزم وعطاك القوة وذراعها، تجيب τ = F l. ولو عطاك العزم وأكبر قوة وطلب طول ذراع القوة، تجيب l = τ ÷ F.</li>
+        <li><strong>علاقة نصف القطر بالتسارع والتسارع الزاوي</strong> <span class="laws-formula" dir="ltr">r = a ÷ α ، القطر = 2r</span><br>الوحدة: نصف القطر والقطر وحدتهما m، والتسارع a وحدته m/s²، والتسارع الزاوي α وحدته rad/s²<br>متى تجيبه: لو جاك سؤال عن قطر إطار أو نصف قطره وعطاك التسارع والتسارع الزاوي، تجيب r = a ÷ α ثم تضرب في 2 للقطر.</li>
+      </ul>
+      <h3>الزخم وحفظه</h3>
+      <ul class="laws-list">
+        <li><strong>قانون حفظ الزخم</strong> <span class="laws-formula" dir="ltr">m1 v1 + m2 v2 = (m1 + m2) v'1,2</span><br>الوحدة: السرعة النهائية المشتركة v'1,2 وحدتها m/s، والكتلة m وحدتها kg، والسرعة v وحدتها m/s<br>متى تجيبه: لو جاك سؤال عن جسم يتحرك ويمسك به جسم ساكن أو يلتحمان ويتحركان معاً وطلب السرعة بعد الالتحام، تجيب قانون حفظ الزخم.</li>
+        <li><strong>قانون الزخم</strong> <span class="laws-formula" dir="ltr">p = m v ، v = p ÷ m</span><br>الوحدة: الزخم p وحدته kg.m/s، والكتلة m وحدتها kg، والسرعة v وحدتها m/s<br>متى تجيبه: لو جاك سؤال عن مقدار زخم جسم وعطاك كتلته وسرعته، تجيب p = m v، وحوّل km/h إلى m/s بالقسمة على 3.6 أولاً. ولو عطاك الزخم والكتلة وطلب السرعة، تجيب v = p ÷ m.</li>
+      </ul>
+      <h3>الشغل والطاقة والآلات البسيطة</h3>
+      <ul class="laws-list">
+        <li><strong>قانون الشغل</strong> <span class="laws-formula" dir="ltr">W = F d</span><br>الوحدة: الشغل W وحدته J، والقوة F وحدتها N، والإزاحة d وحدتها m<br>متى تجيبه: لو جاك سؤال عن مقدار الشغل المبذول وعطاك القوة والمسافة اللي تحركها الجسم باتجاهها، تجيب W = F d.</li>
+        <li><strong>قانون القدرة</strong> <span class="laws-formula" dir="ltr">P = W ÷ t ، P = F d ÷ t</span><br>الوحدة: القدرة P وحدتها W وهي تساوي J/s، وتحوّل إلى kW بالقسمة على 1000، والزمن t وحدته s<br>متى تجيبه: لو جاك سؤال عن قدرة محرك أو آلة وعطاك الشغل أو القوة والمسافة والزمن، تجيب P = W ÷ t.</li>
+      </ul>
+      <h3>الطاقة وحفظها</h3>
+      <ul class="laws-list">
+        <li><strong>قانون الطاقة الحركية</strong> <span class="laws-formula" dir="ltr">KE = ½ m v²</span><br>الوحدة: الطاقة الحركية KE وحدتها J، والكتلة m وحدتها kg، والسرعة v وحدتها m/s<br>متى تجيبه: لو جاك سؤال عن طاقة حركة جسم وعطاك كتلته وسرعته، تجيب KE = ½ m v²، وانتبه تربّع السرعة.</li>
+        <li><strong>الشغل يساوي التغير في الطاقة الحركية</strong> <span class="laws-formula" dir="ltr">W = ΔKE = KEf - KEi</span><br>الوحدة: الشغل W والطاقة الحركية KE وحدتهما J<br>متى تجيبه: لو جاك سؤال عن الشغل المبذول لزيادة سرعة جسم وعطاك كتلته وسرعتيه الابتدائية والنهائية، احسب طاقتي الحركة بقانون الطاقة الحركية ثم اطرح الابتدائية من النهائية.</li>
+      </ul>
     </div>
   </div>
 
@@ -5042,7 +5072,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
   </form>
 </section>
 
-<script src="assets/js/main.js?v=20261230-phylaws2"></script>
+<script src="assets/js/main.js?v=20261230-phylaws3"></script>
 <script src="assets/js/offline.js?v=20261230-offlinedl2" defer></script>
 </body>
 </html>

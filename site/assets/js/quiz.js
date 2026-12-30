@@ -2637,17 +2637,17 @@ var qEl=el('physLawsQuestion'),inEl=el('physLawsInput'),fb=el('physLawsFeedback'
 /* القانون المقبول لكل مسألة بترتيب مسائل المعادلات في البنك،
    وناتج التعويض بوحدته كما في جواب المسألة الأصلي. */
 var LAWS=[
- {law:'F = G × (m1m2 ÷ r²)',accept:['F=G(m1m2/r^2)','F=G*m1*m2/r^2'],ans:['1.22×10⁻⁷ N','1.22e-7','0.000000122']},
- {law:'V = rω',accept:['V=rω','ω=V/r'],ans:['100 rad/s','100']},
- {law:'τ = F l',accept:['τ=Fl','τ=F*l'],ans:['N.m','N·m'],sub:'اكتب وحدة العزم'},
- {law:'τ = F L',accept:['τ=FL','τ=F*L','l=τ/F','L=τ/F'],ans:['0.42 m','0.42']},
- {law:'a = rα',accept:['a=rα','r=a/α'],ans:['0.7 m','0.7']},
- {law:'m1v1 + m2v2 = (m1+m2) v\'1,2',accept:["m1v1+m2v2=(m1+m2)v'1,2","m1v1=(m1+m2)v'1,2"],ans:['0.03 m/s','0.03']},
- {law:'P = m v',accept:['P=mv'],ans:['23200 Kg.m/s','23200']},
- {law:'P = m v',accept:['P=mv','v=P/m'],ans:['10.6 m/s','10.6']},
- {law:'W = F d',accept:['W=Fd'],ans:['28875 J','28875']},
- {law:'P = W ÷ t',accept:['P=W/t','P=Fd/t'],ans:['1150 W','1.15 kW','1150','1.15']},
- {law:'KE = ½ m v²',accept:['KE=½mv^2','KE=0.5mv^2','KE=(1/2)mv^2'],ans:['211750','847000','635250'],all:true}
+ {id:'law-gravity',law:'F = G × (m1 m2 ÷ r²)',accept:['F=G(m1m2/r^2)','F=G*m1*m2/r^2'],ans:['1.22×10⁻⁷ N','1.22e-7','0.000000122']},
+ {id:'law-angular-velocity',law:'v = r ω ، ω = v ÷ r',accept:['v=rω','ω=v/r'],ans:['100 rad/s','100']},
+ {id:'law-torque',law:'τ = F l',accept:['τ=Fl','τ=F*l'],ans:['N.m','N·m'],sub:'اكتب وحدة العزم'},
+ {id:'law-torque',law:'τ = F l ، l = τ ÷ F',accept:['τ=Fl','τ=F*l','l=τ/F'],ans:['0.42 m','0.42']},
+ {id:'law-radius-angular-acceleration',law:'r = a ÷ α ، القطر = 2r',accept:['r=a/α','a=rα'],ans:['0.7 m','0.7']},
+ {id:'law-conservation-momentum',law:'m1 v1 + m2 v2 = (m1 + m2) v\'1,2',accept:["m1v1+m2v2=(m1+m2)v'1,2","m1v1=(m1+m2)v'1,2","v'1,2=m1v1/(m1+m2)"],ans:['0.03 m/s','0.03']},
+ {id:'law-momentum',law:'p = m v',accept:['p=mv'],ans:['23200 kg.m/s','23200'],caseP:'p'},
+ {id:'law-momentum',law:'p = m v ، v = p ÷ m',accept:['p=mv','v=p/m'],ans:['10.6 m/s','10.6'],caseP:'p'},
+ {id:'law-work',law:'W = F d',accept:['W=Fd'],ans:['28875 J','28875']},
+ {id:'law-power',law:'P = W ÷ t ، P = F d ÷ t',accept:['P=W/t','P=Fd/t'],ans:['1150 W','1.15 kW','1150','1.15'],caseP:'P'},
+ {id:'law-kinetic-energy+law-work-kinetic-change',law:'KE = ½ m v² ، W = ΔKE = KEf - KEi',accept:['KE=½mv^2','KE=0.5mv^2','KE=(1/2)mv^2','W=ΔKE','W=KEf-KEi'],ans:['211750','847000','635250'],all:true}
 ];
 function norm(s){
   return String(s||'').toLowerCase()
@@ -2656,7 +2656,9 @@ function norm(s){
     .replace(/[×*·]/g,'').replace(/÷/g,'/').replace(/\s+/g,'')
     .replace(/[()]/g,'').replace(/,/g,'.').replace(/ω/g,'ω').replace(/τ/g,'τ');
 }
-function lawOk(input,accept){
+function lawOk(input,accept,law){
+  if(law&&law.caseP==='p'&&String(input).indexOf('P')>=0)return false;
+  if(law&&law.caseP==='P'&&String(input).indexOf('P')<0)return false;
   var a=norm(input); if(!a)return false;
   return accept.some(function(x){
     var b=norm(x);
@@ -2699,7 +2701,7 @@ function show(){
 function check(){
   var it=items[idx],law=LAWS[idx];
   if(stage===1){
-    if(lawOk(inEl.value,law.accept)){
+    if(lawOk(inEl.value,law.accept,law)){
       stage=2;
       stageEl.textContent='المرحلة الثانية: عوّض القيم';
       labelEl.textContent=law.sub||'عوّض القيم في القانون واكتب الناتج بوحدته';

@@ -768,3 +768,11 @@ div.shared-item{cursor:default}
 .laws-input:focus{outline:2px solid var(--c,#9d8cff);outline-offset:2px}
 .laws-feedback{margin:16px 0 0;font-size:17px;font-weight:bold;line-height:1.9}
 .laws-feedback.ok{color:#3fae72}.laws-feedback.no{color:#e85d75}
+
+.laws-lists{margin:26px 0 8px;line-height:2}
+.laws-lists h2{margin:0 0 6px;font-size:24px}
+.laws-lists h3{margin:22px 0 8px;font-size:20px;color:var(--c,#9d8cff)}
+.laws-list{margin:0;padding-inline-start:22px}
+.laws-list li{margin:0 0 14px}
+.laws-formula{font-weight:bold;unicode-bidi:isolate}
+.laws-pdf{display:inline-block;border:1px solid var(--c,#9d8cff);border-radius:14px;padding:10px 18px;font-weight:bold;color:var(--txt);text-decoration:none}
