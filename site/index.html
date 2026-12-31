@@ -25,9 +25,9 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
 <meta property="og:title" content="الاختبار النهائي · ثاني ثانوي">
 <meta property="og:description" content="موقع لمذاكرة الاختبارات لثاني ثانوي، الفصل الدراسي الأول — ملخصات، اختبارات، ومساعد ذكي.">
 <meta property="og:url" content="https://khaliddev99.github.io/2ND-FINALEXAM1/">
-<meta property="og:image" content="https://khaliddev99.github.io/2ND-FINALEXAM1/assets/og-preview.jpg">
-<meta property="og:image:secure_url" content="https://khaliddev99.github.io/2ND-FINALEXAM1/assets/og-preview.jpg">
-<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image" content="https://khaliddev99.github.io/2ND-FINALEXAM1/assets/og-cover.png">
+<meta property="og:image:secure_url" content="https://khaliddev99.github.io/2ND-FINALEXAM1/assets/og-cover.png">
+<meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="الاختبار النهائي · ثاني ثانوي">
@@ -35,13 +35,13 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="الاختبار النهائي · ثاني ثانوي">
 <meta name="twitter:description" content="موقع لمذاكرة الاختبارات لثاني ثانوي، الفصل الدراسي الأول — ملخصات، اختبارات، ومساعد ذكي.">
-<meta name="twitter:image" content="https://khaliddev99.github.io/2ND-FINALEXAM1/assets/og-preview.jpg">
+<meta name="twitter:image" content="https://khaliddev99.github.io/2ND-FINALEXAM1/assets/og-cover.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap"></noscript>
-<meta name="site-version" content="20261230-physterm3">
-<link rel="stylesheet" href="assets/css/site.css?v=20261230-phylawsai1">
+<meta name="site-version" content="20261231-imgmarkog1">
+<link rel="stylesheet" href="assets/css/site.css?v=20261231-imgmarkog1">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1 1 21 11.5z"/><path d="M8.5 10.5h.01M12 10.5h.01M15.5 10.5h.01"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="M6 10l6 6 6-6"/><path d="M4 21h16"/></symbol><symbol id="i-go" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-back" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol></svg>
@@ -5042,19 +5042,26 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
   <p>جميع الحقوق محفوظة لدى <a href="https://github.com/khaliddev99" target="_blank" rel="noopener noreferrer" dir="ltr">Khaliddev99</a> · <button class="terms-link" type="button" data-go="terms">الشروط والأحكام</button></p>
 </footer>
 
-<!-- عارض تكبير صور الملخصات -->
+<!-- عارض تكبير صور الملخصات: الصورة كبيرة، وزر «علامة» يفعّل
+     وضع النجمة فتُحط بضغطة على مكانها من الصورة نفسها، وزر
+     «ملاحظة» مثل ملاحظات نماذج «اختبار جاهز» تماماً -->
 <div class="image-lightbox" id="imageLightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
   <div class="lightbox-bar">
     <strong id="lightboxTitle"></strong>
+    <span class="lightbox-tools">
+      <button type="button" id="lightboxMarkBtn" aria-pressed="false">★ علامة</button>
+      <button type="button" id="lightboxNoteBtn" aria-pressed="false">✎ ملاحظة</button>
+    </span>
     <span class="lightbox-zoom-controls"><button type="button" id="lightboxZoomOut" aria-label="تصغير الصورة">−</button><button type="button" id="lightboxZoomReset" aria-label="إعادة حجم الصورة">١٠٠٪</button><button type="button" id="lightboxZoomIn" aria-label="تكبير الصورة">+</button></span>
     <button class="lightbox-close" id="lightboxClose" type="button">✕ إغلاق</button>
   </div>
   <div class="lightbox-scroll" id="lightboxScroll" dir="ltr">
-    <button class="lightbox-image-btn" id="lightboxImageBtn" type="button" aria-label="تكبير الصورة أو تصغيرها">
+    <div class="lightbox-image-btn" id="lightboxImageBtn">
       <img id="lightboxImage" alt="" decoding="async" draggable="false">
-    </button>
+    <div class="lightbox-pins" id="lightboxPins"></div>
+    </div>
   </div>
-  <p class="lightbox-hint">قرّب بإصبعين أو عجلة الماوس، واسحب للتحريك، واضغط مرتين للتكبير أو الإعادة</p>
+  <p class="lightbox-hint" id="lightboxHint" aria-live="polite">قرّب بإصبعين أو عجلة الماوس، واسحب للتحريك، واضغط مرتين للتكبير أو الإعادة. وللعلامة: اضغط «★ علامة» ثم اضغط مكان المهم على الصورة</p>
 </div>
 
 <!-- مساعد الذكاء الاصطناعي: زر عائم ولوحة محادثة -->
@@ -5089,7 +5096,7 @@ else d.style.background='#070e1a';}catch(e){d.style.background='#070e1a';}})();
   </form>
 </section>
 
-<script src="assets/js/main.js?v=20261230-phylawsai1"></script>
+<script src="assets/js/main.js?v=20261231-imgmarkog1"></script>
 <script src="assets/js/offline.js?v=20261230-offlinedl2" defer></script>
 </body>
 </html>

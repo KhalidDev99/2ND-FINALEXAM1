@@ -1181,9 +1181,12 @@
         btn.textContent=pair[0]==='mark'?'★':'✎';
         btn.title=pair[0]==='mark'?'علامة مهمة، اضغط لحذفها':(pin.text||'ملاحظة');
         btn.setAttribute('aria-label',btn.title);
-        btn.addEventListener('pointerdown',function(e){e.stopPropagation();});
+        btn.addEventListener('pointerdown',function(e){e.stopPropagation();btn.dataset.tapped='1';});
         btn.addEventListener('click',function(e){
           e.preventDefault();e.stopPropagation();
+          // العلامة تنحط عند الضغط، ونفس الضغطة يصل clickها إلى
+          // النجمة الجديدة فتحذفها فوراً؛ تجاهله لحظة، والتالية تحذف.
+          if(pair[0]==='mark'&&!btn.dataset.tapped&&Date.now()-(pin.createdAt||0)<600)return;
           if(pair[0]==='mark'){
             modelPins(state.model).marks=modelPins(state.model).marks.filter(function(x){return x.id!==pin.id;});
             renderPins(page);notifyChanged();

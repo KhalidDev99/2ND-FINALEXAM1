@@ -1396,9 +1396,263 @@
   var lbFullState=''; // '' لم تُطلب بعد، loading تُحمّل، done وصلت الأصلية
   // الصورة لا تُسحب سحباً أصلياً أبداً: الشبح كان يسرق حركة الماوس
   // فيلغي التحريك المكبّر. التحريك هنا بالمؤشر فقط.
+  // ---------- علامة وملاحظة على صورة الملخص نفسها ----------
+  // نفس تجربة نماذج «اختبار جاهز»: زر «★ علامة» يفعّل الأداة،
+  // والضغطة على مكان الصورة تحط النجمة هناك مباشرة بأي تكبير،
+  // وتقدر تحط أكثر من علامة، والضغط على النجمة يحذفها. «✎ ملاحظة»
+  // تحط ملاحظة بمكانها وتُعدَّل أو تُحذف بالضغط عليها. بحسابك
+  // تنحفظ العلامات والملاحظات عند الخادم داخل قائمة «الملاحظات»
+  // مدخلاً واحداً لمكان الصورة مهما كثرت علاماتها، فيظهر في
+  // «المهمة» و«الملاحظات المسجلة» ويفتح الصورة بعلاماتها.
+  // بدون حساب تنحط العلامة وتبقى ظاهرة في هذه الجلسة فقط.
+  var lightboxPins=document.getElementById('lightboxPins');
+  var lightboxMarkBtn=document.getElementById('lightboxMarkBtn');
+  var lightboxNoteBtn=document.getElementById('lightboxNoteBtn');
+  var lightboxHint=document.getElementById('lightboxHint');
+  var LB_HINT_DEFAULT='قرّب بإصبعين أو عجلة الماوس، واسحب للتحريك، '+
+    'واضغط مرتين للتكبير أو الإعادة. وللعلامة: اضغط «★ علامة» ثم اضغط مكان المهم على الصورة';
+  var lbTool=null; // 'mark' | 'note' | null
+  var lbLesson=null; // {id,title,subject} للصورة المفتوحة
+  var lbPinsByLesson={}; // lessonId -> {marks:[],notes:[]}
+  var lbPinsLoaded={};
+  var lbSaveTimer=null,lbSaveBusy=false,lbSaveDirty=false;
+  function lbToken(){
+    try{return localStorage.getItem('finalExamAccountToken')||'';}
+    catch(e){return '';}
+  }
+  function lbPinsOf(id){
+    if(!lbPinsByLesson[id])lbPinsByLesson[id]={marks:[],notes:[]};
+    return lbPinsByLesson[id];
+  }
+  function lbSetHint(text){
+    if(lightboxHint)lightboxHint.textContent=text;
+  }
+  function lbSetTool(tool){
+    lbTool=(lbTool===tool)?null:tool;
+    lbLastTap=null;
+    if(lightboxMarkBtn){
+      lightboxMarkBtn.classList.toggle('is-active',lbTool==='mark');
+      lightboxMarkBtn.setAttribute('aria-pressed',lbTool==='mark'?'true':'false');
+    }
+    if(lightboxNoteBtn){
+      lightboxNoteBtn.classList.toggle('is-active',lbTool==='note');
+      lightboxNoteBtn.setAttribute('aria-pressed',lbTool==='note'?'true':'false');
+    }
+    lightbox.classList.toggle('tool-mark',lbTool==='mark');
+    lightbox.classList.toggle('tool-note',lbTool==='note');
+    lbSetHint(lbTool==='mark'
+      ?'العلامة مفعّلة ★ اضغط مكان المهم على الصورة وتنحط النجمة مباشرة، '+
+       'وتقدر تحط أكثر من علامة. اضغط النجمة لحذفها، واضغط «علامة» مرة ثانية للإيقاف.'
+      :lbTool==='note'
+      ?'الملاحظة مفعّلة ✎ اضغط مكانها على الصورة واكتب، واضغط علامتها لتعديلها أو حذفها.'
+      :LB_HINT_DEFAULT);
+  }
+  if(lightboxMarkBtn)lightboxMarkBtn.addEventListener('click',function(){
+    lbSetTool('mark');
+  });
+  if(lightboxNoteBtn)lightboxNoteBtn.addEventListener('click',function(){
+    lbSetTool('note');
+  });
+  function lbApi(path,method,body){
+    return fetch(AI_WORKER_URL+path,{
+      method:method||'GET',
+      headers:Object.assign({'Content-Type':'application/json'},
+        lbToken()?{Authorization:'Bearer '+lbToken()}:{}),
+      body:body?JSON.stringify(body):undefined
+    }).then(function(r){
+      return r.json().catch(function(){return {};}).then(function(data){
+        if(!r.ok)throw new Error(data.error||'ما ضبط الحفظ');
+        return data;
+      });
+    });
+  }
+  function lbMergePins(id,data){
+    if(!data)return;
+    var mine=lbPinsOf(id);
+    ['marks','notes'].forEach(function(kind){
+      var seen={};
+      mine[kind].forEach(function(x){seen[x.id]=1;});
+      (data[kind]||[]).forEach(function(x){
+        if(x&&x.id&&!seen[x.id]&&isFinite(x.x)&&isFinite(x.y))
+          mine[kind].push(x);
+      });
+    });
+  }
+  function lbLoadPins(){
+    if(!lbLesson||!lbToken()||lbPinsLoaded[lbLesson.id])return;
+    var id=lbLesson.id;
+    lbPinsLoaded[id]=true;
+    lbApi('/api/account/lists').then(function(res){
+      var list=(res.lists||[]).filter(function(l){return l.id==='notes';})[0];
+      if(!list)return;
+      var item=(list.items||[]).filter(function(x){
+        return x&&x.key==='lesson-marks:'+id;
+      })[0];
+      if(!item)return;
+      lbMergePins(id,item);
+      if(lbLesson&&lbLesson.id===id&&!lightbox.hidden)lbRenderPins();
+    }).catch(function(){lbPinsLoaded[id]=false;});
+  }
+  function lbSavePins(){
+    if(lbSaveBusy||!lbLesson||!lbToken())return;
+    lbSaveBusy=true;lbSaveDirty=false;
+    var lesson=lbLesson,data=lbPinsOf(lesson.id);
+    var marks=data.marks.slice(),notes=data.notes.slice();
+    var key='lesson-marks:'+lesson.id;
+    lbApi('/api/account/lists').then(function(res){
+      var list=(res.lists||[]).filter(function(l){return l.id==='notes';})[0];
+      if(!list)throw new Error('no-notes-list');
+      var items=(list.items||[]).filter(function(x){return !x||x.key!==key;});
+      if(marks.length||notes.length){
+        items.unshift({
+          key:key,kind:'lesson-marks',
+          title:lesson.title,place:lesson.subject,subject:lesson.subject,
+          lessonId:lesson.id,status:'todo',at:Date.now(),
+          marks:marks,notes:notes
+        });
+      }
+      return lbApi('/api/account/lists/'+encodeURIComponent(list.id),'PUT',
+        {name:list.name,items:items});
+    }).then(function(res){
+      // تحقق من رجوع العلامات نفسها من الخادم، لا افتراض الحفظ
+      var saved=null;
+      if(res&&res.list)
+        saved=(res.list.items||[]).filter(function(x){
+          return x&&x.key===key;
+        })[0]||null;
+      var ok=(!marks.length&&!notes.length&&!saved)||
+        (saved&&(saved.marks||[]).length===marks.length&&
+         (saved.notes||[]).length===notes.length);
+      if(lbLesson&&lbLesson.id===lesson.id&&!lightbox.hidden)
+        lbSetHint(ok
+          ?'محفوظة في حسابك ✓ تلقاها في «المهمة» و«الملاحظات المسجلة» وتفتح الصورة بعلاماتها.'
+          :'انحطت على الصورة، بس ما تأكد حفظها بحسابك. جرّب مرة ثانية.');
+    }).catch(function(){
+      lbSaveDirty=true;
+      if(lbLesson&&lbLesson.id===lesson.id&&!lightbox.hidden)
+        lbSetHint('انحطت على الصورة، بس ما انحفظت بحسابك. تأكد من النت وبتُعاد المحاولة.');
+    }).then(function(){
+      lbSaveBusy=false;
+      if(lbSaveDirty){
+        if(lbSaveTimer)clearTimeout(lbSaveTimer);
+        lbSaveTimer=setTimeout(lbSavePins,2500);
+      }
+    });
+  }
+  function lbAfterPinsChange(msg){
+    lbRenderPins();
+    if(!lbToken()){
+      lbSetHint(msg+' بدون حساب تبقى بهذه الجلسة بس، سجّل دخولك عشان تنحفظ بحسابك.');
+      return;
+    }
+    lbSetHint(msg+' يُحفظ في حسابك…');
+    lbSaveDirty=true;
+    if(lbSaveTimer)clearTimeout(lbSaveTimer);
+    lbSaveTimer=setTimeout(lbSavePins,600);
+  }
+  function lbCloseNoteEditor(){
+    var old=document.querySelector('.lightbox-note-editor');
+    if(old)old.remove();
+  }
+  function lbOpenNoteEditor(existing,pt){
+    lbCloseNoteEditor();
+    var wrap=document.createElement('div');
+    wrap.className='ready-note-editor lightbox-note-editor';
+    wrap.innerHTML='<label>ملاحظة<textarea rows="3" maxlength="500" '+
+      'placeholder="اكتب ملاحظتك"></textarea></label>'+
+      '<div class="ready-note-actions"><button type="button" class="is-done">حفظ</button>'+
+      (existing?'<button type="button" class="is-delete">حذف</button>':'')+
+      '<button type="button" class="is-cancel">إلغاء</button></div>';
+    document.body.appendChild(wrap);
+    var area=wrap.querySelector('textarea');
+    if(existing)area.value=existing.text||'';
+    area.focus();
+    wrap.querySelector('.is-done').addEventListener('click',function(){
+      var text=area.value.trim();
+      if(!text){lbCloseNoteEditor();return;}
+      if(existing){existing.text=text;existing.updatedAt=Date.now();}
+      else lbPinsOf(lbLesson.id).notes.push({
+        id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+        x:pt[0],y:pt[1],text:text,createdAt:Date.now(),updatedAt:Date.now()
+      });
+      lbCloseNoteEditor();
+      lbAfterPinsChange('انحطت الملاحظة ✎');
+    });
+    var del=wrap.querySelector('.is-delete');
+    if(del)del.addEventListener('click',function(){
+      var data=lbPinsOf(lbLesson.id);
+      data.notes=data.notes.filter(function(x){return x.id!==existing.id;});
+      lbCloseNoteEditor();
+      lbAfterPinsChange('انحذفت الملاحظة.');
+    });
+    wrap.querySelector('.is-cancel').addEventListener('click',lbCloseNoteEditor);
+    wrap.addEventListener('pointerdown',function(e){e.stopPropagation();});
+  }
+  function lbRenderPins(){
+    if(!lightboxPins)return;
+    lightboxPins.innerHTML='';
+    if(!lbLesson)return;
+    var data=lbPinsOf(lbLesson.id);
+    [['mark',data.marks],['note',data.notes]].forEach(function(pair){
+      pair[1].forEach(function(pin){
+        var btn=document.createElement('button');
+        btn.type='button';
+        btn.className='ready-pin ready-pin-'+pair[0];
+        btn.style.left=(pin.x*100)+'%';
+        btn.style.top=(pin.y*100)+'%';
+        btn.textContent=pair[0]==='mark'?'★':'✎';
+        btn.title=pair[0]==='mark'?'علامة مهمة، اضغط لحذفها':(pin.text||'ملاحظة');
+        btn.setAttribute('aria-label',btn.title);
+        btn.addEventListener('pointerdown',function(e){e.stopPropagation();btn.dataset.tapped='1';});
+        btn.addEventListener('click',function(e){
+          e.preventDefault();e.stopPropagation();
+          // نفس الضغطة التي حطّت النجمة يصل clickها إليها فتحذفها
+          // فوراً؛ تجاهلها لحظة، والضغطة التالية تحذف عادياً.
+          if(pair[0]==='mark'&&!btn.dataset.tapped&&Date.now()-(pin.createdAt||0)<600)return;
+          if(pair[0]==='mark'){
+            var d=lbPinsOf(lbLesson.id);
+            d.marks=d.marks.filter(function(x){return x.id!==pin.id;});
+            lbAfterPinsChange('انحذفت العلامة.');
+          }else lbOpenNoteEditor(pin,null);
+        });
+        lightboxPins.appendChild(btn);
+      });
+    });
+  }
+  function lbPlacePin(x,y){
+    if(!lbLesson||!lbTool)return;
+    x=Math.min(0.995,Math.max(0.005,x));
+    y=Math.min(0.995,Math.max(0.005,y));
+    if(lbTool==='mark'){
+      lbPinsOf(lbLesson.id).marks.push({
+        id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+        x:x,y:y,createdAt:Date.now(),updatedAt:Date.now()
+      });
+      lbAfterPinsChange('انحطت العلامة ★ اضغط مكان ثانٍ لعلامة ثانية، أو اضغط النجمة لحذفها.');
+      return;
+    }
+    if(!lbToken()){
+      lbSetHint('سجّل دخولك عشان تحفظ الملاحظات بحسابك.');
+      if(window.__ensureAccount)window.__ensureAccount().then(function(){
+        if(window.__accountOpen)window.__accountOpen();
+      }).catch(function(){});
+      return;
+    }
+    lbOpenNoteEditor(null,[x,y]);
+  }
+  window.addEventListener('account-changed',function(e){
+    if(e.detail&&e.detail.loggedIn&&lbLesson&&!lightbox.hidden){
+      lbPinsLoaded[lbLesson.id]=false;
+      lbLoadPins();
+      var data=lbPinsOf(lbLesson.id);
+      if(data.marks.length||data.notes.length)lbAfterPinsChange('انحطت علاماتك.');
+    }
+  });
   lightboxImage.draggable=false;
   lightbox.addEventListener('dragstart',function(e){e.preventDefault();});
   function closeLightbox(){
+    lbCloseNoteEditor();
+    if(lbTool)lbSetTool(lbTool); // إيقاف أداة العلامة/الملاحظة عند الإغلاق
     lightbox.hidden=true;
     lightbox.classList.remove('zoomed');
     if(window.__lightboxResetZoom)window.__lightboxResetZoom();
@@ -1414,6 +1668,15 @@
       var img=btn.querySelector('img');
       setSelectedLesson(figure,false);
       lightboxTitle.textContent=figure.getAttribute('data-lesson-title');
+      lbLesson={
+        id:figure.getAttribute('data-lesson-id'),
+        title:figure.getAttribute('data-lesson-title')||'صورة',
+        subject:figure.getAttribute('data-lesson-subject')||''
+      };
+      if(lbTool)lbSetTool(lbTool);
+      lbSetHint(LB_HINT_DEFAULT);
+      lbRenderPins();
+      lbLoadPins();
       // أول ما يظهر هو نفس نسخة الصورة المعروضة في الصفحة أصلاً
       // (currentSrc المحفوظة والمفكوكة)، فتُرسم فوراً بلا وميض
       // أبيض ولا انتظار نسخة أكبر. والأصلية عالية الجودة تُطلب
@@ -1476,6 +1739,8 @@
     var maxY=(lightboxImageBtn.offsetHeight*(lbScale-1))/2+40;
     lbX=lbClamp(lbX,-maxX,maxX);lbY=lbClamp(lbY,-maxY,maxY);
     lightboxImageBtn.style.transform='translate('+lbX+'px,'+lbY+'px) scale('+lbScale+')';
+    // النجمات داخل الصورة المكبّرة، فتُعاكس بمقياسها وتبقى بحجمها
+    lightboxImageBtn.style.setProperty('--lb-scale',lbScale);
     lightbox.classList.toggle('zoomed',lbScale>1.01);
     var reset=document.getElementById('lightboxZoomReset');
     if(reset)reset.textContent=Math.round(lbScale*100).toLocaleString('ar-EG')+'٪';
@@ -1525,6 +1790,7 @@
   });
   lightboxImageBtn.addEventListener('dblclick',function(e){
     e.preventDefault();
+    if(lbTool)return; // بأداة العلامة الضغطتان علامتان، لا تكبير
     if(lbScale>1.01)lbReset();else lbZoomAt(2.2,e.clientX,e.clientY);
   });
   lightboxScroll.addEventListener('wheel',function(e){
@@ -1561,17 +1827,31 @@
       lbZoomAt(dist/Math.max(1,lbGesture.dist),midX,midY);
       lbX+=midX-lbGesture.midX;lbY+=midY-lbGesture.midY;lbApply();
       lbSuppressClick=true;
-    }else if(lbGesture.type==='pan'&&lbScale>1.01){
+    }else if(lbGesture.type==='pan'){
       var dx=e.clientX-lbGesture.x,dy=e.clientY-lbGesture.y;
-      if(Math.hypot(dx,dy)>4)lbGesture.moved=true;
-      lbX=lbGesture.lbX+dx;lbY=lbGesture.lbY+dy;lbApply();
+      // الحركة تُحسب بأي تكبير: السحب تحريك، والضغطة الثابتة علامة
+      if(Math.hypot(dx,dy)>6)lbGesture.moved=true;
+      if(lbScale>1.01){
+        lbX=lbGesture.lbX+dx;lbY=lbGesture.lbY+dy;lbApply();
+      }
       if(lbGesture.moved)lbSuppressClick=true;
     }
   });
   function lbEndPointer(e){
     var wasPan=lbGesture&&lbGesture.type==='pan'&&!lbGesture.moved;
     lbPointers.delete(e.pointerId);
-    if(e.type==='pointerup'&&wasPan&&e.pointerType!=='mouse'&&lbPointers.size===0){
+    // أداة العلامة/الملاحظة: ضغطة ثابتة على الصورة نفسها تحطها
+    // بمكانها مباشرة (لمس أو ماوس، بأي تكبير)، والسحب يبقى تحريكاً
+    // والقرص بإصبعين يبقى تكبيراً ولا يحط علامة بالغلط.
+    if(e.type==='pointerup'&&wasPan&&lbPointers.size===0&&lbTool&&lbLesson){
+      var rect=lightboxImage.getBoundingClientRect();
+      if(rect.width&&e.clientX>=rect.left&&e.clientX<=rect.right&&
+         e.clientY>=rect.top&&e.clientY<=rect.bottom){
+        lbSuppressClick=true;lbLastTap=null;
+        lbPlacePin((e.clientX-rect.left)/rect.width,
+                   (e.clientY-rect.top)/rect.height);
+      }
+    }else if(e.type==='pointerup'&&wasPan&&e.pointerType!=='mouse'&&lbPointers.size===0){
       var now=performance.now();
       if(lbLastTap&&now-lbLastTap.t<380&&
          Math.hypot(e.clientX-lbLastTap.x,e.clientY-lbLastTap.y)<44){

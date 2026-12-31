@@ -887,7 +887,7 @@
     };
     if(window.__readyAccount)open();
     else if(window.__loadScript)
-      window.__loadScript('assets/js/ready.js?v=20261230-zoompan1').then(open).catch(function(){});
+      window.__loadScript('assets/js/ready.js?v=20261231-imgmarkog1').then(open).catch(function(){});
   }
   function savedGroupButton(g){
     var row=document.createElement('div');row.className='my-list-row';
@@ -924,13 +924,34 @@
   // والتي ليست في أي مجموعة تظهر بوصف «غير مصنفة». عرض فقط:
   // لا حذف ولا نقل لأي بيانات، وصفحة محفوظة في مجموعة تظهر هنا
   // حتى لو لم تعد عليها علامات في النموذج نفسه.
-  function loadSavedList(el){
+  // مدخل صورة ملخص عليها علامات/ملاحظات: واحد لمكان الصورة مهما
+  // كثرت علاماتها، والضغط يفتحها كبيرة بعلاماتها نفسها.
+  function savedLessonButton(item){
+    var row=document.createElement('div');row.className='my-list-row';
+    var btn=document.createElement('button');
+    btn.type='button';btn.className='account-saved-item my-list-main';
+    var counts=[];
+    var marks=(item.marks||[]).length,notes=(item.notes||[]).length;
+    if(marks)counts.push(marks+' علامة');
+    if(notes)counts.push(notes+' ملاحظة');
+    if(item.subject)counts.push(item.subject);
+    btn.innerHTML='<strong>'+escapeHtml(item.title||'صورة')+'</strong>'+
+      '<span>'+escapeHtml(counts.join(' · '))+' · افتحها بعلاماتها</span>';
+    btn.addEventListener('click',function(){
+      closeDialog();openListItem(item);
+    });
+    row.appendChild(btn);
+    return row;
+  }
+  function loadSavedList(el,subjectFilter){
     if(!el)return;
     Promise.all([
       api('/api/account/ready'),
       loadLists().catch(function(){return[];})
     ]).then(function(results){
-      var groups=groupSaved(results[0]);
+      // علامات نماذج الكيمياء تظهر بالعام وبمادة الكيمياء فقط
+      var groups=(!subjectFilter||subjectBase(subjectFilter)==='كيمياء')
+        ?groupSaved(results[0]):[];
       var byKey={};
       groups.forEach(function(g){
         g.groups=[];
@@ -958,8 +979,28 @@
         });
       });
       groups.sort(function(a,b){return b.at-a.at;});
-      if(!groups.length){el.textContent='ما عندك علامات أو ملاحظات بعد.';return;}
+      // علامات صور الملخصات وملاحظاتها من قائمة «الملاحظات»:
+      // مدخل واحد لكل صورة، وبمادتها إن كان العرض داخل مادة.
+      var lessonItems=[],seenLesson={};
+      (results[1]||[]).forEach(function(list){
+        (list.items||[]).forEach(function(item){
+          if(!item||item.kind!=='lesson-marks'||!item.lessonId)return;
+          if(seenLesson[item.lessonId])return;
+          if(subjectFilter&&
+             subjectBase(item.subject)!==subjectBase(subjectFilter))return;
+          seenLesson[item.lessonId]=1;
+          lessonItems.push(item);
+        });
+      });
+      lessonItems.sort(function(a,b){return (b.at||0)-(a.at||0);});
+      if(!groups.length&&!lessonItems.length){
+        el.textContent='ما عندك علامات أو ملاحظات بعد. افتح أي صورة واضغط «★ علامة» ثم مكان المهم.';
+        return;
+      }
       el.innerHTML='';
+      lessonItems.forEach(function(item){
+        el.appendChild(savedLessonButton(item));
+      });
       groups.forEach(function(g){el.appendChild(savedGroupButton(g));});
     }).catch(function(){el.textContent='ما قدرنا نجلبها، تأكد من النت.';});
   }
@@ -1324,9 +1365,8 @@
     var body=dialog.querySelector('.account-body');
     body.innerHTML='<h2>الملاحظات المسجلة · '+escapeHtml(subject)+'</h2>'+
       '<div class="subject-saved-fav"></div>'+
-      (subjectBase(subject)==='كيمياء'?
-        '<div class="account-saved"><h3>علامات النماذج وملاحظاتها</h3>'+
-        '<div class="account-saved-list subject-saved-marks">يُجلب…</div></div>':'')+
+      '<div class="account-saved"><h3>علاماتك وملاحظاتك</h3>'+
+        '<div class="account-saved-list subject-saved-marks">يُجلب…</div></div>'+
       '<div class="account-saved"><h3>مجموعات '+escapeHtml(subject)+'</h3>'+
       '<div class="subject-saved-lists"></div></div>';
     var favWrap=body.querySelector('.subject-saved-fav');
@@ -1351,7 +1391,7 @@
       });
     }
     var marks=body.querySelector('.subject-saved-marks');
-    if(marks)loadSavedList(marks);
+    if(marks)loadSavedList(marks,subject);
     renderListsInto(body.querySelector('.subject-saved-lists'),subject);
   };
 
@@ -1417,7 +1457,7 @@
     }
     list.innerHTML='';
     if(!favorites.length){
-      list.innerHTML='<p class="important-empty">ما علّمت على شيء بعد. اضغط ✓ على أي صورة.</p>';
+      list.innerHTML='<p class="important-empty">ما حفظت صورة بصح بعد. اضغط ✓ على أي صورة، أو افتحها واضغط «★ علامة» ثم مكان المهم.</p>';
     }
     var ordered=favorites.slice().sort(function(x,y){
       return (favStatus[x]==='done'?1:0)-(favStatus[y]==='done'?1:0);});
