@@ -152,7 +152,7 @@ window.__loadScript=loadScript;
 // بنك كل اختبار باسمه الحرفي الكامل، ويُحمّل مع محرك الاختبارات
 // بالتوازي عند دخول صفحة الاختبار فقط، لا قبلها ولا عند لمس زرها.
 var TEST_BANKS={
-  'view-test-qudrat':'assets/banks/kifayat.js?v=20261231-kifayat286b',
+  'view-test-qudrat':'assets/banks/kifayat.js?v=20270102-saraya1',
   'view-test-biology':'assets/banks/ahyaa.js?v=20261228-ahyaa1',
   'view-test-physics':'assets/banks/physics.js?v=20261230-physterm3',
   'view-subject-physics-laws':'assets/banks/physics.js?v=20261230-physterm3',
@@ -170,7 +170,7 @@ function loadQuizFor(viewId){
   var bank=TEST_BANKS[viewId];
   if(!bank)return;
   loadScript(bank).catch(function(){});
-  loadScript('assets/js/quiz.js?v=20261231-kifayat286b').catch(function(){
+  loadScript('assets/js/quiz.js?v=20270102-saraya1').catch(function(){
     var avail=document.getElementById(TEST_AVAIL[viewId]);
     if(avail)avail.textContent=
       'ما قدرنا نحمّل الاختبار، تأكد من النت وارجع ادخل الصفحة مرة ثانية.';

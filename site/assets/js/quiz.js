@@ -2466,7 +2466,7 @@
   }
 
   registerQuiz({
-    prefix:'quiz',subjectName:'الكفايات اللغوية',bankKey:'kifayat',bankSrc:'assets/banks/kifayat.js?v=20261231-kifayat286b',viewId:'view-test-qudrat',
+    prefix:'quiz',subjectName:'الكفايات اللغوية',bankKey:'kifayat',bankSrc:'assets/banks/kifayat.js?v=20270102-saraya1',viewId:'view-test-qudrat',
     copyPaste:true,copyOriginals:'write-or-tf',
     copyEmptyHtml:'اختر كفاية واحدة على الأقل.',
     copySingleHtml:'اختبار نسخ لصق على <b>{name}</b>: <b>{n}</b> سؤالاً.',
