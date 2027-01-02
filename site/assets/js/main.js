@@ -152,7 +152,7 @@ window.__loadScript=loadScript;
 // بنك كل اختبار باسمه الحرفي الكامل، ويُحمّل مع محرك الاختبارات
 // بالتوازي عند دخول صفحة الاختبار فقط، لا قبلها ولا عند لمس زرها.
 var TEST_BANKS={
-  'view-test-qudrat':'assets/banks/kifayat.js?v=20270102-saraya1',
+  'view-test-qudrat':'assets/banks/kifayat.js?v=20270102-musa1',
   'view-test-biology':'assets/banks/ahyaa.js?v=20261228-ahyaa1',
   'view-test-physics':'assets/banks/physics.js?v=20261230-physterm3',
   'view-subject-physics-laws':'assets/banks/physics.js?v=20261230-physterm3',
